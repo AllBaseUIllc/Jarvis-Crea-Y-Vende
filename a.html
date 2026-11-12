@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis Crea · Elige tu plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fondo:#13110f; --borde:#3a3126; --texto:#f4efe6; --suave:#a99f90;
+  --oro:#efc56b; --oro2:#d9a94c; --curva:cubic-bezier(.4,0,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--fondo);color:var(--texto);font-family:Manrope,sans-serif;font-size:15px;line-height:1.55;
+  background-image:radial-gradient(ellipse 70% 40% at 50% 0%,#2a2117 0%,transparent 70%)}
+a{color:inherit;text-decoration:none}
+.envoltura{max-width:1240px;margin:0 auto;padding:0 16px}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+header .marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+header img{width:34px;height:34px;border-radius:50%}
+header nav a{font-size:13px;color:var(--suave);transition:color .15s var(--curva)}
+header nav a:hover{color:var(--texto)}
+
+.cabeza{text-align:center;padding:56px 0 20px}
+h1{font-weight:600;font-size:clamp(34px,6vw,60px);line-height:1.06;letter-spacing:-.04em}
+h1 em{font-style:normal;color:var(--oro)}
+.cabeza p{color:var(--suave);font-size:16px;margin-top:16px}
+.desliza{margin-top:26px;font-size:13px;color:var(--suave);display:flex;flex-direction:column;align-items:center;gap:6px}
+.desliza svg{animation:baja 1.8s ease-in-out infinite}
+@keyframes baja{50%{transform:translateY(5px)}}
+
+.planes{display:grid;grid-template-columns:1fr;gap:16px;row-gap:28px;padding:40px 0 70px;align-items:stretch}
+@media (min-width:700px){.planes{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1120px){.planes{grid-template-columns:repeat(4,1fr)}}
+.plan{background:linear-gradient(180deg,#221d18,#181512);border:1px solid var(--borde);border-radius:14px;padding:22px;display:flex;flex-direction:column;
+  opacity:0;transform:translateY(14px);animation:entra .55s var(--curva) forwards}
+.plan:nth-child(2){animation-delay:.08s}.plan:nth-child(3){animation-delay:.16s}.plan:nth-child(4){animation-delay:.24s}
+@keyframes entra{to{opacity:1;transform:none}}
+.plan.destacado{position:relative;border-color:#8a6a35;background:linear-gradient(180deg,#3a2c1a,#211a12);box-shadow:0 0 60px -24px rgba(239,197,107,.35)}
+.plan h2{font-weight:700;font-size:24px;letter-spacing:-.03em}
+.destacado h2{color:var(--oro)}
+.insignia{position:absolute;top:-13px;left:20px;padding:5px 11px;white-space:nowrap;border-radius:999px;background:var(--oro);color:#1a140c;font-weight:700;font-size:12px}
+.plan .lema{color:var(--suave);font-size:13.5px;margin-top:4px;min-height:42px}
+.precio{font-weight:600;font-size:44px;letter-spacing:-.045em;margin-top:12px;line-height:1.1}
+.precio small{font-size:20px;color:var(--oro);margin-left:4px}
+.destacado .precio{color:var(--oro)}
+
+/* video real del plan */
+.video{position:relative;margin-top:16px;aspect-ratio:16/9;border:1px solid var(--borde);border-radius:10px;overflow:hidden;background:#0d0c0b}
+.video video{width:100%;height:100%;object-fit:cover;display:block}
+.sonido{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;border:0;cursor:pointer;
+  background:rgba(19,17,15,.72);color:var(--texto);font:600 12px Manrope,sans-serif;
+  transition:background .15s var(--curva),transform .15s var(--curva)}
+.sonido:hover{background:rgba(19,17,15,.9);transform:translateY(-1px)}
+.sonido svg{width:14px;height:14px}
+.sonido .on{display:none}
+.sonido[aria-pressed="true"] .on{display:block}
+.sonido[aria-pressed="true"] .off{display:none}
+
+.plan ul{list-style:none;margin:18px 0;display:grid;gap:8px;align-content:start;font-size:13.5px}
+.plan li{display:flex;gap:9px}
+.plan li::before{content:"✓";color:var(--oro)}
+.plan li.suma{color:var(--suave)}
+.plan li.guia{flex-wrap:wrap}
+.plan li.guia span{display:block;width:100%;padding-left:20px;color:var(--suave);position:relative}
+.plan li.guia span::before{content:"·";position:absolute;left:8px}
+.desplegar{display:flex;align-items:center;gap:6px;margin:6px 0 0 20px;padding:0;border:0;background:none;cursor:pointer;color:var(--oro);font:600 12.5px Manrope,sans-serif;text-align:left;transition:opacity .15s var(--curva)}
+.desplegar:hover{opacity:.8}
+.desplegar svg{flex:0 0 auto;transition:transform .2s var(--curva)}
+.desplegar[aria-expanded="true"] svg{transform:rotate(180deg)}
+.desplegable{display:grid;grid-template-rows:0fr;width:100%;transition:grid-template-rows .25s var(--curva),opacity .2s var(--curva);opacity:0}
+.desplegable.abierto{grid-template-rows:1fr;opacity:1}
+.desplegable>div{overflow:hidden}
+.plan ul.ventajas-pago{margin:10px 0 2px 20px;gap:7px;font-size:12.5px;color:var(--suave)}
+.plan ul.ventajas-pago li::before{content:"✓";color:var(--oro)}
+.plan li.suma::before{content:"+"}
+.pie-plan{display:flex;flex-direction:column;justify-content:flex-start;padding-top:16px;border-top:1px solid var(--borde)}
+.encaja{min-height:58px;font-size:12.5px;color:var(--suave)}
+.encaja b{display:block;color:var(--texto);font-weight:700;font-size:12.5px}
+.boton{display:block;text-align:center;margin-top:16px;padding:13px;border-radius:999px;font-weight:700;font-size:14px;color:#1a140c;
+  background:linear-gradient(90deg,#d9b067,#efc56b);transition:transform .15s var(--curva),filter .15s var(--curva)}
+.boton:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.boton.borde{background:none;border:1px solid #8a6a35;color:var(--texto);margin-top:10px}
+.finan{text-align:center;font-size:11.5px;color:var(--suave);margin-top:8px}
+.finan b{color:var(--texto)}
+
+.comision{display:grid;grid-template-columns:1fr 1.4fr;align-items:center;gap:40px;border-top:1px solid var(--borde);border-bottom:1px solid var(--borde);padding:50px 0}
+.comision .num{font-weight:600;font-size:clamp(90px,14vw,150px);color:var(--oro);letter-spacing:-.06em;line-height:1;text-align:center}
+.comision .num small{font-size:.4em}
+.comision h3{font-weight:600;font-size:28px;letter-spacing:-.035em}
+.comision h3 em{font-style:normal;color:var(--oro)}
+.comision p{color:#cfc6b8;font-size:14px;margin-top:12px;max-width:56ch}
+.pasos{list-style:none;counter-reset:paso;margin-top:18px;display:grid;gap:10px;font-size:15px}
+.pasos li{counter-increment:paso;display:flex;gap:12px;align-items:baseline}
+.pasos li span{flex:0 0 auto}
+.ventajas{list-style:none;margin-top:22px;padding-top:18px;border-top:1px solid var(--borde);display:grid;gap:9px;font-size:14px;color:#cfc6b8}
+.ventajas li{display:flex;gap:10px}
+.ventajas li::before{content:"✅"}
+.plan li.aviso{margin-top:6px;padding:10px 12px;border:1px solid #6b5326;border-radius:8px;background:rgba(239,197,107,.06);font-size:12px;color:var(--suave);gap:8px}
+.plan li.aviso::before{content:none}
+.plan li.aviso p{margin:0}
+.final{text-align:center;padding:64px 0 84px;background:radial-gradient(ellipse 50% 70% at 50% 100%,#2a2117,transparent)}
+.final h3{font-weight:600;font-size:clamp(24px,3.4vw,32px);letter-spacing:-.035em;line-height:1.25}
+.final h3 em{font-style:normal;color:var(--oro)}
+.final .boton.grande{display:inline-block;padding:22px 64px;font-size:22px;letter-spacing:-.01em;margin:0}
+@media (max-width:699px){.final .boton.grande{display:block;padding:20px 24px;font-size:20px}}
+@media (max-width:699px){
+  .comision{grid-template-columns:1fr;gap:10px;text-align:center}
+  .comision p{margin-left:auto;margin-right:auto}
+  .plan .lema{min-height:0}
+  .plan{padding:18px}
+  .cabeza{padding:32px 0 8px}
+  .planes{padding-top:24px;gap:14px}
+  .precio{font-size:40px}
+  .comision{padding:36px 0}
+  .final{padding:48px 0 64px}
+}
+/* las tarjetas comparten filas: título, texto, precio, video y lista quedan a la misma altura */
+@media (min-width:700px){
+  .planes{grid-auto-rows:auto}
+  .plan{display:grid;grid-row:span 6;grid-template-rows:subgrid;row-gap:0}
+  .plan .lema{min-height:0}
+}
+@media (prefers-reduced-motion:reduce){.plan{animation:none;opacity:1;transform:none}.desliza svg{animation:none}}
+</style>
+</head>
+<body>
+<div class="envoltura">
+  <header>
+    <div class="marca"><img src="logo-crea.jpg" alt="">Jarvis Crea</div>
+    <nav><a href="https://www.instagram.com/jarvis_crea_y_vende/">@jarvis_crea_y_vende</a></nav>
+  </header>
+
+  <section class="cabeza">
+    <h1><em>Elige tu plan</em> para vender<br>productos en automático</h1>
+    <p>Cada plan incluye el anterior.</p>
+    <div class="desliza">Desliza
+      <svg width="12" height="22" viewBox="0 0 12 22" fill="none" stroke="#efc56b"><path d="M6 0v20M1 15l5 5 5-5"/></svg>
+    </div>
+  </section>
+
+  <section class="planes" id="planes">
+    <article class="plan">
+      <h2>Jarvis Estándar</h2>
+      <div class="lema">Vende los productos de Jarvis sin crear nada propio.</div>
+      <div class="precio">27<small>€</small></div>
+      <div class="video"><video src="videos/estandar-h.mp4" poster="videos/estandar-h.jpg" muted loop playsinline preload="none"></video><button class="sonido" aria-pressed="false" aria-label="Activar sonido"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>Sonido</button></div>
+      <ul>
+        <li>La carpeta para crear Contenido Pro</li>
+        <li>Tu enlace de afiliado</li>
+        <li>70% de cada venta que consiga tu sistema</li>
+        <li>Videollamadas semanales para dudas de afiliados. (Para resolver cualquier duda de instalación o creación de videos)</li>
+        <li class="aviso"><span>⚠️</span><p>Carpeta limitada a contenido de afiliado, no creará clips de productos externos, informará de su mal uso.<br><br>Para crear contenido de un producto propio o externo, el sistema está optimizado para ello desde el plan Premium.</p></li>
+      </ul>
+      <div class="pie-plan">
+        <div class="encaja"><b>Encaja contigo si</b>todavía no tienes producto propio y quieres empezar a cobrar.</div>
+        <a class="boton" href="https://buy.stripe.com/00w5kD4gagKE4PFavX1wY03">Elegir Jarvis Estándar</a>
+      </div>
+    </article>
+
+    <article class="plan">
+      <h2>Jarvis Premium</h2>
+      <div class="lema">Tu producto propio, vendido por otros.</div>
+      <div class="precio">139<small>€</small></div>
+      <div class="video"><video src="videos/premium-h.mp4" poster="videos/premium-h.jpg" muted loop playsinline preload="none"></video><button class="sonido" aria-pressed="false" aria-label="Activar sonido"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>Sonido</button></div>
+      <ul>
+        <li class="suma">Todo lo de Estándar</li>
+        <li>Crea tu producto propio</li>
+        <li>Ejército de afiliados</li>
+      </ul>
+      <div class="pie-plan">
+        <div class="encaja"><b>Encaja contigo si</b>tienes algo que enseñar y quieres que otros lo vendan.</div>
+        <a class="boton" href="https://buy.stripe.com/eVq00jfYSamg0zp33v1wY02">Elegir Jarvis Premium</a>
+        <div class="finan">(Opción de financiación <b>hasta 24 meses</b>)</div>
+      </div>
+    </article>
+
+    <article class="plan destacado">
+      <div class="insignia">El plan que más ventas consigue</div>
+      <h2>Jarvis Max</h2>
+      <div class="lema">Monta el sistema que envía el link de compra, publica, multiplica los clips y cobra internacionalmente.</div>
+      <div class="precio">149<small>€</small></div>
+      <div class="video"><video src="videos/max-h.mp4" poster="videos/max-h.jpg" muted loop playsinline preload="none"></video><button class="sonido" aria-pressed="false" aria-label="Activar sonido"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>Sonido</button></div>
+      <ul>
+        <li class="suma">Todo lo de Premium</li>
+        <li class="guia">La guía del software para:
+          <span>enviar el link de compra por DM</span>
+          <span>publicar y multiplicar los clips con Trial Reels</span>
+          <span>cobrar internacionalmente</span>
+          <button class="desplegar" aria-expanded="false">Ventajas del sistema de pagos internacional<svg viewBox="0 0 12 12" width="10" height="10"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+          <div class="desplegable"><div><ul class="ventajas-pago">
+            <li>11% más de conversión que otras procesadores de pago (vende más)</li>
+            <li>95% de aceptación de pagos internacionales (no pierdas ventas)</li>
+            <li>Más del 70% de finalización de checkout (menos personas que dejan el pago a la mitad)</li>
+            <li>Ofrece financiación en unos clicks (pónselo fácil al comprador)</li>
+            <li>Más de 100 métodos de pago (si uno falla, tienen más opciones)</li>
+          </ul></div></div></li>
+        <li>Canal YouTube de ventas alta conversión</li>
+        <li>Sistema de ventas High Ticket sin limitación por delivery</li>
+        <li>Llamadas semanales para dudas y wins</li>
+      </ul>
+      <div class="pie-plan">
+        <div class="encaja"><b>Encaja contigo si</b>ya publicas y quieres que el sistema trabaje por ti.</div>
+        <a class="boton" href="https://buy.stripe.com/bJebJ19Au0LG2Hx1Zr1wY01">Elegir Jarvis Max</a>
+        <div class="finan">(Opción de financiación <b>hasta 24 meses</b>)</div>
+      </div>
+    </article>
+
+    <article class="plan">
+      <h2>Jarvis Ultra</h2>
+      <div class="lema">Tu sistema completo. Lo ponemos en marcha contigo.</div>
+      <div class="precio">2.260<small>€</small></div>
+      <div class="video"><video src="videos/ultra-h.mp4" poster="videos/ultra-h.jpg" muted loop playsinline preload="none"></video><button class="sonido" aria-pressed="false" aria-label="Activar sonido"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>Sonido</button></div>
+      <ul>
+        <li class="suma">Todo lo de Max</li>
+        <li>Lo instalo contigo</li>
+        <li>Llamadas de seguimiento</li>
+      </ul>
+      <div class="pie-plan">
+        <div class="encaja"><b>Encaja contigo si</b>quieres el sistema funcionando sin tocar nada técnico.</div>
+        <a class="boton" href="https://buy.stripe.com/fZu9ATaEyeCwgyn47z1wY00">Elegir Jarvis Ultra</a>
+        <div class="finan">(Opción de financiación <b>hasta 24 meses</b>)</div>
+        <a class="boton borde" href="#agendar-llamada">Agendar llamada</a>
+      </div>
+    </article>
+  </section>
+
+  <section class="comision">
+    <div class="num">70<small>%</small></div>
+    <div>
+      <h3>Consigue <em>70% de comisión</em></h3>
+      <ol class="pasos">
+        <li><span>1️⃣</span>Eliges cualquier plan.</li>
+        <li><span>2️⃣</span>Activas el sistema y publicará en automático.</li>
+        <li><span>3️⃣</span>Espera unos días a que coja tracción y llegarán las ventas.</li>
+      </ol>
+      <ul class="ventajas">
+        <li>Un producto profesional ya creado.</li>
+        <li>Otros ofrecen 20% o 30% de solo algunos productos… nosotros damos el 70% de todos.</li>
+        <li>Puedes compaginarlo con tu producto propio (Y tener ambos funcionando)</li>
+        <li>Puedes tener varias cuentas subiendo contenido (y multiplicar las views y ventas)</li>
+        <li>Solo actívalo y olvídate</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="final">
+    <a class="boton grande" href="#planes">Elige tu plan</a>
+  </section>
+</div>
+<script>
+document.querySelectorAll('.desplegar').forEach(b => b.addEventListener('click', () => {
+  const abierto = b.getAttribute('aria-expanded') === 'true';
+  b.setAttribute('aria-expanded', String(!abierto));
+  b.nextElementSibling.classList.toggle('abierto', !abierto);
+}));
+// cada video corre en silencio solo mientras se ve; el botón activa el sonido de ese y apaga los demás
+const videos = [...document.querySelectorAll('.video video')];
+const io = new IntersectionObserver(es => es.forEach(e => {
+  const v = e.target;
+  if (e.isIntersecting) { v.play().catch(() => {}); } else { v.pause(); }
+}), { threshold: .5 });
+videos.forEach(v => io.observe(v));
+document.querySelectorAll('.sonido').forEach(b => b.addEventListener('click', () => {
+  const v = b.previousElementSibling, prender = v.muted;
+  videos.forEach(o => { o.muted = true; o.nextElementSibling.setAttribute('aria-pressed', 'false'); });
+  if (prender) { v.muted = false; v.currentTime = 0; v.play().catch(() => {}); b.setAttribute('aria-pressed', 'true'); }
+}));
+</script>
+</body>
+</html>
