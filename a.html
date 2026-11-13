@@ -86,6 +86,14 @@ h1 em{font-style:normal;color:var(--oro)}
 .boton{display:block;text-align:center;margin-top:16px;padding:13px;border-radius:999px;font-weight:700;font-size:14px;color:#1a140c;
   background:linear-gradient(90deg,#d9b067,#efc56b);transition:transform .15s var(--curva),filter .15s var(--curva)}
 .boton:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.boton.pro{margin-top:10px;background:linear-gradient(90deg,#f2c230,#ffd23f)}
+.boton.gris{margin-top:10px;background:#4a443d;color:var(--texto)}
+.versiones{display:grid;gap:22px;margin:18px 0}
+.version h3{font-weight:700;font-size:20px;letter-spacing:-.025em}
+.version .precio{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:36px}
+.version .precio small{margin-left:-8px}
+.lanzamiento{padding:6px 12px;border-radius:999px;background:var(--oro);color:#1a140c;font-size:12px;font-weight:700;letter-spacing:0;line-height:1.2}
+.version ul{margin:12px 0 0}
 .boton.borde{background:none;border:1px solid #8a6a35;color:var(--texto);margin-top:10px}
 .finan{text-align:center;font-size:11.5px;color:var(--suave);margin-top:8px}
 .finan b{color:var(--texto)}
@@ -213,22 +221,37 @@ h1 em{font-style:normal;color:var(--oro)}
     <article class="plan">
       <h2>Jarvis Ultra</h2>
       <div class="lema">El sistema completo a máxima potencia. Lo ponemos en marcha contigo.</div>
-      <div class="precio">2.260<small>€</small><span class="antes">3.600 €</span></div>
+      <div class="precio"></div>
       <div class="video"><video src="videos/ultra-h.mp4" poster="videos/ultra-h.jpg" muted loop playsinline preload="none"></video><button class="sonido" aria-pressed="false" aria-label="Activar sonido"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>Sonido</button></div>
-      <ul>
-        <li class="suma">Todo lo de Max</li>
-        <li>Lo instalo contigo</li>
-        <li>Publicación y envío de links por DM en Instagram, Facebook y YouTube</li>
-        <li>Canal YouTube de ventas alta conversión</li>
-        <li>Sistema de ventas High Ticket sin limitación por delivery</li>
-        <li>Llamadas de seguimiento</li>
-        <li class="pronto"><b>Próximamente, al pasar a 3.600 €</b>Clon IA con edición profesional, con publicación y envío de links por DM en TikTok</li>
-      </ul>
+      <div class="versiones">
+        <div class="version">
+          <h3>Jarvis Ultra Light</h3>
+          <div class="precio">2.900<small>€</small><span class="lanzamiento">Precio lanzamiento</span></div>
+          <ul>
+            <li class="suma">Todo lo de Max</li>
+            <li>Lo instalo contigo</li>
+            <li>Publicación y envío de links por DM en Instagram, Facebook y YouTube</li>
+            <li>Canal YouTube de ventas alta conversión</li>
+            <li>Sistema de ventas High Ticket sin limitación por delivery</li>
+            <li>Llamadas de seguimiento</li>
+          </ul>
+        </div>
+        <div class="version">
+          <h3>Jarvis Ultra Pro</h3>
+          <div class="precio">3.200<small>€</small><span class="lanzamiento">Precio lanzamiento</span></div>
+          <ul>
+            <li>Clips b-rolls</li>
+            <li>Clon IA con edición Pro</li>
+            <li>Publicación y envío DMs a TikTok</li>
+            <li>Llamadas en privado semanales</li>
+          </ul>
+        </div>
+      </div>
       <div class="pie-plan">
-        <div class="encaja"><b>Encaja contigo si</b>quieres el sistema funcionando sin tocar nada técnico.</div>
-        <a class="boton" href="https://buy.stripe.com/fZu9ATaEyeCwgyn47z1wY00">Elegir Jarvis Ultra</a>
+        <a class="boton" href="https://buy.stripe.com/fZu9ATaEyeCwgyn47z1wY00">Activa Jarvis Ultra Light</a>
+        <a class="boton pro" href="#enlace-ultra-pro">Activa Jarvis Ultra Pro</a>
         <div class="finan">(Opción de financiación <b>hasta 24 meses</b>)</div>
-        <a class="boton borde" href="#agendar-llamada">Agendar llamada</a>
+        <a class="boton gris" href="#agendar-llamada">Agenda llamada 📞</a>
       </div>
     </article>
   </section>
