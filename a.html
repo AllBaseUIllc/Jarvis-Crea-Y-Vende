@@ -46,6 +46,10 @@ h1 em{font-style:normal;color:var(--oro)}
 .precio{font-weight:600;font-size:44px;letter-spacing:-.045em;margin-top:12px;line-height:1.1}
 .precio small{font-size:20px;color:var(--oro);margin-left:4px}
 .destacado .precio{color:var(--oro)}
+.precio .antes{font-size:20px;font-weight:500;color:var(--suave);text-decoration:line-through;text-decoration-thickness:1.5px;margin-left:10px;letter-spacing:-.02em}
+.plan li.pronto{margin-top:6px;padding:10px 12px;border:1px dashed #6b5326;border-radius:8px;flex-direction:column;gap:2px;color:var(--suave)}
+.plan li.pronto::before{content:none}
+.plan li.pronto b{color:var(--oro);font-size:12px;font-weight:700}
 
 /* video real del plan */
 .video{position:relative;margin-top:16px;aspect-ratio:16/9;border:1px solid var(--borde);border-radius:10px;overflow:hidden;background:#0d0c0b}
@@ -145,7 +149,7 @@ h1 em{font-style:normal;color:var(--oro)}
     <article class="plan">
       <h2>Jarvis Estándar</h2>
       <div class="lema">Vende los productos de Jarvis sin crear nada propio.</div>
-      <div class="precio">27<small>€</small></div>
+      <div class="precio">27<small>€</small><span class="antes">47 €</span></div>
       <div class="video"><video src="videos/estandar-h.mp4" poster="videos/estandar-h.jpg" muted loop playsinline preload="none"></video><button class="sonido" aria-pressed="false" aria-label="Activar sonido"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>Sonido</button></div>
       <ul>
         <li>La carpeta para crear Contenido Pro</li>
@@ -163,7 +167,7 @@ h1 em{font-style:normal;color:var(--oro)}
     <article class="plan">
       <h2>Jarvis Premium</h2>
       <div class="lema">Tu producto propio, vendido por otros.</div>
-      <div class="precio">139<small>€</small></div>
+      <div class="precio">139<small>€</small><span class="antes">149 €</span></div>
       <div class="video"><video src="videos/premium-h.mp4" poster="videos/premium-h.jpg" muted loop playsinline preload="none"></video><button class="sonido" aria-pressed="false" aria-label="Activar sonido"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>Sonido</button></div>
       <ul>
         <li class="suma">Todo lo de Estándar</li>
@@ -181,7 +185,7 @@ h1 em{font-style:normal;color:var(--oro)}
       <div class="insignia">El plan que más ventas consigue</div>
       <h2>Jarvis Max</h2>
       <div class="lema">Monta el sistema que envía el link de compra, publica, multiplica los clips y cobra internacionalmente.</div>
-      <div class="precio">149<small>€</small></div>
+      <div class="precio">149<small>€</small><span class="antes">497 €</span></div>
       <div class="video"><video src="videos/max-h.mp4" poster="videos/max-h.jpg" muted loop playsinline preload="none"></video><button class="sonido" aria-pressed="false" aria-label="Activar sonido"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>Sonido</button></div>
       <ul>
         <li class="suma">Todo lo de Premium</li>
@@ -197,8 +201,6 @@ h1 em{font-style:normal;color:var(--oro)}
             <li>Ofrece financiación en unos clicks (pónselo fácil al comprador)</li>
             <li>Más de 100 métodos de pago (si uno falla, tienen más opciones)</li>
           </ul></div></div></li>
-        <li>Canal YouTube de ventas alta conversión</li>
-        <li>Sistema de ventas High Ticket sin limitación por delivery</li>
         <li>Llamadas semanales para dudas y wins</li>
       </ul>
       <div class="pie-plan">
@@ -210,13 +212,17 @@ h1 em{font-style:normal;color:var(--oro)}
 
     <article class="plan">
       <h2>Jarvis Ultra</h2>
-      <div class="lema">Tu sistema completo. Lo ponemos en marcha contigo.</div>
-      <div class="precio">2.260<small>€</small></div>
+      <div class="lema">El sistema completo a máxima potencia. Lo ponemos en marcha contigo.</div>
+      <div class="precio">2.260<small>€</small><span class="antes">3.600 €</span></div>
       <div class="video"><video src="videos/ultra-h.mp4" poster="videos/ultra-h.jpg" muted loop playsinline preload="none"></video><button class="sonido" aria-pressed="false" aria-label="Activar sonido"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>Sonido</button></div>
       <ul>
         <li class="suma">Todo lo de Max</li>
         <li>Lo instalo contigo</li>
+        <li>Publicación y envío de links por DM en Instagram, Facebook y YouTube</li>
+        <li>Canal YouTube de ventas alta conversión</li>
+        <li>Sistema de ventas High Ticket sin limitación por delivery</li>
         <li>Llamadas de seguimiento</li>
+        <li class="pronto"><b>Próximamente, al pasar a 3.600 €</b>Clon IA con edición profesional, con publicación y envío de links por DM en TikTok</li>
       </ul>
       <div class="pie-plan">
         <div class="encaja"><b>Encaja contigo si</b>quieres el sistema funcionando sin tocar nada técnico.</div>
