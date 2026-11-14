@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: jarvis-crea-y-vende
+    runtime: node
+    plan: starter
+    buildCommand: "true"
+    startCommand: node servidor.mjs
+    autoDeploy: true
+    envVars:
+      - key: DESCUENTO_PORCENTAJE
+        value: "10"
+      - key: DESCUENTO_MINUTOS
+        value: "20"
+      - key: DATOS_DIR
+        value: /var/data
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_CUPON
+        sync: false
+    # los correos y las ofertas viven en el disco: sin él se borran en cada despliegue
+    disk:
+      name: datos
+      mountPath: /var/data
+      sizeGB: 1

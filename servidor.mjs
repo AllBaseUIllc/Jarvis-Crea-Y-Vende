@@ -16,7 +16,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 
 const RAIZ = path.dirname(new URL(import.meta.url).pathname);
-const DATOS = path.join(RAIZ, 'datos');
+const DATOS = process.env.DATOS_DIR || path.join(RAIZ, 'datos');
 const PUERTO = +(process.env.PORT || 8810);
 const PORCENTAJE = +(process.env.DESCUENTO_PORCENTAJE || 10);
 const MINUTOS = +(process.env.DESCUENTO_MINUTOS || 20);
