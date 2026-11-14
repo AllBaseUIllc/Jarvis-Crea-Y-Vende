@@ -1,0 +1,95 @@
+// Sirve la landing y la oferta de descuento por correo (20 minutos, un uso, no aplica a Ultra).
+// Sin dependencias: node servidor.mjs
+//
+// Variables:
+//   PORT                   puerto (8810)
+//   DESCUENTO_PORCENTAJE   10
+//   DESCUENTO_MINUTOS      20
+//   STRIPE_SECRET_KEY      clave secreta de Stripe de Jarvis
+//   STRIPE_CUPON           id del cupón de Stripe (mismo %, limitado a Estándar, Premium y Max)
+//
+// Con Stripe configurado, cada correo recibe un código de promoción propio que Stripe vence a los
+// 20 minutos y acepta una sola vez: aunque vuelvan desde el historial, el pago lo rechaza.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+
+const RAIZ = path.dirname(new URL(import.meta.url).pathname);
+const DATOS = path.join(RAIZ, 'datos');
+const PUERTO = +(process.env.PORT || 8810);
+const PORCENTAJE = +(process.env.DESCUENTO_PORCENTAJE || 10);
+const MINUTOS = +(process.env.DESCUENTO_MINUTOS || 20);
+const { STRIPE_SECRET_KEY, STRIPE_CUPON } = process.env;
+
+fs.mkdirSync(DATOS, { recursive: true });
+const archivoOfertas = path.join(DATOS, 'ofertas.json');
+const ofertas = fs.existsSync(archivoOfertas) ? JSON.parse(fs.readFileSync(archivoOfertas, 'utf8')) : {};
+const guardar = () => fs.writeFileSync(archivoOfertas, JSON.stringify(ofertas, null, 1));
+
+async function crearCodigo(vence) {
+  if (!STRIPE_SECRET_KEY || !STRIPE_CUPON) return null;
+  const codigo = 'JARVIS-' + crypto.randomBytes(3).toString('hex').toUpperCase();
+  const r = await fetch('https://api.stripe.com/v1/promotion_codes', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + STRIPE_SECRET_KEY, 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ coupon: STRIPE_CUPON, code: codigo, max_redemptions: '1', expires_at: String(Math.floor(vence / 1000)) }),
+  });
+  if (!r.ok) throw new Error('Stripe: ' + (await r.text()));
+  return codigo;
+}
+
+const vista = o => ({ email: o.email, porcentaje: o.porcentaje, vence: o.vence, ahora: Date.now(),
+  vigente: Date.now() < o.vence, codigo: Date.now() < o.vence ? o.codigo : null });
+
+function json(res, estado, cuerpo) {
+  res.writeHead(estado, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(cuerpo));
+}
+
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.mp4': 'video/mp4', '.css': 'text/css', '.js': 'text/javascript' };
+
+// archivos estáticos, con pedidos por partes (Range) que Safari exige para los videos
+function estatico(req, res) {
+  let ruta = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (ruta === '/') ruta = '/index.html';
+  const archivo = path.join(RAIZ, path.normalize(ruta));
+  const publico = archivo.startsWith(RAIZ + path.sep) && !/[\\/](datos|\.git)([\\/]|$)|servidor\.mjs$/.test(archivo.slice(RAIZ.length));
+  if (!publico || !fs.existsSync(archivo) || !fs.statSync(archivo).isFile()) { res.writeHead(404); return res.end('No existe'); }
+  const total = fs.statSync(archivo).size, tipo = TIPOS[path.extname(archivo)] || 'application/octet-stream';
+  const m = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
+  if (!m) { res.writeHead(200, { 'Content-Type': tipo, 'Content-Length': total, 'Accept-Ranges': 'bytes' }); return fs.createReadStream(archivo).pipe(res); }
+  const ini = m[1] ? +m[1] : total - +m[2], fin = Math.min(m[1] && m[2] ? +m[2] : total - 1, total - 1);
+  res.writeHead(206, { 'Content-Type': tipo, 'Content-Range': `bytes ${ini}-${fin}/${total}`, 'Content-Length': fin - ini + 1, 'Accept-Ranges': 'bytes' });
+  fs.createReadStream(archivo, { start: ini, end: fin }).pipe(res);
+}
+
+http.createServer(async (req, res) => {
+  try {
+    if (req.method === 'POST' && req.url === '/api/descuento') {
+      let cuerpo = '';
+      for await (const parte of req) { cuerpo += parte; if (cuerpo.length > 2000) return json(res, 413, { error: 'Pedido demasiado grande.' }); }
+      const email = String(JSON.parse(cuerpo || '{}').email || '').trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(res, 400, { error: 'Escribe un correo válido.' });
+      // una oferta por correo: si ya la pidió, vuelve a la misma (vencida o no), no se reinicia
+      const previa = Object.entries(ofertas).find(([, o]) => o.email === email);
+      if (previa) return json(res, 200, { id: previa[0] });
+      const vence = Date.now() + MINUTOS * 60_000;
+      const codigo = await crearCodigo(vence);
+      const id = crypto.randomBytes(9).toString('base64url');
+      ofertas[id] = { email, porcentaje: PORCENTAJE, vence, codigo, creada: Date.now() };
+      guardar();
+      fs.appendFileSync(path.join(DATOS, 'correos.csv'), `${new Date().toISOString()},${email},${codigo || ''}\n`);
+      return json(res, 200, { id });
+    }
+    const m = /^\/api\/descuento\/([\w-]+)$/.exec(req.url);
+    if (req.method === 'GET' && m) {
+      const o = ofertas[m[1]];
+      return o ? json(res, 200, vista(o)) : json(res, 404, { error: 'No existe.' });
+    }
+    estatico(req, res);
+  } catch (e) {
+    console.error(e);
+    json(res, 500, { error: 'No pudimos activar tu descuento. Prueba de nuevo en un momento.' });
+  }
+}).listen(PUERTO, () => console.log(`Jarvis en http://localhost:${PUERTO} · ${PORCENTAJE}% · ${MINUTOS} min · Stripe ${STRIPE_SECRET_KEY && STRIPE_CUPON ? 'conectado' : 'sin configurar'}`));

@@ -113,6 +113,23 @@ h1 em{font-style:normal;color:var(--oro)}
 .plan li.aviso{margin-top:6px;padding:10px 12px;border:1px solid #6b5326;border-radius:8px;background:rgba(239,197,107,.06);font-size:12px;color:var(--suave);gap:8px}
 .plan li.aviso::before{content:none}
 .plan li.aviso p{margin:0}
+.cupon{max-width:780px;margin:0 auto 70px;padding:30px;border:1px solid var(--borde);border-radius:18px;background:linear-gradient(180deg,#221d18,#181512)}
+.cupon-etiqueta{display:flex;align-items:center;gap:10px;color:var(--oro);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.cupon h3{font-weight:700;font-size:clamp(24px,3.6vw,34px);letter-spacing:-.03em;line-height:1.15;margin-top:12px}
+.cupon>p{color:var(--suave);margin-top:10px}
+.cupon form{margin-top:20px;display:grid;gap:12px}
+.campo{display:flex;align-items:center;gap:10px;padding:0 16px;border:1px solid #5a4a33;border-radius:14px;background:#2c241c;color:var(--suave);transition:border-color .15s var(--curva)}
+.campo:focus-within{border-color:var(--oro)}
+.campo input{flex:1;min-width:0;padding:17px 0;border:0;background:none;color:var(--texto);font:500 16px Manrope,sans-serif;outline:none}
+.campo input::placeholder{color:var(--suave)}
+.acepto{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--suave);cursor:pointer}
+.acepto input{margin-top:3px;accent-color:var(--oro)}
+.cupon .boton{margin-top:4px;border:0;width:100%;padding:17px;font:700 16px Manrope,sans-serif;cursor:pointer}
+.cupon .boton[disabled]{opacity:.6;cursor:default;transform:none}
+.cupon-error{min-height:0;font-size:13px;color:#f0a37a;opacity:0;transition:opacity .2s var(--curva)}
+.cupon-error.ver{opacity:1;min-height:18px}
+.cupon>small{display:block;text-align:center;margin-top:14px;font-size:12px;color:var(--suave)}
+@media (max-width:699px){.cupon{padding:22px 18px;margin-bottom:50px}}
 .final{text-align:center;padding:64px 0 84px;background:radial-gradient(ellipse 50% 70% at 50% 100%,#2a2117,transparent)}
 .final h3{font-weight:600;font-size:clamp(24px,3.4vw,32px);letter-spacing:-.035em;line-height:1.25}
 .final h3 em{font-style:normal;color:var(--oro)}
@@ -168,7 +185,7 @@ h1 em{font-style:normal;color:var(--oro)}
       </ul>
       <div class="pie-plan">
         <div class="encaja"><b>Encaja contigo si</b>todavía no tienes producto propio y quieres empezar a cobrar.</div>
-        <a class="boton" href="https://buy.stripe.com/00w5kD4gagKE4PFavX1wY03">Elegir Jarvis Estándar</a>
+        <a class="boton" href="https://buy.stripe.com/00w5kD4gagKE4PFavX1wY03">Activa Jarvis Estándar</a>
       </div>
     </article>
 
@@ -184,7 +201,7 @@ h1 em{font-style:normal;color:var(--oro)}
       </ul>
       <div class="pie-plan">
         <div class="encaja"><b>Encaja contigo si</b>tienes algo que enseñar y quieres que otros lo vendan.</div>
-        <a class="boton" href="https://buy.stripe.com/eVq00jfYSamg0zp33v1wY02">Elegir Jarvis Premium</a>
+        <a class="boton" href="https://buy.stripe.com/eVq00jfYSamg0zp33v1wY02">Activa Jarvis Premium</a>
         <div class="finan">(Opción de financiación <b>hasta 24 meses</b>)</div>
       </div>
     </article>
@@ -213,7 +230,7 @@ h1 em{font-style:normal;color:var(--oro)}
       </ul>
       <div class="pie-plan">
         <div class="encaja"><b>Encaja contigo si</b>ya publicas y quieres que el sistema trabaje por ti.</div>
-        <a class="boton" href="https://buy.stripe.com/bJebJ19Au0LG2Hx1Zr1wY01">Elegir Jarvis Max</a>
+        <a class="boton" href="https://buy.stripe.com/bJebJ19Au0LG2Hx1Zr1wY01">Activa Jarvis Max</a>
         <div class="finan">(Opción de financiación <b>hasta 24 meses</b>)</div>
       </div>
     </article>
@@ -256,6 +273,19 @@ h1 em{font-style:normal;color:var(--oro)}
     </article>
   </section>
 
+  <section class="cupon" id="descuento">
+    <div class="cupon-etiqueta"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg>Descuento exclusivo</div>
+    <h3>Consigue un <span class="pct">10</span>% de descuento en tu plan Jarvis</h3>
+    <p>Introduce tu email y recibe tu código de descuento para activar Jarvis a un precio especial.</p>
+    <form id="form-cupon" novalidate>
+      <label class="campo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><input type="email" name="email" placeholder="Tu correo electrónico" autocomplete="email" required></label>
+      <label class="acepto"><input type="checkbox" name="acepto" required> Acepto las condiciones de la promoción: válido 20 minutos, un uso, no aplica a Jarvis Ultra.</label>
+      <button class="boton" type="submit">Conseguir mi <span class="pct">10</span>% de descuento →</button>
+      <div class="cupon-error" role="alert"></div>
+    </form>
+    <small>Descuento sujeto a las condiciones de la promoción.</small>
+  </section>
+
   <section class="comision">
     <div class="num">70<small>%</small></div>
     <div>
@@ -292,6 +322,22 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) { v.play().catch(() => {}); } else { v.pause(); }
 }), { threshold: .5 });
 videos.forEach(v => io.observe(v));
+// el correo se guarda en el servidor, que abre la oferta de 20 minutos y devuelve su id
+const formCupon = document.getElementById('form-cupon'), errorCupon = formCupon.querySelector('.cupon-error');
+const avisar = t => { errorCupon.textContent = t; errorCupon.classList.toggle('ver', !!t); };
+formCupon.addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const email = formCupon.email.value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return avisar('Escribe un correo válido.');
+  if (!formCupon.acepto.checked) return avisar('Acepta las condiciones para recibir el código.');
+  avisar(''); const b = formCupon.querySelector('button'); b.disabled = true;
+  try {
+    const r = await fetch('/api/descuento', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'No pudimos activar tu descuento.');
+    location.href = 'descuento.html?o=' + encodeURIComponent(d.id);
+  } catch (e) { avisar(e.message); b.disabled = false; }
+});
 document.querySelectorAll('.sonido').forEach(b => b.addEventListener('click', () => {
   const v = b.previousElementSibling, prender = v.muted;
   videos.forEach(o => { o.muted = true; o.nextElementSibling.setAttribute('aria-pressed', 'false'); });

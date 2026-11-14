@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Jarvis Crea · Tu descuento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fondo:#13110f; --borde:#3a3126; --texto:#f4efe6; --suave:#a99f90;
+  --oro:#efc56b; --curva:cubic-bezier(.4,0,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--fondo);color:var(--texto);font-family:Manrope,sans-serif;font-size:15px;line-height:1.55;
+  background-image:radial-gradient(ellipse 70% 40% at 50% 0%,#2a2117 0%,transparent 70%)}
+a{color:inherit;text-decoration:none}
+.envoltura{max-width:1080px;margin:0 auto;padding:0 16px 70px}
+header{display:flex;align-items:center;gap:10px;padding:22px 0;font-weight:700;font-size:16px}
+header img{width:34px;height:34px;border-radius:50%}
+.reloj{max-width:620px;margin:30px auto 0;padding:26px;border-radius:18px;background:#211b15;border:1px solid var(--borde);text-align:center;
+  opacity:0;transform:translateY(10px);animation:entra .4s var(--curva) forwards}
+.reloj .rotulo{color:var(--oro);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.reloj .tiempo{font-weight:700;font-size:clamp(56px,12vw,84px);letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.reloj .nota{color:var(--suave);font-size:14px}
+h1{text-align:center;font-weight:600;font-size:clamp(28px,5vw,44px);letter-spacing:-.04em;line-height:1.1;margin-top:40px}
+h1 em{font-style:normal;color:var(--oro)}
+.sub{text-align:center;color:var(--suave);margin-top:10px}
+.planes{display:grid;gap:16px;margin-top:32px}
+@media (min-width:820px){.planes{grid-template-columns:repeat(3,1fr)}}
+.plan{display:flex;flex-direction:column;padding:22px;border:1px solid var(--borde);border-radius:14px;background:linear-gradient(180deg,#221d18,#181512);
+  opacity:0;transform:translateY(14px);animation:entra .5s var(--curva) forwards}
+.plan:nth-child(2){animation-delay:.07s}.plan:nth-child(3){animation-delay:.14s}
+.plan.destacado{border-color:#8a6a35;background:linear-gradient(180deg,#3a2c1a,#211a12)}
+.plan h2{font-weight:700;font-size:22px;letter-spacing:-.03em}
+.destacado h2{color:var(--oro)}
+.plan .lema{color:var(--suave);font-size:13.5px;margin-top:4px;flex:1}
+.precio{font-weight:600;font-size:40px;letter-spacing:-.045em;margin-top:14px;line-height:1.1}
+.precio small{font-size:18px;color:var(--oro);margin-left:3px}
+.precio .antes{font-size:18px;font-weight:500;color:var(--suave);text-decoration:line-through;margin-left:10px;letter-spacing:-.02em}
+.boton{display:block;text-align:center;margin-top:16px;padding:13px;border-radius:999px;font-weight:700;font-size:14px;color:#1a140c;
+  background:linear-gradient(90deg,#d9b067,#efc56b);transition:transform .15s var(--curva),filter .15s var(--curva),opacity .2s var(--curva)}
+.boton:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.codigo{text-align:center;margin-top:24px;font-size:13px;color:var(--suave)}
+.codigo b{color:var(--texto);letter-spacing:.04em}
+.ultra{text-align:center;margin-top:18px;font-size:13px;color:var(--suave)}
+.ultra a{color:var(--oro)}
+/* cuando vence: el reloj y los precios vuelven a lo normal, sin saltos */
+.vencido .tiempo{color:var(--suave)}
+.vencido .rebajado{display:none}
+.normal{display:none}
+.vencido .normal{display:inline}
+.cargando .reloj,.cargando .planes,.cargando h1,.cargando .sub{visibility:hidden}
+@keyframes entra{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.plan,.reloj{animation:none;opacity:1;transform:none}}
+</style>
+</head>
+<body class="cargando">
+<div class="envoltura">
+  <header><img src="logo-crea.jpg" alt="">Jarvis Crea</header>
+
+  <div class="reloj">
+    <div class="rotulo" id="rotulo">Tu descuento caduca en</div>
+    <div class="tiempo" id="tiempo">20:00</div>
+    <div class="nota" id="nota"><span class="pct">10</span>% de descuento exclusivo</div>
+  </div>
+
+  <h1 id="titulo">Activa Jarvis con un <em><span class="pct">10</span>% menos</em></h1>
+  <p class="sub" id="sub">El descuento ya está aplicado en el pago. Solo elige tu plan.</p>
+
+  <section class="planes">
+    <article class="plan" data-precio="27" data-link="https://buy.stripe.com/00w5kD4gagKE4PFavX1wY03">
+      <h2>Jarvis Estándar</h2>
+      <div class="lema">Vende los productos de Jarvis sin crear nada propio.</div>
+      <div class="precio"></div>
+      <a class="boton">Activa Jarvis Estándar</a>
+    </article>
+    <article class="plan" data-precio="139" data-link="https://buy.stripe.com/eVq00jfYSamg0zp33v1wY02">
+      <h2>Jarvis Premium</h2>
+      <div class="lema">Tu producto propio, vendido por otros.</div>
+      <div class="precio"></div>
+      <a class="boton">Activa Jarvis Premium</a>
+    </article>
+    <article class="plan destacado" data-precio="149" data-link="https://buy.stripe.com/bJebJ19Au0LG2Hx1Zr1wY01">
+      <h2>Jarvis Max</h2>
+      <div class="lema">Monta el sistema que envía el link de compra, publica, multiplica los clips y cobra internacionalmente.</div>
+      <div class="precio"></div>
+      <a class="boton">Activa Jarvis Max</a>
+    </article>
+  </section>
+
+  <p class="codigo" id="codigo"></p>
+  <p class="ultra">El descuento no aplica a Jarvis Ultra. <a href="a.html#planes">Ver todos los planes</a></p>
+</div>
+<script>
+const euros = n => (Math.round(n * 100) / 100).toLocaleString('es-ES', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const id = new URLSearchParams(location.search).get('o');
+let oferta = null;
+
+function pintar(vigente) {
+  document.body.classList.toggle('vencido', !vigente);
+  document.querySelectorAll('.pct').forEach(e => e.textContent = oferta.porcentaje);
+  document.querySelectorAll('.plan').forEach(p => {
+    const base = +p.dataset.precio, rebajado = base * (1 - oferta.porcentaje / 100);
+    p.querySelector('.precio').innerHTML = vigente
+      ? `${euros(rebajado)}<small>€</small><span class="antes">${euros(base)} €</span>`
+      : `${euros(base)}<small>€</small>`;
+    const url = new URL(p.dataset.link);
+    url.searchParams.set('prefilled_email', oferta.email);
+    if (vigente && oferta.codigo) url.searchParams.set('prefilled_promo_code', oferta.codigo);
+    p.querySelector('.boton').href = url;
+  });
+  document.getElementById('codigo').innerHTML = vigente && oferta.codigo ? `Tu código: <b>${oferta.codigo}</b> (ya va cargado en el pago)` : '';
+  if (!vigente) {
+    document.getElementById('rotulo').textContent = 'Tu descuento caducó';
+    document.getElementById('tiempo').textContent = '00:00';
+    document.getElementById('nota').textContent = 'Los planes siguen disponibles a su precio normal.';
+    document.getElementById('titulo').innerHTML = 'Activa Jarvis <em>cuando quieras</em>';
+    document.getElementById('sub').textContent = 'Elige tu plan.';
+  }
+}
+
+function tic() {
+  const resta = Math.max(0, oferta.vence - (Date.now() + oferta.desfase));
+  const s = Math.ceil(resta / 1000);
+  document.getElementById('tiempo').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  if (resta <= 0) return pintar(false);
+  setTimeout(tic, 250);
+}
+
+(async () => {
+  try {
+    const r = await fetch('/api/descuento/' + encodeURIComponent(id || ''));
+    const d = await r.json();
+    if (!r.ok && !d.email) throw 0;
+    // la hora la manda el servidor: cambiar el reloj del teléfono no estira la oferta
+    oferta = { ...d, desfase: d.ahora - Date.now() };
+    document.body.classList.remove('cargando');
+    if (d.vigente) { pintar(true); tic(); } else pintar(false);
+  } catch { location.replace('a.html#descuento'); }
+})();
+</script>
+</body>
+</html>
