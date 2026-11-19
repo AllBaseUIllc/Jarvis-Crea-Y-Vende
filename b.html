@@ -3,250 +3,260 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jarvis Crea · Planes</title>
+<title>Jarvis Crea · Elige tu plan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --negro:#11100e; --crema:#ece8e1; --gris:#8d867b; --linea:#2c2925;
-  --oro:#e4b85a; --curva:cubic-bezier(.4,0,.2,1);
+  --fondo:#13110f; --borde:#3a3126; --texto:#f4efe6; --suave:#a99f90;
+  --oro:#efc56b; --oro2:#d9a94c; --curva:cubic-bezier(.4,0,.2,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;overflow-x:clip}
-body{background:var(--negro);color:var(--crema);font-family:Manrope,sans-serif;font-weight:400;font-size:16px;line-height:1.55;overflow-x:hidden}
+html{scroll-behavior:smooth}
+body{background:var(--fondo);color:var(--texto);font-family:Manrope,sans-serif;font-size:15px;line-height:1.55;
+  background-image:radial-gradient(ellipse 70% 40% at 50% 0%,#2a2117 0%,transparent 70%)}
 a{color:inherit;text-decoration:none}
-/* grano fijo sobre toda la página */
-body::after{content:"";position:fixed;inset:-50%;pointer-events:none;z-index:9;opacity:.07;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation:grano .8s steps(4) infinite}
-@keyframes grano{25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-2%)}}
-.ancho{max-width:1180px;margin:0 auto;padding:0 16px}
-@media (min-width:760px){.ancho{padding:0 40px}}
+.envoltura{max-width:1240px;margin:0 auto;padding:0 16px}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+header .marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+header img{width:34px;height:34px;border-radius:50%}
+header nav a{font-size:13px;color:var(--suave);transition:color .15s var(--curva)}
+header nav a:hover{color:var(--texto)}
 
-/* entradas escalonadas */
-.entra{opacity:0;transform:translateY(16px);transition:opacity .55s var(--curva),transform .55s var(--curva)}
-.entra.visto{opacity:1;transform:none}
+.cabeza{text-align:center;padding:56px 0 20px}
+h1{font-weight:600;font-size:clamp(34px,6vw,60px);line-height:1.06;letter-spacing:-.04em}
+h1 em{font-style:normal;color:var(--oro)}
+.cabeza p{color:var(--suave);font-size:16px;margin-top:16px}
+.desliza{margin-top:26px;font-size:13px;color:var(--suave);display:flex;flex-direction:column;align-items:center;gap:6px}
+.desliza svg{animation:baja 1.8s ease-in-out infinite}
+@keyframes baja{50%{transform:translateY(5px)}}
 
-header{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid var(--linea)}
-.marca{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.01em}
-.marca img{width:32px;height:32px;border-radius:50%}
-header nav{font-size:13px;color:var(--gris)}
-header nav a{transition:color .15s var(--curva)}
-header nav a:hover{color:var(--crema)}
+.planes{display:grid;grid-template-columns:1fr;gap:16px;row-gap:28px;padding:40px 0 70px;align-items:stretch}
+@media (min-width:700px){.planes{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1120px){.planes{grid-template-columns:repeat(4,1fr)}}
+.plan{background:linear-gradient(180deg,#221d18,#181512);border:1px solid var(--borde);border-radius:14px;padding:22px;display:flex;flex-direction:column;
+  opacity:0;transform:translateY(14px);animation:entra .55s var(--curva) forwards}
+.plan:nth-child(2){animation-delay:.08s}.plan:nth-child(3){animation-delay:.16s}.plan:nth-child(4){animation-delay:.24s}
+@keyframes entra{to{opacity:1;transform:none}}
+.plan.destacado{position:relative;border-color:#8a6a35;background:linear-gradient(180deg,#3a2c1a,#211a12);box-shadow:0 0 60px -24px rgba(239,197,107,.35)}
+.plan h2{font-weight:700;font-size:24px;letter-spacing:-.03em}
+.destacado h2{color:var(--oro)}
+.insignia{position:absolute;top:-13px;left:20px;padding:5px 11px;white-space:nowrap;border-radius:999px;background:var(--oro);color:#1a140c;font-weight:700;font-size:12px}
+.plan .lema{color:var(--suave);font-size:13.5px;margin-top:4px;min-height:42px}
+.precio{font-weight:600;font-size:44px;letter-spacing:-.045em;margin-top:12px;line-height:1.1}
+.precio small{font-size:20px;color:var(--oro);margin-left:4px}
+.destacado .precio{color:var(--oro)}
+.precio .antes{font-size:20px;font-weight:500;color:var(--suave);text-decoration:line-through;text-decoration-thickness:1.5px;margin-left:10px;letter-spacing:-.02em}
+.plan li.pronto{margin-top:6px;padding:10px 12px;border:1px dashed #6b5326;border-radius:8px;flex-direction:column;gap:2px;color:var(--suave)}
+.plan li.pronto::before{content:none}
+.plan li.pronto b{color:var(--oro);font-size:12px;font-weight:700}
 
-/* comienzo */
-.comienzo{padding:72px 0 56px;display:grid;grid-template-columns:1fr;gap:40px;align-items:end}
-@media (min-width:900px){.comienzo{grid-template-columns:1fr 300px}}
-.comienzo h1{font-weight:800;font-size:clamp(52px,7.6vw,112px);line-height:.95;letter-spacing:-.05em}
-.comienzo h1 span{display:block}
-.comienzo h1 .oro{color:var(--oro)}
-.bajada{margin-top:36px;display:flex;flex-direction:column;gap:26px}
-.bajada p{font-size:clamp(18px,2vw,22px);font-weight:400;max-width:34ch}
-.bajada p b{font-weight:700}
-.indice{display:flex;font-size:15px;font-weight:500}
-.indice a{padding:10px 14px;border:1px solid var(--linea);margin-left:-1px;transition:background .15s var(--curva),color .15s var(--curva)}
-.indice a:hover{background:var(--crema);color:var(--negro)}
-.portada{position:relative;justify-self:center}
-.portada img.reel{width:min(300px,70vw);aspect-ratio:9/16;object-fit:cover;display:block;border:1px solid #3a342b}
-.portada .sello{position:absolute;left:-34px;bottom:34px;width:96px;height:96px;border-radius:50%;border:4px solid var(--negro)}
-.portada figcaption{font-size:12.5px;color:var(--gris);margin-top:10px}
+/* video real del plan */
+.video{position:relative;margin-top:16px;aspect-ratio:16/9;border:1px solid var(--borde);border-radius:10px;overflow:hidden;background:#0d0c0b}
+.video video{width:100%;height:100%;object-fit:cover;display:block}
+.sonido{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;border:0;cursor:pointer;
+  background:rgba(19,17,15,.72);color:var(--texto);font:600 12px Manrope,sans-serif;
+  transition:background .15s var(--curva),transform .15s var(--curva)}
+.sonido:hover{background:rgba(19,17,15,.9);transform:translateY(-1px)}
+.sonido svg{width:14px;height:14px}
+.sonido .on{display:none}
+.sonido[aria-pressed="true"] .on{display:block}
+.sonido[aria-pressed="true"] .off{display:none}
 
-/* tira de reels reales */
-.tira{border-top:1px solid var(--linea);padding:28px 0 34px}
-.tira h2{font-size:15px;font-weight:600}
-.tira h2 span{color:var(--gris);font-weight:400}
-.tira .rollo{display:flex;gap:10px;margin-top:16px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
-.tira .rollo::-webkit-scrollbar{display:none}
-.tira .rollo a{flex:0 0 auto;transition:transform .15s var(--curva),opacity .15s var(--curva)}
-.tira .rollo a:hover{transform:translateY(-3px)}
-.tira .rollo img{width:118px;aspect-ratio:9/16;object-fit:cover;display:block}
+.plan ul{list-style:none;margin:18px 0;display:grid;gap:8px;align-content:start;font-size:13.5px}
+.plan li{display:flex;gap:9px}
+.plan li::before{content:"✓";color:var(--oro)}
+.plan li.suma{color:var(--suave)}
+.plan li.guia{flex-wrap:wrap}
+.plan li.guia span{display:block;width:100%;padding-left:20px;color:var(--suave);position:relative}
+.plan li.guia span::before{content:"·";position:absolute;left:8px}
+.desplegar{display:flex;align-items:center;gap:6px;margin:6px 0 0 20px;padding:0;border:0;background:none;cursor:pointer;color:var(--oro);font:600 12.5px Manrope,sans-serif;text-align:left;transition:opacity .15s var(--curva)}
+.desplegar:hover{opacity:.8}
+.desplegar svg{flex:0 0 auto;transition:transform .2s var(--curva)}
+.desplegar[aria-expanded="true"] svg{transform:rotate(180deg)}
+.desplegable{display:grid;grid-template-rows:0fr;width:100%;transition:grid-template-rows .25s var(--curva),opacity .2s var(--curva);opacity:0}
+.desplegable.abierto{grid-template-rows:1fr;opacity:1}
+.desplegable>div{overflow:hidden}
+.plan ul.ventajas-pago{margin:10px 0 2px 20px;gap:7px;font-size:12.5px;color:var(--suave)}
+.plan ul.ventajas-pago li::before{content:"✓";color:var(--oro)}
+.plan li.suma::before{content:"+"}
+.pie-plan{display:flex;flex-direction:column;justify-content:flex-start;padding-top:16px;border-top:1px solid var(--borde)}
+.encaja{min-height:58px;font-size:12.5px;color:var(--suave)}
+.encaja b{display:block;color:var(--texto);font-weight:700;font-size:12.5px}
+.boton{display:block;text-align:center;margin-top:16px;padding:13px;border-radius:999px;font-weight:700;font-size:14px;color:#1a140c;
+  background:linear-gradient(90deg,#d9b067,#efc56b);transition:transform .15s var(--curva),filter .15s var(--curva)}
+.boton:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.boton.pro{margin-top:10px;background:linear-gradient(90deg,#f2c230,#ffd23f)}
+.boton.gris{margin-top:10px;background:#4a443d;color:var(--texto)}
+.versiones{display:grid;gap:22px;margin:18px 0}
+.version h3{font-weight:700;font-size:20px;letter-spacing:-.025em}
+.version .precio{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:36px}
+.version .precio small{margin-left:-8px}
+.lanzamiento{padding:6px 12px;border-radius:999px;background:var(--oro);color:#1a140c;font-size:12px;font-weight:700;letter-spacing:0;line-height:1.2}
+.version ul{margin:12px 0 0}
+.boton.borde{background:none;border:1px solid #8a6a35;color:var(--texto);margin-top:10px}
+.finan{text-align:center;font-size:11.5px;color:var(--suave);margin-top:8px}
+.finan b{color:var(--texto)}
 
-/* escalera */
-.escalera{border-top:1px solid var(--linea)}
-.escalon{display:grid;grid-template-columns:1fr;gap:28px;padding:64px 0;border-bottom:1px solid var(--linea)}
-@media (min-width:900px){.escalon{grid-template-columns:5fr 7fr;gap:60px}}
-.izq{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:start}
-.izq a.reel img{width:150px;aspect-ratio:9/16;object-fit:cover;display:block;transition:transform .15s var(--curva)}
-.izq a.reel:hover img{transform:translateY(-3px)}
-.respuesta{font-size:15px;color:var(--gris);max-width:28ch}
-.respuesta b{color:var(--crema);font-weight:600;display:block;font-size:18px;line-height:1.3;margin-bottom:8px}
+.comision{display:grid;grid-template-columns:1fr 1.4fr;align-items:center;gap:40px;border-top:1px solid var(--borde);border-bottom:1px solid var(--borde);padding:50px 0}
+.comision .num{font-weight:600;font-size:clamp(90px,14vw,150px);color:var(--oro);letter-spacing:-.06em;line-height:1;text-align:center}
+.comision .num small{font-size:.4em}
+.comision h3{font-weight:600;font-size:28px;letter-spacing:-.035em}
+.comision h3 em{font-style:normal;color:var(--oro)}
+.comision p{color:#cfc6b8;font-size:14px;margin-top:12px;max-width:56ch}
+.pasos{list-style:none;counter-reset:paso;margin-top:18px;display:grid;gap:10px;font-size:15px}
+.pasos li{counter-increment:paso;display:flex;gap:12px;align-items:baseline}
+.pasos li span{flex:0 0 auto}
+.ventajas{list-style:none;margin-top:22px;padding-top:18px;border-top:1px solid var(--borde);display:grid;gap:9px;font-size:14px;color:#cfc6b8}
+.ventajas li{display:flex;gap:10px}
+.ventajas li::before{content:"✅"}
+.plan li.aviso{margin-top:6px;padding:10px 12px;border:1px solid #6b5326;border-radius:8px;background:rgba(239,197,107,.06);font-size:12px;color:var(--suave);gap:8px}
+.plan li.aviso::before{content:none}
+.plan li.aviso p{margin:0}
+.cupon{max-width:780px;margin:0 auto 70px;padding:30px;border:1px solid var(--borde);border-radius:18px;background:linear-gradient(180deg,#221d18,#181512)}
+.cupon-etiqueta{display:flex;align-items:center;gap:10px;color:var(--oro);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.cupon h3{font-weight:700;font-size:clamp(24px,3.6vw,34px);letter-spacing:-.03em;line-height:1.15;margin-top:12px}
+.cupon>p{color:var(--suave);margin-top:10px}
+.cupon form{margin-top:20px;display:grid;gap:12px}
+.campo{display:flex;align-items:center;gap:10px;padding:0 16px;border:1px solid #5a4a33;border-radius:14px;background:#2c241c;color:var(--suave);transition:border-color .15s var(--curva)}
+.campo:focus-within{border-color:var(--oro)}
+.campo input{flex:1;min-width:0;padding:17px 0;border:0;background:none;color:var(--texto);font:500 16px Manrope,sans-serif;outline:none}
+.campo input::placeholder{color:var(--suave)}
+.acepto{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--suave);cursor:pointer}
+.acepto input{margin-top:3px;accent-color:var(--oro)}
+.cupon .boton{margin-top:4px;border:0;width:100%;padding:17px;font:700 16px Manrope,sans-serif;cursor:pointer}
+.cupon .boton[disabled]{opacity:.6;cursor:default;transform:none}
+.cupon-error{min-height:0;font-size:13px;color:#f0a37a;opacity:0;transition:opacity .2s var(--curva)}
+.cupon-error.ver{opacity:1;min-height:18px}
+.cupon>small{display:block;text-align:center;margin-top:14px;font-size:12px;color:var(--suave)}
+@media (max-width:699px){.cupon{padding:22px 18px;margin-bottom:50px}}
+.final{text-align:center;padding:64px 0 84px;background:radial-gradient(ellipse 50% 70% at 50% 100%,#2a2117,transparent)}
+.final h3{font-weight:600;font-size:clamp(24px,3.4vw,32px);letter-spacing:-.035em;line-height:1.25}
+.final h3 em{font-style:normal;color:var(--oro)}
+.final .boton.grande{display:inline-block;padding:22px 64px;font-size:22px;letter-spacing:-.01em;margin:0}
+@media (max-width:699px){.final .boton.grande{display:block;padding:20px 24px;font-size:20px}}
+@media (max-width:699px){
+  .comision{grid-template-columns:1fr;gap:10px;text-align:center}
+  .comision p{margin-left:auto;margin-right:auto}
+  .plan .lema{min-height:0}
+  .plan{padding:18px}
+  .cabeza{padding:32px 0 8px}
+  .planes{padding-top:24px;gap:14px}
+  .precio{font-size:40px}
+  .comision{padding:36px 0}
+  .final{padding:48px 0 64px}
+}
+/* las tarjetas comparten filas: título, texto, precio, video y lista quedan a la misma altura */
+@media (min-width:700px){
+  .planes{grid-auto-rows:auto}
+  .plan{display:grid;grid-row:span 6;grid-template-rows:subgrid;row-gap:0}
+  .plan .lema{min-height:0}
+}
+@media (prefers-reduced-motion:reduce){.plan{animation:none;opacity:1;transform:none}.desliza svg{animation:none}}
 
-.derecha{display:flex;flex-direction:column}
-.fila{display:flex;align-items:baseline;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.nombre{font-weight:800;line-height:.95;letter-spacing:-.05em;font-size:clamp(48px,6.6vw,92px)}
-.precio{font-weight:700;line-height:.95;letter-spacing:-.04em;font-size:clamp(48px,6.6vw,92px);white-space:nowrap;color:var(--oro)}
-.ultra .precio{color:var(--negro)}
-.precio sup{font-size:.4em;vertical-align:top;margin-left:4px;font-weight:700;position:relative;top:.2em}
-.suma{margin-top:30px;border-top:1px solid var(--linea)}
-.suma div{display:flex;gap:10px;padding:13px 0;border-bottom:1px solid var(--linea);font-size:16px}
-.suma div.mas::before{content:"+";color:var(--oro);font-weight:700;width:12px}
-.suma div.antes{color:var(--gris)}
-.pie{display:flex;align-items:center;gap:22px;margin-top:28px;flex-wrap:wrap}
-.comprar{display:inline-flex;align-items:center;gap:12px;background:var(--oro);color:#16120a;font-weight:700;font-size:16px;
-  padding:16px 26px;transition:transform .15s var(--curva),background .15s var(--curva)}
-.comprar:hover{transform:translateX(3px);background:#f0c66b}
-.comprar i{font-style:normal;transition:transform .15s var(--curva)}
-.comprar:hover i{transform:translateX(4px)}
-
-.cincuenta{display:flex;align-items:center;gap:18px;margin-top:26px}
-.cincuenta strong{font-weight:800;font-size:64px;line-height:.9;letter-spacing:-.05em;color:var(--oro)}
-.cincuenta p{font-size:14px;color:var(--gris);max-width:30ch}
-.cincuenta p b{color:var(--crema);font-weight:600}
-
-/* Ultra: la banda que rompe */
-.ultra{background:var(--crema);color:var(--negro)}
-.ultra .escalon{border:0;padding:80px 0}
-.ultra .respuesta,.ultra .suma div.antes{color:#6a635a}
-.ultra .respuesta b{color:var(--negro)}
-.ultra .suma,.ultra .suma div{border-color:#cfc9bf}
-.ultra .suma div.mas::before{color:var(--negro)}
-.ultra .comprar{background:var(--negro);color:var(--crema)}
-.ultra .comprar:hover{background:#2a2622}
-.llamada{font-weight:700;font-size:14px;border-bottom:1.5px solid currentColor;padding-bottom:2px;transition:opacity .15s var(--curva)}
-.llamada:hover{opacity:.6}
-
-/* cierre */
-.cierre{padding:110px 0 70px}
-.cierre h2{font-weight:800;font-size:clamp(48px,7.6vw,112px);line-height:.95;letter-spacing:-.05em}
-.cierre h2 .oro{color:var(--oro)}
-.cierre p{margin-top:24px;color:var(--gris);max-width:44ch}
-.cierre a.comprar{margin-top:30px}
-footer{border-top:1px solid var(--linea);padding:22px 0 40px;font-size:12px;color:var(--gris);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
-footer a{transition:color .15s var(--curva)}
-footer a:hover{color:var(--crema)}
-@media (max-width:599px){.izq a.reel img{width:112px}.portada .sello{left:-14px;width:72px;height:72px}}
-@media (prefers-reduced-motion:reduce){body::after{animation:none}.entra{transition:none;opacity:1;transform:none}}
+/* B: tres planes */
+@media (min-width:1000px){.planes{grid-template-columns:repeat(3,1fr)}}
+.planes.tres{max-width:1120px;margin:0 auto}
+.tramo{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--suave);margin-bottom:14px}
+.destacado .tramo span:first-child{color:var(--oro)}
+.precio .vez{font-size:15px;font-weight:500;color:var(--suave);margin-left:8px;letter-spacing:0}
+.para{margin-top:auto;padding:12px 14px;border-radius:10px;background:#221d18;font-size:13px;color:var(--suave)}
+.destacado .para{background:#2e2417}
+.plan .boton.negro{background:var(--texto);color:#1a140c}
+@media (min-width:700px){.planes.tres .plan{grid-row:span 7}}
 </style>
 </head>
 <body>
-<div class="ancho">
+<div class="envoltura">
   <header>
     <div class="marca"><img src="logo-crea.jpg" alt="">Jarvis Crea</div>
     <nav><a href="https://www.instagram.com/jarvis_crea_y_vende/">@jarvis_crea_y_vende</a></nav>
   </header>
 
-  <section class="comienzo">
-    <div>
-      <h1><span class="entra">Vídeos pro.</span><span class="entra">Trial reels.</span><span class="entra oro">Ventas.</span></h1>
-      <div class="bajada">
-        <p class="entra">Jarvis hace los vídeos con muy pocos créditos, los prueba con gente que todavía no te sigue y te deja vendiendo. <b>Elige por dónde entras: cada plan suma al anterior.</b></p>
-        <nav class="indice entra"><a href="#estandar">Estándar</a><a href="#premium">Premium</a><a href="#max">Max</a><a href="#ultra">Ultra</a></nav>
-      </div>
-    </div>
-    <figure class="portada entra">
-      <a href="https://www.instagram.com/jarvis_crea_y_vende/reel/DfhzNgZO4Ff/"><img class="reel" src="reels/post0.jpg" alt="Reel de Jarvis Crea"></a>
-      <img class="sello" src="logo-crea.jpg" alt="">
-      <figcaption>Hecho con Jarvis, publicado en @jarvis_crea_y_vende.</figcaption>
-    </figure>
-  </section>
-
-  <section class="tira">
-    <h2 class="entra">Lo que publica Jarvis <span>· los últimos reels de la cuenta</span></h2>
-    <div class="rollo entra">
-      <a href="https://www.instagram.com/jarvis_crea_y_vende/reel/DfpZQ00mbY-/"><img src="reels/post1.jpg" alt=""></a>
-      <a href="https://www.instagram.com/jarvis_crea_y_vende/reel/Dfoyl7UihOP/"><img src="reels/post2.jpg" alt=""></a>
-      <a href="https://www.instagram.com/jarvis_crea_y_vende/reel/DfneqZpE1oC/"><img src="reels/post3.jpg" alt=""></a>
-      <a href="https://www.instagram.com/jarvis_crea_y_vende/reel/DfmnesSkmZd/"><img src="reels/post4.jpg" alt=""></a>
-      <a href="https://www.instagram.com/jarvis_crea_y_vende/reel/DfkYsayKAaT/"><img src="reels/post5.jpg" alt=""></a>
-      <a href="https://www.instagram.com/jarvis_crea_y_vende/reel/DfjgCAUqyoh/"><img src="reels/post6.jpg" alt=""></a>
-      <a href="https://www.instagram.com/jarvis_crea_y_vende/reel/DfjVE7hR4oR/"><img src="reels/post7.jpg" alt=""></a>
-      <a href="https://www.instagram.com/jarvis_crea_y_vende/reel/DfiCTCIuhSF/"><img src="reels/post8.jpg" alt=""></a>
+  <section class="cabeza">
+    <h1><em>Elige tu plan</em> para vender<br>productos en automático</h1>
+    <p>Cada plan incluye el anterior.</p>
+    <div class="desliza">Desliza
+      <svg width="12" height="22" viewBox="0 0 12 22" fill="none" stroke="#efc56b"><path d="M6 0v20M1 15l5 5 5-5"/></svg>
     </div>
   </section>
-</div>
 
-<div class="ancho escalera">
-  <article class="escalon" id="estandar">
-    <div class="izq entra">
-      <a class="reel" href="https://www.instagram.com/jarvis_crea_y_vende/reel/DfkYsayKAaT/"><img src="reels/post5.jpg" alt=""></a>
-      <p class="respuesta"><b>Empieza sin producto propio.</b>Vendes los de Jarvis con tu enlace y te quedas la mitad de cada venta.</p>
-    </div>
-    <div class="derecha entra">
-      <div class="fila"><div class="nombre">Estándar</div><div class="precio">27<sup>€</sup></div></div>
-      <div class="suma">
-        <div>La carpeta de Jarvis</div>
-        <div>Convertirte en afiliado</div>
-      </div>
-      <div class="cincuenta"><strong>50%</strong><p><b>de cada venta que traiga tu enlace.</b> Lo pones en tus vídeos y el contenido trabaja por ti.</p></div>
-      <div class="pie"><a class="comprar" href="#enlace-estandar">Empezar por 27 € <i>→</i></a></div>
-    </div>
-  </article>
-
-  <article class="escalon" id="premium">
-    <div class="izq entra">
-      <a class="reel" href="https://www.instagram.com/jarvis_crea_y_vende/reel/DfjgCAUqyoh/"><img src="reels/post6.jpg" alt=""></a>
-      <p class="respuesta"><b>Tu producto, vendido muchas veces.</b>Lo creas una vez y un ejército de afiliados lo vende por ti.</p>
-    </div>
-    <div class="derecha entra">
-      <div class="fila"><div class="nombre">Premium</div><div class="precio">139<sup>€</sup></div></div>
-      <div class="suma">
-        <div class="antes">Todo lo de Estándar</div>
-        <div class="mas">Crea tu producto propio</div>
-        <div class="mas">Ejército de afiliados</div>
-      </div>
-      <div class="pie"><a class="comprar" href="#enlace-premium">Elegir Premium <i>→</i></a></div>
-    </div>
-  </article>
-
-  <article class="escalon" id="max">
-    <div class="izq entra">
-      <a class="reel" href="https://www.instagram.com/jarvis_crea_y_vende/reel/Dfoyl7UihOP/"><img src="reels/post2.jpg" alt=""></a>
-      <p class="respuesta"><b>Que el sistema haga el resto.</b>Los trial reels prueban tus vídeos con gente que no te sigue, los DMs contestan solos y la pasarela cobra en cualquier país.</p>
-    </div>
-    <div class="derecha entra">
-      <div class="fila"><div class="nombre">Max</div><div class="precio">149<sup>€</sup></div></div>
-      <div class="suma">
-        <div class="antes">Todo lo de Premium</div>
-        <div class="mas">DMs automáticos</div>
-        <div class="mas">Trial Reels automáticos</div>
-        <div class="mas">Pasarela de pagos internacional</div>
-      </div>
-      <div class="pie"><a class="comprar" href="#enlace-max">Elegir Max <i>→</i></a></div>
-    </div>
-  </article>
-</div>
-
-<section class="ultra" id="ultra">
-  <div class="ancho">
-    <article class="escalon">
-      <div class="izq entra">
-        <a class="reel" href="https://www.instagram.com/jarvis_crea_y_vende/reel/DfneqZpE1oC/"><img src="reels/post3.jpg" alt=""></a>
-        <p class="respuesta"><b>Lo instalo contigo.</b>De principio a fin, y el sistema sigue trabajando aunque tú estés durmiendo.</p>
-      </div>
-      <div class="derecha entra">
-        <div class="fila"><div class="nombre">Ultra</div><div class="precio">3.500<sup>€</sup></div></div>
-        <div class="suma">
-          <div class="antes">Todo lo de Max</div>
-          <div class="mas">Lo instalo contigo</div>
-        </div>
-        <div class="pie">
-          <a class="comprar" href="#enlace-ultra">Elegir Ultra <i>→</i></a>
-          <a class="llamada" href="#agendar-llamada">Antes, hablemos en una llamada</a>
-        </div>
-      </div>
+  <section class="planes tres" id="planes">
+    <article class="plan">
+      <div class="tramo"><span>Empieza sin producto propio</span><span>Pago único</span></div>
+      <h2>Jarvis START</h2>
+      <div class="lema">Vende productos digitales sin tener que crearlos.</div>
+      <div class="precio">7<small>€</small><span class="vez">una vez</span></div>
+      <ul>
+        <li>Acceso al sistema de afiliados de Jarvis</li>
+        <li>Enlace personal de afiliado</li>
+        <li>Recursos para crear contenido promocional</li>
+        <li>Formación para conseguir tus primeras visitas y ventas</li>
+        <li>70% de comisión en ventas elegibles de Jarvis</li>
+      </ul>
+      <div class="para">Ideal para quien quiere empezar sin crear un producto propio.</div>
+      <a class="boton negro" data-plan="start" href="#pago-start">Entrar a START</a>
     </article>
-  </div>
-</section>
 
-<div class="ancho">
-  <section class="cierre">
-    <h2 class="entra">¿Dudas?<br><span class="oro">Comenta ACTIVAR.</span></h2>
-    <p class="entra">En cualquier reel de @jarvis_crea_y_vende y te lo explico.</p>
-    <a class="comprar entra" href="https://www.instagram.com/jarvis_crea_y_vende/">Ir a Instagram <i>→</i></a>
+    <article class="plan destacado">
+      <div class="tramo"><span>Tu negocio digital</span><span>Pago único</span></div>
+      <h2>Jarvis PRO</h2>
+      <div class="lema">Crea tu producto digital y construye el sistema para venderlo.</div>
+      <div class="precio">97<small>€</small><span class="vez">una vez</span></div>
+      <ul>
+        <li class="suma">Todo lo incluido en START</li>
+        <li>Crea tus propios productos digitales con IA</li>
+        <li>Construye tu landing y sistema de cobro</li>
+        <li>Crea vídeos explicativos y contenido de venta</li>
+        <li>Configura respuestas y DMs automatizados</li>
+        <li>Aprende a distribuir contenido y multiplicar su alcance</li>
+        <li>Prepara tu propio programa de afiliados</li>
+      </ul>
+      <div class="para">Para quien quiere vender su propio producto y controlar su negocio.</div>
+      <a class="boton" data-plan="pro" href="#pago-pro">Entrar a PRO</a>
+    </article>
+
+    <article class="plan">
+      <div class="tramo"><span>Implementación acompañada</span><span>Pago único</span></div>
+      <h2>Jarvis ELITE</h2>
+      <div class="lema">No lo montes solo. Construimos contigo tu sistema de ventas.</div>
+      <div class="precio">997<small>€</small><span class="vez">una vez</span></div>
+      <ul>
+        <li class="suma">Todo lo incluido en PRO</li>
+        <li>Diagnóstico personalizado de tu oferta</li>
+        <li>Acompañamiento para crear tu producto y embudo</li>
+        <li>Configuración guiada de contenido, DMs y publicación</li>
+        <li>Estrategia de ventas y canal de YouTube</li>
+        <li>Sesiones privadas de implementación</li>
+      </ul>
+      <div class="para">Para quien quiere reducir la complejidad técnica y avanzar con ayuda directa.</div>
+      <a class="boton negro" data-plan="elite" href="#pago-elite">Entrar a ELITE</a>
+    </article>
   </section>
-  <footer><span>Jarvis Crea · Productos digitales virales</span><a href="https://www.skool.com/jarvis-crea-y-vende-7417/about">Comunidad en Skool</a></footer>
-</div>
 
-<script>
-// entrada escalonada al aparecer cada bloque
-const io = new IntersectionObserver(es => es.forEach(e => {
-  if (!e.isIntersecting) return;
-  const hermanos = [...e.target.parentElement.querySelectorAll(':scope > .entra, :scope > * > .entra')];
-  const i = Math.max(0, hermanos.indexOf(e.target));
-  setTimeout(() => e.target.classList.add('visto'), i * 90);
-  io.unobserve(e.target);
-}), { threshold: .15 });
-document.querySelectorAll('.entra').forEach(el => io.observe(el));
-</script>
+  <section class="comision">
+    <div class="num">70<small>%</small></div>
+    <div>
+      <h3>Consigue <em>70% de comisión</em></h3>
+      <ol class="pasos">
+        <li><span>1️⃣</span>Eliges cualquier plan.</li>
+        <li><span>2️⃣</span>Activas el sistema y publicará en automático.</li>
+        <li><span>3️⃣</span>Espera unos días a que coja tracción y llegarán las ventas.</li>
+      </ol>
+      <ul class="ventajas">
+        <li>Un producto profesional ya creado.</li>
+        <li>Otros ofrecen 20% o 30% de solo algunos productos… nosotros damos el 70% de todos.</li>
+        <li>Puedes compaginarlo con tu producto propio (Y tener ambos funcionando)</li>
+        <li>Puedes tener varias cuentas subiendo contenido (y multiplicar las views y ventas)</li>
+        <li>Solo actívalo y olvídate</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="final">
+    <a class="boton grande" href="#planes">Elige tu plan</a>
+  </section>
+</div>
+<script src="variante.js"></script>
 </body>
 </html>

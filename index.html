@@ -1,1 +1,11 @@
-<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=a.html">
+<!doctype html><meta charset="utf-8"><title>Jarvis Crea</title>
+<script>
+// A/B: mitad a.html, mitad b.html. La persona ve siempre la misma; ?v=a o ?v=b la fuerza.
+var q = new URLSearchParams(location.search), v = q.get('v');
+try { v = v || localStorage.getItem('jarvis-variante'); } catch (e) {}
+if (v !== 'a' && v !== 'b') v = Math.random() < .5 ? 'a' : 'b';
+try { localStorage.setItem('jarvis-variante', v); } catch (e) {}
+q.delete('v');
+location.replace(v + '.html' + (q.toString() ? '?' + q : '') + location.hash);
+</script>
+<noscript><meta http-equiv="refresh" content="0;url=a.html"></noscript>

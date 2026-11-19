@@ -53,6 +53,8 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.jpe
 function estatico(req, res) {
   let ruta = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (ruta === '/') ruta = '/index.html';
+  // visitas de cada variante del A/B, para dividir por los pagos de Stripe (client_reference_id)
+  if (ruta === '/a.html' || ruta === '/b.html') fs.appendFile(path.join(DATOS, 'visitas.csv'), `${new Date().toISOString()},${ruta[1]}\n`, () => {});
   const archivo = path.join(RAIZ, path.normalize(ruta));
   const publico = archivo.startsWith(RAIZ + path.sep) && !/[\\/](datos|\.git)([\\/]|$)|servidor\.mjs$/.test(archivo.slice(RAIZ.length));
   if (!publico || !fs.existsSync(archivo) || !fs.statSync(archivo).isFile()) { res.writeHead(404); return res.end('No existe'); }
