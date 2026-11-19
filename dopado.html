@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis Crea · Planes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --negro:#11100e; --crema:#ece8e1; --gris:#8d867b; --linea:#2c2925;
+  --oro:#e4b85a; --curva:cubic-bezier(.4,0,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{background:var(--negro);color:var(--crema);font-family:Manrope,sans-serif;font-weight:400;font-size:16px;line-height:1.55;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+/* grano fijo sobre toda la página */
+body::after{content:"";position:fixed;inset:-50%;pointer-events:none;z-index:9;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grano .8s steps(4) infinite}
+@keyframes grano{25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-2%)}}
+.ancho{max-width:1180px;margin:0 auto;padding:0 16px}
+@media (min-width:760px){.ancho{padding:0 40px}}
+
+/* entradas escalonadas */
+.entra{opacity:0;transform:translateY(16px);transition:opacity .55s var(--curva),transform .55s var(--curva)}
+.entra.visto{opacity:1;transform:none}
+
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid var(--linea)}
+.marca{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.01em}
+.marca img{width:32px;height:32px;border-radius:50%}
+header nav{font-size:13px;color:var(--gris)}
+header nav a{transition:color .15s var(--curva)}
+header nav a:hover{color:var(--crema)}
+
+/* comienzo */
+.comienzo{padding:72px 0 56px;display:grid;grid-template-columns:1fr;gap:40px;align-items:end}
+@media (min-width:900px){.comienzo{grid-template-columns:1fr 300px}}
+.comienzo h1{font-weight:800;font-size:clamp(52px,7.6vw,112px);line-height:.95;letter-spacing:-.05em}
+.comienzo h1 span{display:block}
+.comienzo h1 .oro{color:var(--oro)}
+.bajada{margin-top:36px;display:flex;flex-direction:column;gap:26px}
+.bajada p{font-size:clamp(18px,2vw,22px);font-weight:400;max-width:34ch}
+.bajada p b{font-weight:700}
+.indice{display:flex;font-size:15px;font-weight:500}
+.indice a{padding:10px 14px;border:1px solid var(--linea);margin-left:-1px;transition:background .15s var(--curva),color .15s var(--curva)}
+.indice a:hover{background:var(--crema);color:var(--negro)}
+.portada{position:relative;justify-self:center}
+.portada img.reel{width:min(300px,70vw);aspect-ratio:9/16;object-fit:cover;display:block;border:1px solid #3a342b}
+.portada .sello{position:absolute;left:-34px;bottom:34px;width:96px;height:96px;border-radius:50%;border:4px solid var(--negro)}
+.portada figcaption{font-size:12.5px;color:var(--gris);margin-top:10px}
+
+/* tira de reels reales */
+.tira{border-top:1px solid var(--linea);padding:28px 0 34px}
+.tira h2{font-size:15px;font-weight:600}
+.tira h2 span{color:var(--gris);font-weight:400}
+.tira .rollo{display:flex;gap:10px;margin-top:16px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.tira .rollo::-webkit-scrollbar{display:none}
+.tira .rollo a{flex:0 0 auto;transition:transform .15s var(--curva),opacity .15s var(--curva)}
+.tira .rollo a:hover{transform:translateY(-3px)}
+.tira .rollo img{width:118px;aspect-ratio:9/16;object-fit:cover;display:block}
+
+/* escalera */
+.escalera{border-top:1px solid var(--linea)}
+.escalon{display:grid;grid-template-columns:1fr;gap:28px;padding:64px 0;border-bottom:1px solid var(--linea)}
+@media (min-width:900px){.escalon{grid-template-columns:5fr 7fr;gap:60px}}
+.izq{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:start}
+.izq a.reel img{width:150px;aspect-ratio:9/16;object-fit:cover;display:block;transition:transform .15s var(--curva)}
+.izq a.reel:hover img{transform:translateY(-3px)}
+.respuesta{font-size:15px;color:var(--gris);max-width:28ch}
+.respuesta b{color:var(--crema);font-weight:600;display:block;font-size:18px;line-height:1.3;margin-bottom:8px}
+
+.derecha{display:flex;flex-direction:column}
+.fila{display:flex;align-items:baseline;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.nombre{font-weight:800;line-height:.95;letter-spacing:-.05em;font-size:clamp(48px,6.6vw,92px)}
+.precio{font-weight:700;line-height:.95;letter-spacing:-.04em;font-size:clamp(48px,6.6vw,92px);white-space:nowrap;color:var(--oro)}
+.ultra .precio{color:var(--negro)}
+.precio sup{font-size:.4em;vertical-align:top;margin-left:4px;font-weight:700;position:relative;top:.2em}
+.suma{margin-top:30px;border-top:1px solid var(--linea)}
+.suma div{display:flex;gap:10px;padding:13px 0;border-bottom:1px solid var(--linea);font-size:16px}
+.suma div.mas::before{content:"+";color:var(--oro);font-weight:700;width:12px}
+.suma div.antes{color:var(--gris)}
+.pie{display:flex;align-items:center;gap:22px;margin-top:28px;flex-wrap:wrap}
+.comprar{display:inline-flex;align-items:center;gap:12px;background:var(--oro);color:#16120a;font-weight:700;font-size:16px;
+  padding:16px 26px;transition:transform .15s var(--curva),background .15s var(--curva)}
+.comprar:hover{transform:translateX(3px);background:#f0c66b}
+.comprar i{font-style:normal;transition:transform .15s var(--curva)}
+.comprar:hover i{transform:translateX(4px)}
+
+.cincuenta{display:flex;align-items:center;gap:18px;margin-top:26px}
+.cincuenta strong{font-weight:800;font-size:64px;line-height:.9;letter-spacing:-.05em;color:var(--oro)}
+.cincuenta p{font-size:14px;color:var(--gris);max-width:30ch}
+.cincuenta p b{color:var(--crema);font-weight:600}
+
+/* Ultra: la banda que rompe */
+.ultra{background:var(--crema);color:var(--negro)}
+.ultra .escalon{border:0;padding:80px 0}
+.ultra .respuesta,.ultra .suma div.antes{color:#6a635a}
+.ultra .respuesta b{color:var(--negro)}
+.ultra .suma,.ultra .suma div{border-color:#cfc9bf}
+.ultra .suma div.mas::before{color:var(--negro)}
+.ultra .comprar{background:var(--negro);color:var(--crema)}
+.ultra .comprar:hover{background:#2a2622}
+.llamada{font-weight:700;font-size:14px;border-bottom:1.5px solid currentColor;padding-bottom:2px;transition:opacity .15s var(--curva)}
+.llamada:hover{opacity:.6}
+
+/* cierre */
+.cierre{padding:110px 0 70px}
+.cierre h2{font-weight:800;font-size:clamp(48px,7.6vw,112px);line-height:.95;letter-spacing:-.05em}
+.cierre h2 .oro{color:var(--oro)}
+.cierre p{margin-top:24px;color:var(--gris);max-width:44ch}
+.cierre a.comprar{margin-top:30px}
+footer{border-top:1px solid var(--linea);padding:22px 0 40px;font-size:12px;color:var(--gris);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{transition:color .15s var(--curva)}
+footer a:hover{color:var(--crema)}
+@media (max-width:599px){.izq a.reel img{width:112px}.portada .sello{left:-14px;width:72px;height:72px}}
+@media (prefers-reduced-motion:reduce){body::after{animation:none}.entra{transition:none;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="ancho">
+  <header>
+    <div class="marca"><img src="logo-crea.jpg" alt="">Jarvis Crea</div>
+    <nav><a href="https://www.instagram.com/jarvis_crea_y_vende/">@jarvis_crea_y_vende</a></nav>
+  </header>
+
+  <section class="comienzo">
+    <div>
+      <h1><span class="entra">Vídeos pro.</span><span class="entra">Trial reels.</span><span class="entra oro">Ventas.</span></h1>
+      <div class="bajada">
+        <p class="entra">Jarvis hace los vídeos con muy pocos créditos, los prueba con gente que todavía no te sigue y te deja vendiendo. <b>Elige por dónde entras: cada plan suma al anterior.</b></p>
+        <nav class="indice entra"><a href="#estandar">Estándar</a><a href="#premium">Premium</a><a href="#max">Max</a><a href="#ultra">Ultra</a></nav>
+      </div>
+    </div>
+    <figure class="portada entra">
+      <a href="https://www.instagram.com/jarvis_crea_y_vende/reel/DfhzNgZO4Ff/"><img class="reel" src="reels/post0.jpg" alt="Reel de Jarvis Crea"></a>
+      <img class="sello" src="logo-crea.jpg" alt="">
+      <figcaption>Hecho con Jarvis, publicado en @jarvis_crea_y_vende.</figcaption>
+    </figure>
+  </section>
+
+  <section class="tira">
+    <h2 class="entra">Lo que publica Jarvis <span>· los últimos reels de la cuenta</span></h2>
+    <div class="rollo entra">
+      <a href="https://www.instagram.com/jarvis_crea_y_vende/reel/DfpZQ00mbY-/"><img src="reels/post1.jpg" alt=""></a>
+      <a href="https://www.instagram.com/jarvis_crea_y_vende/reel/Dfoyl7UihOP/"><img src="reels/post2.jpg" alt=""></a>
+      <a href="https://www.instagram.com/jarvis_crea_y_vende/reel/DfneqZpE1oC/"><img src="reels/post3.jpg" alt=""></a>
+      <a href="https://www.instagram.com/jarvis_crea_y_vende/reel/DfmnesSkmZd/"><img src="reels/post4.jpg" alt=""></a>
+      <a href="https://www.instagram.com/jarvis_crea_y_vende/reel/DfkYsayKAaT/"><img src="reels/post5.jpg" alt=""></a>
+      <a href="https://www.instagram.com/jarvis_crea_y_vende/reel/DfjgCAUqyoh/"><img src="reels/post6.jpg" alt=""></a>
+      <a href="https://www.instagram.com/jarvis_crea_y_vende/reel/DfjVE7hR4oR/"><img src="reels/post7.jpg" alt=""></a>
+      <a href="https://www.instagram.com/jarvis_crea_y_vende/reel/DfiCTCIuhSF/"><img src="reels/post8.jpg" alt=""></a>
+    </div>
+  </section>
+</div>
+
+<div class="ancho escalera">
+  <article class="escalon" id="estandar">
+    <div class="izq entra">
+      <a class="reel" href="https://www.instagram.com/jarvis_crea_y_vende/reel/DfkYsayKAaT/"><img src="reels/post5.jpg" alt=""></a>
+      <p class="respuesta"><b>Empieza sin producto propio.</b>Vendes los de Jarvis con tu enlace y te quedas la mitad de cada venta.</p>
+    </div>
+    <div class="derecha entra">
+      <div class="fila"><div class="nombre">Estándar</div><div class="precio">27<sup>€</sup></div></div>
+      <div class="suma">
+        <div>La carpeta de Jarvis</div>
+        <div>Convertirte en afiliado</div>
+      </div>
+      <div class="cincuenta"><strong>50%</strong><p><b>de cada venta que traiga tu enlace.</b> Lo pones en tus vídeos y el contenido trabaja por ti.</p></div>
+      <div class="pie"><a class="comprar" href="#enlace-estandar">Empezar por 27 € <i>→</i></a></div>
+    </div>
+  </article>
+
+  <article class="escalon" id="premium">
+    <div class="izq entra">
+      <a class="reel" href="https://www.instagram.com/jarvis_crea_y_vende/reel/DfjgCAUqyoh/"><img src="reels/post6.jpg" alt=""></a>
+      <p class="respuesta"><b>Tu producto, vendido muchas veces.</b>Lo creas una vez y un ejército de afiliados lo vende por ti.</p>
+    </div>
+    <div class="derecha entra">
+      <div class="fila"><div class="nombre">Premium</div><div class="precio">139<sup>€</sup></div></div>
+      <div class="suma">
+        <div class="antes">Todo lo de Estándar</div>
+        <div class="mas">Crea tu producto propio</div>
+        <div class="mas">Ejército de afiliados</div>
+      </div>
+      <div class="pie"><a class="comprar" href="#enlace-premium">Elegir Premium <i>→</i></a></div>
+    </div>
+  </article>
+
+  <article class="escalon" id="max">
+    <div class="izq entra">
+      <a class="reel" href="https://www.instagram.com/jarvis_crea_y_vende/reel/Dfoyl7UihOP/"><img src="reels/post2.jpg" alt=""></a>
+      <p class="respuesta"><b>Que el sistema haga el resto.</b>Los trial reels prueban tus vídeos con gente que no te sigue, los DMs contestan solos y la pasarela cobra en cualquier país.</p>
+    </div>
+    <div class="derecha entra">
+      <div class="fila"><div class="nombre">Max</div><div class="precio">149<sup>€</sup></div></div>
+      <div class="suma">
+        <div class="antes">Todo lo de Premium</div>
+        <div class="mas">DMs automáticos</div>
+        <div class="mas">Trial Reels automáticos</div>
+        <div class="mas">Pasarela de pagos internacional</div>
+      </div>
+      <div class="pie"><a class="comprar" href="#enlace-max">Elegir Max <i>→</i></a></div>
+    </div>
+  </article>
+</div>
+
+<section class="ultra" id="ultra">
+  <div class="ancho">
+    <article class="escalon">
+      <div class="izq entra">
+        <a class="reel" href="https://www.instagram.com/jarvis_crea_y_vende/reel/DfneqZpE1oC/"><img src="reels/post3.jpg" alt=""></a>
+        <p class="respuesta"><b>Lo instalo contigo.</b>De principio a fin, y el sistema sigue trabajando aunque tú estés durmiendo.</p>
+      </div>
+      <div class="derecha entra">
+        <div class="fila"><div class="nombre">Ultra</div><div class="precio">3.500<sup>€</sup></div></div>
+        <div class="suma">
+          <div class="antes">Todo lo de Max</div>
+          <div class="mas">Lo instalo contigo</div>
+        </div>
+        <div class="pie">
+          <a class="comprar" href="#enlace-ultra">Elegir Ultra <i>→</i></a>
+          <a class="llamada" href="#agendar-llamada">Antes, hablemos en una llamada</a>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<div class="ancho">
+  <section class="cierre">
+    <h2 class="entra">¿Dudas?<br><span class="oro">Comenta ACTIVAR.</span></h2>
+    <p class="entra">En cualquier reel de @jarvis_crea_y_vende y te lo explico.</p>
+    <a class="comprar entra" href="https://www.instagram.com/jarvis_crea_y_vende/">Ir a Instagram <i>→</i></a>
+  </section>
+  <footer><span>Jarvis Crea · Productos digitales virales</span><a href="https://www.skool.com/jarvis-crea-y-vende-7417/about">Comunidad en Skool</a></footer>
+</div>
+
+<script>
+// entrada escalonada al aparecer cada bloque
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  const hermanos = [...e.target.parentElement.querySelectorAll(':scope > .entra, :scope > * > .entra')];
+  const i = Math.max(0, hermanos.indexOf(e.target));
+  setTimeout(() => e.target.classList.add('visto'), i * 90);
+  io.unobserve(e.target);
+}), { threshold: .15 });
+document.querySelectorAll('.entra').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
