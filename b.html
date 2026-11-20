@@ -130,6 +130,19 @@ h1 em{font-style:normal;color:var(--oro)}
 .cupon-error.ver{opacity:1;min-height:18px}
 .cupon>small{display:block;text-align:center;margin-top:14px;font-size:12px;color:var(--suave)}
 @media (max-width:699px){.cupon{padding:22px 18px;margin-bottom:50px}}
+.a-dopado{color:var(--oro);text-decoration:none;font-weight:600}
+.dopado{max-width:780px;margin:0 auto;padding:60px 0;scroll-margin-top:20px}
+.dopado-etiqueta{color:var(--oro);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.dopado h3{font-weight:700;font-size:clamp(24px,3.6vw,34px);letter-spacing:-.03em;line-height:1.15;margin-top:12px}
+.dopado h3 em{font-style:normal;color:var(--oro)}
+.dopado>p{color:#cfc6b8;font-size:16px;margin-top:10px}
+.barras{margin-top:26px;padding:18px;border:1px solid var(--borde);border-radius:18px;background:linear-gradient(180deg,#221d18,#181512);display:grid;gap:10px}
+.barra{display:grid;grid-template-columns:130px 1fr;align-items:center;gap:14px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.03);font-weight:700;font-size:15px}
+.barra i{display:block;height:22px;width:max(var(--v),8px);border-radius:7px;background:linear-gradient(90deg,#8a6a35,var(--oro2));transform-origin:left;animation:crecer .9s var(--curva) both}
+.barra.dop i{background:linear-gradient(90deg,var(--oro2),var(--oro))}
+.barra.dop{font-size:16px}
+@keyframes crecer{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (max-width:699px){.barra{grid-template-columns:96px 1fr;font-size:13px;gap:10px}.barra.dop{font-size:13.5px}.dopado{padding:44px 0}}
 .final{text-align:center;padding:64px 0 84px;background:radial-gradient(ellipse 50% 70% at 50% 100%,#2a2117,transparent)}
 .final h3{font-weight:600;font-size:clamp(24px,3.4vw,32px);letter-spacing:-.035em;line-height:1.25}
 .final h3 em{font-style:normal;color:var(--oro)}
@@ -219,19 +232,33 @@ h1 em{font-style:normal;color:var(--oro)}
     <article class="plan">
       <div class="tramo"><span>Implementación acompañada</span><span>Pago único</span></div>
       <h2>Jarvis ELITE</h2>
-      <div class="lema">No lo montes solo. Construimos contigo tu sistema de ventas.</div>
+      <div class="lema">El sistema completo a máxima potencia.</div>
       <div class="precio">997<small>€</small><span class="vez">una vez</span></div>
       <ul>
-        <li class="suma">Todo lo incluido en PRO</li>
-        <li>Diagnóstico personalizado de tu oferta</li>
-        <li>Acompañamiento para crear tu producto y embudo</li>
-        <li>Configuración guiada de contenido, DMs y publicación</li>
-        <li>Estrategia de ventas y canal de YouTube</li>
-        <li>Sesiones privadas de implementación</li>
+        <li>Lo instalamos y creamos contigo en llamada.</li>
+        <li>Publica y envía links por DM en Instagram, Facebook y Youtube.</li>
+        <li>Crea un ejército de vendedores para tu producto.</li>
+        <li>Clon IA HIPER realista que vende en automático.</li>
+        <li>Sistema de cobros de Alta Conversión.</li>
+        <li><a class="a-dopado" href="#dopado">Claude DOPADO… (lee abajo ↓)</a></li>
       </ul>
       <div class="para">Para quien quiere reducir la complejidad técnica y avanzar con ayuda directa.</div>
       <a class="boton negro" data-plan="elite" href="https://buy.stripe.com/bJe7sLfYS1PKdmb6fH1wY07">Entrar a ELITE</a>
     </article>
+  </section>
+
+  <section class="dopado" id="dopado">
+    <div class="dopado-etiqueta">Claude DOPADO</div>
+    <h3>Tengas el plan que tengas, va a <em>multiplicar absurdamente</em> su rendimiento.</h3>
+    <p>Un único pago, doping para siempre.</p>
+    <div class="barras" role="img" aria-label="Rendimiento de Claude: Pro, Max y Ultra frente a sus versiones dopadas">
+      <div class="barra"><span>Pro</span><i style="--v:2.3%"></i></div>
+      <div class="barra"><span>Max</span><i style="--v:6%"></i></div>
+      <div class="barra"><span>Ultra</span><i style="--v:22.9%"></i></div>
+      <div class="barra dop"><span>Pro Dopado</span><i style="--v:40%"></i></div>
+      <div class="barra dop"><span>Max Dopado</span><i style="--v:63%"></i></div>
+      <div class="barra dop"><span>Ultra Dopado</span><i style="--v:100%"></i></div>
+    </div>
   </section>
 
   <section class="comision">
