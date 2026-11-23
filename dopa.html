@@ -106,7 +106,7 @@ h1 b{font-weight:800;background:linear-gradient(90deg,var(--oro2),var(--oro) 50%
 <script>
 // A/B/C de precio: cada visitante ve siempre el mismo (97, 197 o 297); ?p=97 lo fuerza.
 // El precio va en el client_reference_id del pago (dopa-97…) y en el registro de visitas.
-var LINKS = { 97: '', 197: '', 297: '' }; // links de Stripe de cada precio
+var LINKS = { 97: 'https://buy.stripe.com/bJe9ATbIC3XS2Hx33v1wY08', 197: 'https://buy.stripe.com/3cI5kD3c651W3LB7jL1wY09', 297: 'https://buy.stripe.com/aFadR93c6gKE3LB6fH1wY0a' }; // links de Stripe de cada precio
 var q = new URLSearchParams(location.search), p = q.get('p');
 try { p = p || localStorage.getItem('dopa-precio'); } catch (e) {}
 if (!LINKS.hasOwnProperty(p)) p = ['97', '197', '297'][Math.floor(Math.random() * 3)];
