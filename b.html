@@ -108,7 +108,7 @@ h1 em{font-style:normal;color:var(--oro)}
 .pasos li{counter-increment:paso;display:flex;gap:12px;align-items:baseline}
 .pasos li span{flex:0 0 auto}
 .ventajas{list-style:none;margin-top:22px;padding-top:18px;border-top:1px solid var(--borde);display:grid;gap:9px;font-size:14px;color:#cfc6b8}
-.ventajas li{display:flex;gap:10px}
+.ventajas li{display:flex;gap:10px;align-items:baseline}
 .ventajas li::before{content:"✅"}
 .plan li.aviso{margin-top:6px;padding:10px 12px;border:1px solid #6b5326;border-radius:8px;background:rgba(239,197,107,.06);font-size:12px;color:var(--suave);gap:8px}
 .plan li.aviso::before{content:none}
@@ -132,8 +132,9 @@ h1 em{font-style:normal;color:var(--oro)}
 @media (max-width:699px){.cupon{padding:22px 18px;margin-bottom:50px}}
 .a-dopado{color:var(--oro);text-decoration:none;font-weight:600}
 .dopado{max-width:780px;margin:0 auto;padding:60px 0;scroll-margin-top:20px}
-.dopado-etiqueta{color:var(--oro);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
-.dopado h3{font-weight:700;font-size:clamp(24px,3.6vw,34px);letter-spacing:-.03em;line-height:1.15;margin-top:12px}
+.dopado-etiqueta{color:var(--texto);font-size:clamp(40px,8vw,72px);font-weight:800;letter-spacing:-.04em;line-height:1}
+.dopado-etiqueta b{font-weight:800;background:linear-gradient(90deg,var(--oro2),var(--oro) 50%,#ffe3a1);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 40px rgba(239,197,107,.35)}
+.dopado h3{font-weight:700;font-size:clamp(24px,3.6vw,34px);letter-spacing:-.03em;line-height:1.15;margin-top:18px}
 .dopado h3 em{font-style:normal;color:var(--oro)}
 .dopado>p{color:#cfc6b8;font-size:16px;margin-top:10px}
 .barras{margin-top:26px;padding:18px;border:1px solid var(--borde);border-radius:18px;background:linear-gradient(180deg,#221d18,#181512);display:grid;gap:10px}
@@ -153,6 +154,7 @@ h1 em{font-style:normal;color:var(--oro)}
 @media (max-width:699px){
   .comision{grid-template-columns:1fr;gap:10px;text-align:center}
   .comision p{margin-left:auto;margin-right:auto}
+  .comision .pasos,.comision .ventajas{text-align:left}
   .plan .lema{min-height:0}
   .plan{padding:18px}
   .cabeza{padding:32px 0 8px}
@@ -178,7 +180,7 @@ h1 em{font-style:normal;color:var(--oro)}
 .para{margin-top:auto;padding:12px 14px;border-radius:10px;background:#221d18;font-size:13px;color:var(--suave)}
 .destacado .para{background:#2e2417}
 .plan .boton.negro{background:var(--texto);color:#1a140c}
-@media (min-width:700px){.planes.tres .plan{grid-row:span 7}}
+@media (min-width:700px){.planes.tres .plan{grid-row:span 5}.planes.tres .boton{align-self:end}}
 </style>
 </head>
 <body>
@@ -189,8 +191,7 @@ h1 em{font-style:normal;color:var(--oro)}
   </header>
 
   <section class="cabeza">
-    <h1><em>Elige tu plan</em> para vender<br>productos en automático</h1>
-    <p>Cada plan incluye el anterior.</p>
+    <h1><em>Videos automáticos</em> que venden<br>productos digitales todos los días</h1>
     <div class="desliza">Desliza
       <svg width="12" height="22" viewBox="0 0 12 22" fill="none" stroke="#efc56b"><path d="M6 0v20M1 15l5 5 5-5"/></svg>
     </div>
@@ -198,44 +199,34 @@ h1 em{font-style:normal;color:var(--oro)}
 
   <section class="planes tres" id="planes">
     <article class="plan">
-      <div class="tramo"><span>Empieza sin producto propio</span><span>Pago único</span></div>
       <h2>Jarvis START</h2>
-      <div class="lema">Vende productos digitales sin tener que crearlos.</div>
+      <div class="lema">Vende mis productos digitales y quédate con el 70%.</div>
       <div class="precio">7<small>€</small><span class="vez">una vez</span></div>
       <ul>
-        <li>Acceso al sistema de afiliados de Jarvis</li>
-        <li>Enlace personal de afiliado</li>
-        <li>Recursos para crear contenido promocional</li>
-        <li>Formación para conseguir tus primeras visitas y ventas</li>
-        <li>70% de comisión en ventas elegibles de Jarvis</li>
+        <li>Enlace afiliado propio del 70%.</li>
+        <li>Sistema copia y pega para iniciar.</li>
+        <li>Conecta tu cuenta y empieza a vender.</li>
       </ul>
-      <div class="para">Ideal para quien quiere empezar sin crear un producto propio.</div>
       <a class="boton negro" data-plan="start" href="https://buy.stripe.com/5kQaEXdQKcuo3LB9rT1wY05">Entrar a START</a>
     </article>
 
     <article class="plan destacado">
-      <div class="tramo"><span>Tu negocio digital</span><span>Pago único</span></div>
       <h2>Jarvis PRO</h2>
-      <div class="lema">Crea tu producto digital y construye el sistema para venderlo.</div>
+      <div class="lema">Crea tu producto digital y publica videos que venden en automático.</div>
       <div class="precio">97<small>€</small><span class="vez">una vez</span></div>
       <ul>
-        <li class="suma">Todo lo incluido en START</li>
-        <li>Crea tus propios productos digitales con IA</li>
-        <li>Construye tu landing y sistema de cobro</li>
-        <li>Crea vídeos explicativos y contenido de venta</li>
-        <li>Configura respuestas y DMs automatizados</li>
-        <li>Aprende a distribuir contenido y multiplicar su alcance</li>
-        <li>Prepara tu propio programa de afiliados</li>
+        <li>Crea tu producto digital con IA</li>
+        <li>Tu propia página de ventas profesional.</li>
+        <li>Videos faceless IA que venden solos.</li>
+        <li>Envía link de compra por DMs</li>
       </ul>
-      <div class="para">Para quien quiere vender su propio producto y controlar su negocio.</div>
       <a class="boton" data-plan="pro" href="https://buy.stripe.com/4gM8wPeUO0LG2HxgUl1wY06">Entrar a PRO</a>
     </article>
 
     <article class="plan">
-      <div class="tramo"><span>Implementación acompañada</span><span>Pago único</span></div>
       <h2>Jarvis ELITE</h2>
       <div class="lema">El sistema completo a máxima potencia.</div>
-      <div class="precio">997<small>€</small><span class="vez">una vez</span></div>
+      <div class="precio">997<small>€</small><span class="vez">una vez.</span></div>
       <ul>
         <li>Lo instalamos y creamos contigo en llamada.</li>
         <li>Publica y envía links por DM en Instagram, Facebook y Youtube.</li>
@@ -244,13 +235,12 @@ h1 em{font-style:normal;color:var(--oro)}
         <li>Sistema de cobros de Alta Conversión.</li>
         <li><a class="a-dopado" href="#dopado">Claude DOPADO… (lee abajo ↓)</a></li>
       </ul>
-      <div class="para">Para quien quiere reducir la complejidad técnica y avanzar con ayuda directa.</div>
       <a class="boton negro" data-plan="elite" href="https://buy.stripe.com/bJe7sLfYS1PKdmb6fH1wY07">Entrar a ELITE</a>
     </article>
   </section>
 
   <section class="dopado" id="dopado">
-    <div class="dopado-etiqueta">Claude DOPADO</div>
+    <div class="dopado-etiqueta">Claude <b>DOPADO</b></div>
     <h3>Tengas el plan que tengas, va a <em>multiplicar absurdamente</em> su rendimiento.</h3>
     <p>Un único pago, doping para siempre.</p>
     <div class="barras" role="img" aria-label="Rendimiento: Claude Estándar (Pro) 0,4; Claude Ultra 4; Claude Dopado 17,5">
