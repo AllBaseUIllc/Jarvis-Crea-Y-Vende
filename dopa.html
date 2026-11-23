@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dopa tu Claude</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fondo:#13110f; --borde:#3a3126; --texto:#f4efe6; --suave:#a99f90;
+  --oro:#efc56b; --oro2:#d9a94c; --curva:cubic-bezier(.4,0,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--fondo);color:var(--texto);font-family:Manrope,sans-serif;font-size:15px;line-height:1.55;
+  background-image:radial-gradient(ellipse 70% 40% at 50% 0%,#2a2117 0%,transparent 70%)}
+a{color:inherit;text-decoration:none}
+.envoltura{max-width:780px;margin:0 auto;padding:0 16px}
+header{display:flex;align-items:center;gap:10px;padding:22px 0;font-weight:700;font-size:16px}
+header img{width:34px;height:34px;border-radius:50%}
+
+.cabeza{text-align:center;padding:56px 0 10px}
+h1{font-weight:800;font-size:clamp(52px,12vw,104px);line-height:1;letter-spacing:-.05em}
+h1 b{font-weight:800;background:linear-gradient(90deg,var(--oro2),var(--oro) 50%,#ffe3a1);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 40px rgba(239,197,107,.35)}
+.porcentaje{margin-top:18px;font-weight:700;font-size:clamp(22px,4vw,30px);letter-spacing:-.03em;line-height:1.2}
+.porcentaje em{font-style:normal;color:var(--oro)}
+.cabeza p{color:var(--suave);font-size:16px;margin-top:10px}
+
+.barras{margin-top:34px;padding:18px;border:1px solid var(--borde);border-radius:18px;background:linear-gradient(180deg,#221d18,#181512);display:grid;gap:10px}
+.barra{display:grid;grid-template-columns:170px 1fr auto;align-items:center;gap:14px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.03);font-weight:700;font-size:15px}
+.barra i{display:block;height:22px;width:max(var(--v),8px);border-radius:7px;background:linear-gradient(90deg,#8a6a35,var(--oro2));transform-origin:left;animation:crecer .9s var(--curva) both}
+.barra.dop i{background:linear-gradient(90deg,var(--oro2),var(--oro))}
+.barra.dop{font-size:16px}
+.barra b{font-variant-numeric:tabular-nums;color:var(--suave);font-weight:700;min-width:3ch;text-align:right}
+.barra.dop b{color:var(--oro)}
+@keyframes crecer{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+.compra{text-align:center;padding:40px 0 10px}
+.precio{font-weight:600;font-size:56px;letter-spacing:-.045em;line-height:1.1}
+.precio small{font-size:24px;color:var(--oro);margin-left:4px}
+.precio .vez{font-size:16px;font-weight:500;color:var(--suave);margin-left:8px;letter-spacing:0}
+.boton{display:block;max-width:460px;margin:18px auto 0;text-align:center;padding:20px 24px;border-radius:999px;font-weight:700;font-size:20px;color:#1a140c;
+  background:linear-gradient(90deg,#d9b067,#efc56b);transition:transform .15s var(--curva),filter .15s var(--curva)}
+.boton:hover{filter:brightness(1.08);transform:translateY(-1px)}
+
+.instalar{padding:56px 0 84px}
+.instalar h2{font-weight:700;font-size:clamp(26px,4vw,34px);letter-spacing:-.035em;text-align:center}
+.pasos{list-style:none;margin-top:24px;display:grid;gap:12px}
+.pasos li{display:flex;gap:16px;align-items:center;padding:18px 20px;border:1px solid var(--borde);border-radius:14px;background:linear-gradient(180deg,#221d18,#181512);font-size:17px;font-weight:600}
+.pasos li span{flex:0 0 auto;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--oro);color:#1a140c;font-weight:800;font-size:18px}
+
+@media (max-width:699px){
+  .cabeza{padding:32px 0 6px}
+  .barra{grid-template-columns:104px 1fr auto;font-size:13px;gap:10px}.barra.dop{font-size:13.5px}
+  .precio{font-size:48px}
+  .pasos li{font-size:16px;padding:16px}
+  .instalar{padding:44px 0 64px}
+}
+@media (prefers-reduced-motion:reduce){.barra i{animation:none}}
+</style>
+</head>
+<body>
+<div class="envoltura">
+  <header><img src="logo-crea.jpg" alt="">Jarvis</header>
+
+  <section class="cabeza">
+    <h1>Dopa tu <b>Claude</b></h1>
+    <div class="porcentaje">Hasta un <em>4.275 %</em> más de rendimiento.</div>
+    <p>Tengas el plan que tengas. Un único pago, doping para siempre.</p>
+  </section>
+
+  <div class="barras" role="img" aria-label="Rendimiento: Claude Estándar (Pro) 0,4; Claude Ultra 4; Claude Dopado 17,5">
+    <div class="barra"><span>Claude Estándar (Pro)</span><i style="--v:2.3%"></i><b>0,4</b></div>
+    <div class="barra"><span>Claude Ultra</span><i style="--v:22.9%"></i><b>4</b></div>
+    <div class="barra dop"><span>Claude Dopado</span><i style="--v:100%"></i><b>17,5</b></div>
+  </div>
+
+  <section class="compra">
+    <div class="precio"><span id="precio">197</span><small>€</small><span class="vez">una vez</span></div>
+    <a class="boton" id="comprar" href="#">Dopa tu Claude</a>
+  </section>
+
+  <section class="instalar">
+    <h2>Cómo se instala</h2>
+    <ol class="pasos">
+      <li><span>1</span>Descarga la carpeta.</li>
+      <li><span>2</span>Instálalo.</li>
+      <li><span>3</span>Ya lo tienes para siempre.</li>
+    </ol>
+  </section>
+</div>
+<script>
+// A/B/C de precio: cada visitante ve siempre el mismo (97, 197 o 297); ?p=97 lo fuerza.
+// El precio va en el client_reference_id del pago (dopa-97…) y en el registro de visitas.
+var LINKS = { 97: '', 197: '', 297: '' }; // links de Stripe de cada precio
+var q = new URLSearchParams(location.search), p = q.get('p');
+try { p = p || localStorage.getItem('dopa-precio'); } catch (e) {}
+if (!LINKS.hasOwnProperty(p)) p = ['97', '197', '297'][Math.floor(Math.random() * 3)];
+try { localStorage.setItem('dopa-precio', p); } catch (e) {}
+document.getElementById('precio').textContent = p;
+if (LINKS[p]) {
+  var u = new URL(LINKS[p]);
+  u.searchParams.set('client_reference_id', 'dopa-' + p);
+  document.getElementById('comprar').href = u.toString();
+}
+try { navigator.sendBeacon('/api/visita', 'dopa-' + p); } catch (e) {}
+</script>
+</body>
+</html>

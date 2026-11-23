@@ -29,9 +29,10 @@ h1 em{font-style:normal;color:var(--oro)}
 .sub{text-align:center;color:var(--suave);margin-top:10px}
 .planes{display:grid;gap:16px;margin-top:32px}
 @media (min-width:820px){.planes{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1180px){.planes{grid-template-columns:repeat(5,1fr)}}
 .plan{display:flex;flex-direction:column;padding:22px;border:1px solid var(--borde);border-radius:14px;background:linear-gradient(180deg,#221d18,#181512);
   opacity:0;transform:translateY(14px);animation:entra .5s var(--curva) forwards}
-.plan:nth-child(2){animation-delay:.07s}.plan:nth-child(3){animation-delay:.14s}
+.plan:nth-child(2){animation-delay:.07s}.plan:nth-child(3){animation-delay:.14s}.plan:nth-child(4){animation-delay:.21s}.plan:nth-child(5){animation-delay:.28s}
 .plan.destacado{border-color:#8a6a35;background:linear-gradient(180deg,#3a2c1a,#211a12)}
 .plan h2{font-weight:700;font-size:22px;letter-spacing:-.03em}
 .destacado h2{color:var(--oro)}
@@ -62,11 +63,11 @@ h1 em{font-style:normal;color:var(--oro)}
 
   <div class="reloj">
     <div class="rotulo" id="rotulo">Tu descuento caduca en</div>
-    <div class="tiempo" id="tiempo">20:00</div>
-    <div class="nota" id="nota"><span class="pct">10</span>% de descuento exclusivo</div>
+    <div class="tiempo" id="tiempo">15:00</div>
+    <div class="nota" id="nota"><span class="pct">20</span>% de descuento exclusivo</div>
   </div>
 
-  <h1 id="titulo">Activa Jarvis con un <em><span class="pct">10</span>% menos</em></h1>
+  <h1 id="titulo">Activa Jarvis con un <em><span class="pct">20</span>% menos</em></h1>
   <p class="sub" id="sub">El descuento ya está aplicado en el pago. Solo elige tu plan.</p>
 
   <section class="planes">
@@ -88,10 +89,21 @@ h1 em{font-style:normal;color:var(--oro)}
       <div class="precio"></div>
       <a class="boton">Activa Jarvis Max</a>
     </article>
+    <article class="plan" data-precio="1200" data-link="https://buy.stripe.com/fZu9ATaEyeCwgyn47z1wY00">
+      <h2>Jarvis Ultra Light</h2>
+      <div class="lema">El sistema completo a máxima potencia. Lo ponemos en marcha contigo.</div>
+      <div class="precio"></div>
+      <a class="boton">Activa Jarvis Ultra Light</a>
+    </article>
+    <article class="plan" data-precio="1500" data-link="https://jarvis-crea-y-vende.allbase.com.ar/a.html#enlace-ultra-pro">
+      <h2>Jarvis Ultra Pro</h2>
+      <div class="lema">El sistema completo a máxima potencia. Lo ponemos en marcha contigo.</div>
+      <div class="precio"></div>
+      <a class="boton">Activa Jarvis Ultra Pro</a>
+    </article>
   </section>
 
   <p class="codigo" id="codigo"></p>
-  <p class="ultra">El descuento no aplica a Jarvis Ultra. <a href="a.html#planes">Ver todos los planes</a></p>
 </div>
 <script>
 const euros = n => (Math.round(n * 100) / 100).toLocaleString('es-ES', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });

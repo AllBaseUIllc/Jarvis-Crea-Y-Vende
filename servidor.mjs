@@ -1,15 +1,15 @@
-// Sirve la landing y la oferta de descuento por correo (20 minutos, un uso, no aplica a Ultra).
+// Sirve la landing y la oferta de descuento por correo (15 minutos, un uso, todos los planes).
 // Sin dependencias: node servidor.mjs
 //
 // Variables:
 //   PORT                   puerto (8810)
-//   DESCUENTO_PORCENTAJE   10
-//   DESCUENTO_MINUTOS      20
+//   DESCUENTO_PORCENTAJE   20
+//   DESCUENTO_MINUTOS      15
 //   STRIPE_SECRET_KEY      clave secreta de Stripe de Jarvis
-//   STRIPE_CUPON           id del cupón de Stripe (mismo %, limitado a Estándar, Premium y Max)
+//   STRIPE_CUPON           id del cupón de Stripe (mismo %, todos los planes)
 //
 // Con Stripe configurado, cada correo recibe un código de promoción propio que Stripe vence a los
-// 20 minutos y acepta una sola vez: aunque vuelvan desde el historial, el pago lo rechaza.
+// 15 minutos y acepta una sola vez: aunque vuelvan desde el historial, el pago lo rechaza.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,8 +18,8 @@ import crypto from 'node:crypto';
 const RAIZ = path.dirname(new URL(import.meta.url).pathname);
 const DATOS = process.env.DATOS_DIR || path.join(RAIZ, 'datos');
 const PUERTO = +(process.env.PORT || 8810);
-const PORCENTAJE = +(process.env.DESCUENTO_PORCENTAJE || 10);
-const MINUTOS = +(process.env.DESCUENTO_MINUTOS || 20);
+const PORCENTAJE = +(process.env.DESCUENTO_PORCENTAJE || 20);
+const MINUTOS = +(process.env.DESCUENTO_MINUTOS || 15);
 const { STRIPE_SECRET_KEY, STRIPE_CUPON } = process.env;
 
 fs.mkdirSync(DATOS, { recursive: true });
@@ -85,6 +85,13 @@ http.createServer(async (req, res) => {
       guardar();
       fs.appendFileSync(path.join(DATOS, 'correos.csv'), `${new Date().toISOString()},${email},${codigo || ''}\n`);
       return json(res, 200, { id });
+    }
+    // visita de cada precio de dopa.html (dopa-97, dopa-197, dopa-297), para dividir por los pagos
+    if (req.method === 'POST' && req.url === '/api/visita') {
+      let cuerpo = '';
+      for await (const parte of req) { cuerpo += parte; if (cuerpo.length > 40) break; }
+      if (/^dopa-(97|197|297)$/.test(cuerpo)) fs.appendFile(path.join(DATOS, 'visitas.csv'), `${new Date().toISOString()},${cuerpo}\n`, () => {});
+      res.writeHead(204); return res.end();
     }
     const m = /^\/api\/descuento\/([\w-]+)$/.exec(req.url);
     if (req.method === 'GET' && m) {

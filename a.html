@@ -154,6 +154,22 @@ h1 em{font-style:normal;color:var(--oro)}
   .plan .lema{min-height:0}
 }
 @media (prefers-reduced-motion:reduce){.plan{animation:none;opacity:1;transform:none}.desliza svg{animation:none}}
+.a-dopado{color:var(--oro);text-decoration:none;font-weight:600}
+.dopado{max-width:780px;margin:0 auto;padding:60px 0;scroll-margin-top:20px}
+.dopado-etiqueta{color:var(--texto);font-size:clamp(40px,8vw,72px);font-weight:800;letter-spacing:-.04em;line-height:1}
+.dopado-etiqueta b{font-weight:800;background:linear-gradient(90deg,var(--oro2),var(--oro) 50%,#ffe3a1);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 40px rgba(239,197,107,.35)}
+.dopado h3{font-weight:700;font-size:clamp(24px,3.6vw,34px);letter-spacing:-.03em;line-height:1.15;margin-top:18px}
+.dopado h3 em{font-style:normal;color:var(--oro)}
+.dopado>p{color:#cfc6b8;font-size:16px;margin-top:10px}
+.barras{margin-top:26px;padding:18px;border:1px solid var(--borde);border-radius:18px;background:linear-gradient(180deg,#221d18,#181512);display:grid;gap:10px}
+.barra{display:grid;grid-template-columns:170px 1fr auto;align-items:center;gap:14px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.03);font-weight:700;font-size:15px}
+.barra i{display:block;height:22px;width:max(var(--v),8px);border-radius:7px;background:linear-gradient(90deg,#8a6a35,var(--oro2));transform-origin:left;animation:crecer .9s var(--curva) both}
+.barra.dop i{background:linear-gradient(90deg,var(--oro2),var(--oro))}
+.barra.dop{font-size:16px}
+.barra b{font-variant-numeric:tabular-nums;color:var(--suave);font-weight:700;min-width:3ch;text-align:right}
+.barra.dop b{color:var(--oro)}
+@keyframes crecer{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (max-width:699px){.barra{grid-template-columns:104px 1fr auto;font-size:13px;gap:10px}.barra.dop{font-size:13.5px}.dopado{padding:44px 0}}
 </style>
 </head>
 <body>
@@ -273,14 +289,25 @@ h1 em{font-style:normal;color:var(--oro)}
     </article>
   </section>
 
+  <section class="dopado" id="dopado">
+    <div class="dopado-etiqueta">Claude <b>DOPADO</b></div>
+    <h3>Tengas el plan que tengas, va a <em>multiplicar absurdamente</em> su rendimiento.</h3>
+    <p>Un único pago, doping para siempre.</p>
+    <div class="barras" role="img" aria-label="Rendimiento: Claude Estándar (Pro) 0,4; Claude Ultra 4; Claude Dopado 17,5">
+      <div class="barra"><span>Claude Estándar (Pro)</span><i style="--v:2.3%"></i><b>0,4</b></div>
+      <div class="barra"><span>Claude Ultra</span><i style="--v:22.9%"></i><b>4</b></div>
+      <div class="barra dop"><span>Claude Dopado</span><i style="--v:100%"></i><b>17,5</b></div>
+    </div>
+  </section>
+
   <section class="cupon" id="descuento">
     <div class="cupon-etiqueta"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg>Descuento exclusivo</div>
-    <h3>Consigue un <span class="pct">10</span>% de descuento en tu plan Jarvis</h3>
-    <p>Introduce tu email y recibe tu código de descuento para activar Jarvis a un precio especial.</p>
+    <h3>Danos tu mail y tendrás 15 minutos de todos los productos al 20%</h3>
+    <p>Y solo podrás comprar en esos 15 minutos. Luego desaparece el link, literalmente, no es marketing barato. Aprovéchalo.</p>
     <form id="form-cupon" novalidate>
       <label class="campo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><input type="email" name="email" placeholder="Tu correo electrónico" autocomplete="email" required></label>
-      <label class="acepto"><input type="checkbox" name="acepto" required> Acepto las condiciones de la promoción: válido 20 minutos, un uso, no aplica a Jarvis Ultra.</label>
-      <button class="boton" type="submit">Conseguir mi <span class="pct">10</span>% de descuento →</button>
+      <label class="acepto"><input type="checkbox" name="acepto" required> Acepto las condiciones de la promoción: válido 15 minutos, un uso.</label>
+      <button class="boton" type="submit">Conseguir mi 20% de descuento →</button>
       <div class="cupon-error" role="alert"></div>
     </form>
     <small>Descuento sujeto a las condiciones de la promoción.</small>
@@ -322,7 +349,7 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) { v.play().catch(() => {}); } else { v.pause(); }
 }), { threshold: .5 });
 videos.forEach(v => io.observe(v));
-// el correo se guarda en el servidor, que abre la oferta de 20 minutos y devuelve su id
+// el correo se guarda en el servidor, que abre la oferta de 15 minutos y devuelve su id
 const formCupon = document.getElementById('form-cupon'), errorCupon = formCupon.querySelector('.cupon-error');
 const avisar = t => { errorCupon.textContent = t; errorCupon.classList.toggle('ver', !!t); };
 formCupon.addEventListener('submit', async ev => {

@@ -8,9 +8,9 @@ services:
     autoDeploy: true
     envVars:
       - key: DESCUENTO_PORCENTAJE
-        value: "10"
-      - key: DESCUENTO_MINUTOS
         value: "20"
+      - key: DESCUENTO_MINUTOS
+        value: "15"
       - key: DATOS_DIR
         value: /var/data
       - key: STRIPE_SECRET_KEY
