@@ -106,7 +106,8 @@ h1 em{font-style:normal;color:var(--oro)}
   <p class="codigo" id="codigo"></p>
 </div>
 <script>
-const euros = n => (Math.round(n * 100) / 100).toLocaleString('es-ES', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+// es-ES no separa los miles de 4 cifras (1200): se fuerza para que coincida con la landing (1.200)
+const euros = n => (Math.round(n * 100) / 100).toLocaleString('es-ES', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2, useGrouping: 'always' });
 const id = new URLSearchParams(location.search).get('o');
 let oferta = null;
 
