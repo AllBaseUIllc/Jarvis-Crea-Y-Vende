@@ -59,8 +59,10 @@ function estatico(req, res) {
   const publico = archivo.startsWith(RAIZ + path.sep) && !/[\\/](datos|\.git)([\\/]|$)|servidor\.mjs$/.test(archivo.slice(RAIZ.length));
   if (!publico || !fs.existsSync(archivo) || !fs.statSync(archivo).isFile()) { res.writeHead(404); return res.end('No existe'); }
   const total = fs.statSync(archivo).size, tipo = TIPOS[path.extname(archivo)] || 'application/octet-stream';
+  // el html nunca queda guardado en el teléfono: cada cambio se ve al recargar
+  const cache = tipo.startsWith('text/html') ? { 'Cache-Control': 'no-cache' } : {};
   const m = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
-  if (!m) { res.writeHead(200, { 'Content-Type': tipo, 'Content-Length': total, 'Accept-Ranges': 'bytes' }); return fs.createReadStream(archivo).pipe(res); }
+  if (!m) { res.writeHead(200, { ...cache, 'Content-Type': tipo, 'Content-Length': total, 'Accept-Ranges': 'bytes' }); return fs.createReadStream(archivo).pipe(res); }
   const ini = m[1] ? +m[1] : total - +m[2], fin = Math.min(m[1] && m[2] ? +m[2] : total - 1, total - 1);
   res.writeHead(206, { 'Content-Type': tipo, 'Content-Range': `bytes ${ini}-${fin}/${total}`, 'Content-Length': fin - ini + 1, 'Accept-Ranges': 'bytes' });
   fs.createReadStream(archivo, { start: ini, end: fin }).pipe(res);
