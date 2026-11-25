@@ -181,7 +181,7 @@ h1 em{font-style:normal;color:var(--oro)}
 .para{margin-top:auto;padding:12px 14px;border-radius:10px;background:#221d18;font-size:13px;color:var(--suave)}
 .destacado .para{background:#2e2417}
 .plan .boton.negro{background:var(--texto);color:#1a140c}
-@media (min-width:700px){.planes.tres .plan{grid-row:span 5}.planes.tres .boton{align-self:end}}
+@media (min-width:700px){.planes.tres .plan{grid-row:span 6}.planes.tres .boton{align-self:end}}
 .barra span small{display:block;color:var(--oro);font-size:10.5px;font-weight:800;letter-spacing:.18em;line-height:1.3}
 .barra.dop span{color:var(--texto)}
 .barra b{white-space:nowrap}
@@ -207,6 +207,7 @@ h1 em{font-style:normal;color:var(--oro)}
       <h2>Jarvis START</h2>
       <div class="lema">Vende mis productos digitales y quédate con el 70%.</div>
       <div class="precio">7<small>€</small><span class="vez">una vez</span></div>
+      <div class="video"><video src="videos/jarvis-start.mp4" poster="videos/jarvis-start.jpg" controls playsinline preload="none"></video></div>
       <ul>
         <li>Enlace afiliado propio del 70%.</li>
         <li>Sistema copia y pega para iniciar.</li>
@@ -219,6 +220,7 @@ h1 em{font-style:normal;color:var(--oro)}
       <h2>Jarvis PRO</h2>
       <div class="lema">Crea tu producto digital y publica videos que venden en automático.</div>
       <div class="precio">97<small>€</small><span class="vez">una vez</span></div>
+      <div class="video"><video src="videos/jarvis-pro.mp4" poster="videos/jarvis-pro.jpg" controls playsinline preload="none"></video></div>
       <ul>
         <li>Crea tu producto digital con IA</li>
         <li>Tu propia página de ventas profesional.</li>
@@ -232,6 +234,7 @@ h1 em{font-style:normal;color:var(--oro)}
       <h2>Jarvis ELITE</h2>
       <div class="lema">El sistema completo a máxima potencia.</div>
       <div class="precio">997<small>€</small><span class="vez">una vez.</span></div>
+      <div class="video"><video src="videos/jarvis-elite.mp4" poster="videos/jarvis-elite.jpg" controls playsinline preload="none"></video></div>
       <ul>
         <li>Lo instalamos y creamos contigo en llamada.</li>
         <li>Publica y envía links por DM en Instagram, Facebook y Youtube.</li>
@@ -282,6 +285,11 @@ h1 em{font-style:normal;color:var(--oro)}
     <a class="boton grande" href="#planes">Elige tu plan</a>
   </section>
 </div>
+<script>
+// los videos de los planes: al reproducir uno se pausan los demás
+const vsl = [...document.querySelectorAll('.video video')];
+vsl.forEach(v => v.addEventListener('play', () => vsl.forEach(o => { if (o !== v) o.pause(); })));
+</script>
 <script src="variante.js"></script>
 </body>
 </html>
