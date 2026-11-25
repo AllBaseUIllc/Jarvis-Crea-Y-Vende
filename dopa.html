@@ -3,121 +3,208 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dopa tu Claude</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#161310">
+<title>Claude Dopado · Misma suscripción, 99,8 % más tokens</title>
 <style>
-:root{
-  --fondo:#13110f; --borde:#3a3126; --texto:#f4efe6; --suave:#a99f90;
-  --oro:#efc56b; --oro2:#d9a94c; --curva:cubic-bezier(.4,0,.2,1);
+:root {
+  color-scheme: dark;
+  --bg: #161310;
+  --panel: #201b15;
+  --panel-highlight: #2b2116;
+  --line: #403526;
+  --gold: #f1c66e;
+  --text: #f5eee4;
+  --muted: #c3b8aa;
 }
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--fondo);color:var(--texto);font-family:Manrope,sans-serif;font-size:15px;line-height:1.55;
-  background-image:radial-gradient(ellipse 70% 40% at 50% 0%,#2a2117 0%,transparent 70%)}
-a{color:inherit;text-decoration:none}
-.envoltura{max-width:780px;margin:0 auto;padding:0 16px}
-header{display:flex;align-items:center;gap:10px;padding:22px 0;font-weight:700;font-size:16px}
-header img{width:34px;height:34px;border-radius:50%}
-
-.cabeza{text-align:center;padding:56px 0 10px}
-h1{font-weight:800;font-size:clamp(52px,12vw,104px);line-height:1;letter-spacing:-.05em}
-h1 b{font-weight:800;background:linear-gradient(90deg,var(--oro2),var(--oro) 50%,#ffe3a1);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 40px rgba(239,197,107,.35)}
-.porcentaje{margin-top:18px;font-weight:700;font-size:clamp(22px,4vw,30px);letter-spacing:-.03em;line-height:1.2}
-.porcentaje em{font-style:normal;color:var(--oro)}
-.cabeza p{color:var(--suave);font-size:16px;margin-top:10px}
-
-.barras{margin-top:34px;padding:18px;border:1px solid var(--borde);border-radius:18px;background:linear-gradient(180deg,#221d18,#181512);display:grid;gap:10px}
-.barra{display:grid;grid-template-columns:170px 1fr;align-items:center;gap:14px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.03);font-weight:700;font-size:15px}
-.pista{display:flex;align-items:center;gap:8px;min-width:0}
-.barra i{flex:0 0 auto;display:block;height:22px;width:max(calc(var(--v) * .74%),6px);border-radius:7px;background:linear-gradient(90deg,#6d675f,#cfc8bd);transform-origin:left;animation:crecer .9s var(--curva) both}
-.barra.dop i{background:linear-gradient(90deg,var(--oro2),var(--oro));box-shadow:0 0 18px rgba(239,197,107,.45)}
-.barra.dop{font-size:16px}
-.barra b{font-variant-numeric:tabular-nums;color:var(--suave);font-weight:700;white-space:nowrap}
-.barra.dop b{color:var(--oro)}
-@keyframes crecer{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-
-.compra{text-align:center;padding:40px 0 10px}
-.precio{font-weight:600;font-size:56px;letter-spacing:-.045em;line-height:1.1}
-.precio small{font-size:24px;color:var(--oro);margin-left:4px}
-.precio .vez{font-size:16px;font-weight:500;color:var(--suave);margin-left:8px;letter-spacing:0}
-.boton{display:block;max-width:460px;margin:18px auto 0;text-align:center;padding:20px 24px;border-radius:999px;font-weight:700;font-size:20px;color:#1a140c;
-  background:linear-gradient(90deg,#d9b067,#efc56b);transition:transform .15s var(--curva),filter .15s var(--curva)}
-.boton:hover{filter:brightness(1.08);transform:translateY(-1px)}
-
-.instalar{padding:56px 0 84px}
-.instalar h2{font-weight:700;font-size:clamp(26px,4vw,34px);letter-spacing:-.035em;text-align:center}
-.pasos{list-style:none;margin-top:24px;display:grid;gap:12px}
-.pasos li{display:flex;gap:16px;align-items:center;padding:18px 20px;border:1px solid var(--borde);border-radius:14px;background:linear-gradient(180deg,#221d18,#181512);font-size:17px;font-weight:600}
-.pasos li span{flex:0 0 auto;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--oro);color:#1a140c;font-weight:800;font-size:18px}
-
-@media (max-width:699px){
-  .cabeza{padding:32px 0 6px}
-  .barra{grid-template-columns:92px 1fr;font-size:13px;gap:10px}.barra i{width:max(calc(var(--v) * .5%),6px);height:18px}.pista{gap:6px}.barra.dop{font-size:13.5px}
-  .precio{font-size:48px}
-  .pasos li{font-size:16px;padding:16px}
-  .instalar{padding:44px 0 64px}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 50% 0%, #302417 0%, transparent 48%), var(--bg);
+  color: var(--text);
+  font: 17px/1.65 "DM Sans", system-ui, sans-serif;
 }
-@media (prefers-reduced-motion:reduce){.barra i{animation:none}}
-.barra span small{display:block;color:var(--oro);font-size:10.5px;font-weight:800;letter-spacing:.18em;line-height:1.3}
-.barra.dop span{color:var(--texto)}
-.barra b{white-space:nowrap}
-.calculo{text-align:right;font-size:11.5px;font-style:italic;color:var(--suave);margin-top:2px}
-.vsl{margin-top:30px;aspect-ratio:16/9;border:1px solid var(--borde);border-radius:16px;overflow:hidden;background:#0d0c0b;box-shadow:0 0 60px -24px rgba(239,197,107,.35)}
-.vsl video{width:100%;height:100%;display:block;object-fit:cover}
+a { color: inherit; }
+header, main, footer { width: min(100% - 40px, 900px); margin-inline: auto; }
+header {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+header strong { font-size: 1.05rem; letter-spacing: -.035em; }
+header a { color: var(--gold); font-weight: 650; text-decoration: none; }
+.hero { max-width: 780px; margin: 0 auto; padding: 88px 0 52px; text-align: center; }
+.eyebrow { margin: 0 0 18px; color: var(--gold); font-size: .88rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+h1 {
+  max-width: 15ch;
+  margin: 0 auto;
+  font-size: clamp(2.65rem, 8.2vw, 5.25rem);
+  font-weight: 750;
+  letter-spacing: -.045em;
+  line-height: 1.08;
+  overflow-wrap: normal;
+}
+.hero-subtitle { max-width: 34ch; margin: 24px auto 0; color: var(--muted); font-size: clamp(1.08rem, 2.6vw, 1.3rem); line-height: 1.55; }
+.saving { display: block; margin-top: 12px; color: var(--gold); font-size: clamp(3rem, 9vw, 5.75rem); line-height: 1.12; animation: glow 3.8s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { text-shadow: 0 0 0 transparent; } 50% { text-shadow: 0 0 22px #e5ad4b80; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .saving { animation: none; } }
+.comparison, .offer, .installation, .faq { border: 1px solid var(--line); border-radius: 22px; background: var(--panel); }
+.comparison { padding: clamp(22px, 5vw, 36px); }
+.section-heading { margin: 0; font-size: clamp(1.4rem, 4vw, 1.85rem); letter-spacing: -.035em; line-height: 1.2; }
+.section-intro { margin: 9px 0 28px; color: var(--muted); }
+.bar-row + .bar-row { margin-top: 19px; }
+.bar-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 7px; font-size: .9rem; }
+.bar-label span:first-child { color: var(--text); }
+.bar-label strong { flex: 0 0 auto; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.track { height: 12px; overflow: hidden; border-radius: 10px; background: #352d24; }
+.fill { min-width: 0; height: 100%; border-radius: inherit; background: #95846e; }
+.fill.doped { background: linear-gradient(90deg, #bd873d, var(--gold)); }
+.group-label { margin: 25px 0 12px; color: var(--muted); font-size: .82rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+.chart-divider { margin: 25px 0 0; border: 0; border-top: 1px solid var(--line); }
+.scale-note { margin: 22px 0 0; padding-top: 17px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; line-height: 1.55; }
+.offer { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px; margin-top: 22px; padding: clamp(24px, 5vw, 36px); border-color: #795a2e; background: linear-gradient(130deg, #352817, var(--panel-highlight)); }
+.offer h2 { margin: 0; font-size: 1rem; }
+.price { margin: 5px 0 2px; color: var(--gold); font-size: clamp(3rem, 8vw, 4.4rem); font-weight: 780; letter-spacing: -.07em; line-height: 1.12; }
+.offer p { margin: 4px 0 0; color: var(--muted); }
+.cta { display: inline-flex; min-height: 54px; align-items: center; justify-content: center; padding: 13px 24px; border-radius: 40px; background: var(--gold); color: #22170b; font-weight: 750; text-decoration: none; white-space: nowrap; }
+.cta:hover { background: #ffda8a; }
+.cta-band { margin: 22px 0; padding: 20px; text-align: center; }
+.cta-band p { margin: 0 0 12px; color: var(--muted); }
+.installation, .faq { margin-top: 22px; padding: clamp(24px, 5vw, 34px); }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 24px; }
+.story { margin-top: 22px; padding: clamp(24px, 5vw, 34px); border: 1px solid #795a2e; border-radius: 22px; background: linear-gradient(130deg, #2b2116, #201b15); }
+.story-copy { max-width: 70ch; color: var(--muted); }
+.story-copy strong { color: var(--text); }
+.story-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 24px; }
+.story-stat { padding: 18px; border: 1px solid var(--line); border-radius: 15px; background: #191612; }
+.story-stat strong { display: block; margin-bottom: 4px; color: var(--gold); font-size: clamp(1.55rem, 4vw, 2.1rem); line-height: 1.2; }
+.story-stat span { color: var(--muted); }
+.proof-figure { margin: 22px 0 0; }
+.proof-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 18px; }
+.proof-figure figcaption { margin-top: 9px; color: var(--muted); font-size: .88rem; }
+.sales-count { grid-column: 1 / -1; margin-top: 0; padding: 16px 18px; border: 1px solid var(--line); border-radius: 15px; background: #191612; }
+.sales-label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 9px; font-weight: 700; }
+.sales-label span:last-child { color: var(--gold); font-variant-numeric: tabular-nums; }
+.progress-track { height: 9px; overflow: hidden; border-radius: 10px; background: #352d24; }
+.progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #bd873d, var(--gold)); }
+.sales-count p { margin: 9px 0 0; color: var(--muted); font-size: .9rem; }
+.step { padding-top: 16px; border-top: 2px solid #84612f; }
+.step strong { display: block; margin-bottom: 6px; }
+.step p { margin: 0; color: var(--muted); }
+details { padding: 17px 0; border-top: 1px solid var(--line); }
+details:first-of-type { margin-top: 14px; }
+summary { cursor: pointer; font-weight: 680; line-height: 1.45; }
+details p { margin: 10px 0 0; color: var(--muted); }
+footer { padding: 28px 0 34px; color: var(--muted); font-size: .88rem; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+@media (max-width: 700px) {
+  .story-stats { grid-template-columns: 1fr; }
+  .offer { grid-template-columns: 1fr; gap: 18px; }
+  .cta { width: 100%; white-space: normal; text-align: center; }
+  .steps { grid-template-columns: 1fr; gap: 14px; }
+}
+@media (max-width: 420px) {
+  body { font-size: 16px; }
+  header, main, footer { width: min(100% - 28px, 900px); }
+  .hero { padding: 62px 0 35px; }
+  h1 { font-size: clamp(2.4rem, 12vw, 3.3rem); }
+  .saving { font-size: clamp(2.8rem, 13vw, 3.6rem); }
+  .bar-label { font-size: .86rem; }
+}
 </style>
 </head>
 <body>
-<div class="envoltura">
-  <header><img src="logo-crea.jpg" alt="">Jarvis</header>
-
-  <section class="cabeza">
-    <h1>Dopa tu <b>Claude</b></h1>
-    <div class="porcentaje">Hasta un <em>4.275 %</em> más de rendimiento.</div>
-    <p>Tengas el plan que tengas. Un único pago, doping para siempre.</p>
+<header>
+  <strong>Claude Dopado</strong>
+  <a href="#planes">Ver la comparación</a>
+</header>
+<main>
+  <section class="hero">
+    <p class="eyebrow">La misma suscripción</p>
+    <h1>Dopamos tu Claude</h1>
+    <strong class="saving">99,8 % más tokens</strong>
+    <p class="hero-subtitle">Equivalente estimado de hasta 17.500 millones de tokens en Pro, 87.500 millones en Max y 350.000 millones en Ultra.</p>
   </section>
 
-  <div class="vsl"><video src="videos/dopa-vsl.mp4" poster="videos/dopa-vsl.jpg" controls playsinline preload="metadata"></video></div>
-
-  <div class="barras" role="img" aria-label="Tokens por plan: Claude Pro 400 M; Claude Max 2.000 M; Claude Ultra 4.000 M; Claude Pro dopado 17.500 M; Claude Max dopado 87.500 M; Claude Ultra dopado 175.000 M">
-    <div class="barra"><span>Claude Pro</span><div class="pista"><i style="--v:0.23"></i><b>400 M</b></div></div>
-    <div class="barra"><span>Claude Max</span><div class="pista"><i style="--v:1.14"></i><b>2.000 M</b></div></div>
-    <div class="barra"><span>Claude Ultra</span><div class="pista"><i style="--v:2.29"></i><b>4.000 M</b></div></div>
-    <div class="barra dop"><span>Claude Pro<small>DOPADO</small></span><div class="pista"><i style="--v:10.0"></i><b>17.500 M</b></div></div>
-    <div class="barra dop"><span>Claude Max<small>DOPADO</small></span><div class="pista"><i style="--v:50.0"></i><b>87.500 M</b></div></div>
-    <div class="barra dop"><span>Claude Ultra<small>DOPADO</small></span><div class="pista"><i style="--v:100.0"></i><b>175.000 M</b></div></div>
-    <p class="calculo">Cálculo propio. Depende del uso.</p>
-  </div>
-
-  <section class="compra">
-    <div class="precio"><span id="precio">197</span><small>€</small><span class="vez">una vez</span></div>
-    <a class="boton" id="comprar" href="#">Dopa tu Claude</a>
+  <section class="comparison" id="planes" aria-labelledby="comparison-title">
+    <h2 class="section-heading" id="comparison-title">Compara el uso de cada plan</h2>
+    <p class="section-intro">Los tokens son una estimación difícil: varían mucho según la tarea y Claude no ofrece cifras transparentes. Nuestros cálculos se acercan mucho a la realidad, pero la comparación es orientativa.</p>
+    <p class="group-label">Planes normales</p>
+    <div class="bar-row"><div class="bar-label"><span>Claude Pro normal</span><strong>400 millones · ≈ 290 €</strong></div><div class="track"><div class="fill" style="width:0.1143%"></div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>Claude Max normal</span><strong>2.000 millones · ≈ 1.460 €</strong></div><div class="track"><div class="fill" style="width:0.5714%"></div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>Claude Ultra normal</span><strong>8.000 millones · ≈ 5.850 €</strong></div><div class="track"><div class="fill" style="width:2.2857%"></div></div></div>
+    <hr class="chart-divider">
+    <p class="group-label">Planes Dopado</p>
+    <div class="bar-row"><div class="bar-label"><span>Claude Pro Dopado</span><strong>17.500 millones · ≈ 12.800 €</strong></div><div class="track"><div class="fill doped" style="width:5%"></div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>Claude Max Dopado</span><strong>87.500 millones · ≈ 64.000 €</strong></div><div class="track"><div class="fill doped" style="width:25%"></div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>Claude Ultra Dopado</span><strong>350.000 millones · ≈ 256.000 €</strong></div><div class="track"><div class="fill doped" style="width:100%"></div></div></div>
+    <p class="scale-note">Valor API equivalente orientativo: extrapolado desde la referencia de 17.500 millones de tokens ≈ 14.000 USD y convertido con el cambio BCE del 25/11/2026 (1 € = 1,0935 USD). El coste real varía según modelo, tokens de entrada/salida y caché; no es un cargo de Claude. <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.es.html" target="_blank" rel="noreferrer">Tipo de cambio BCE</a>. En el uso diario, lo que notarás es que Claude tarda mucho más en llenar la barra de sus límites.</p>
   </section>
 
-  <section class="instalar">
-    <h2>Cómo se instala</h2>
-    <ol class="pasos">
-      <li><span>1</span>Descarga la carpeta.</li>
-      <li><span>2</span>Instálalo.</li>
-      <li><span>3</span>Ya lo tienes para siempre.</li>
-    </ol>
+  <div class="cta-band"><p>Comprueba cuánto tarda en llenarse tu límite.</p><a class="cta" href="https://ig.me/m/claude_dopado">Instálalo ahora</a></div>
+
+  <section class="story" aria-labelledby="guarantee-title">
+    <h2 class="section-heading" id="guarantee-title">GARANTÍA</h2>
+    <p class="story-copy">Si no notas un cambio drástico en el uso de tu Claude, puedes pedir la devolución dentro de los 30 días posteriores a la instalación. Te devolvemos el dinero y desactivamos el doping desde nuestro servidor.</p>
   </section>
-</div>
+
+  <div class="cta-band"><p>Si no notas un cambio drástico, puedes pedir la devolución dentro de 30 días.</p><a class="cta" href="https://ig.me/m/claude_dopado">Instálalo ahora</a></div>
+
+  <section class="offer" id="oferta" aria-labelledby="price-title">
+    <div>
+      <h2 id="price-title">Precio de instalación</h2>
+      <div class="price" id="current-price">197 €</div>
+      <p>Las primeras 1.000 personas pagan una sola vez y conservan el acceso para siempre. Una vez alcanzadas las 1.000 instalaciones, las nuevas altas serán mensuales.</p>
+      <p>Si utilizas Claude intensivamente, el uso adicional que obtienes puede representar miles de euros al mes en créditos equivalentes.</p>
+    </div>
+    <a class="cta" href="https://ig.me/m/claude_dopado">Instálalo ahora</a>
+    <div class="sales-count" aria-live="polite"><div class="sales-label"><span>Instalaciones registradas</span><span><b id="sales-number">2</b> / 1.000</span></div><div class="progress-track" role="progressbar" aria-label="Progreso hacia las primeras 1.000 instalaciones de pago único" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="2"><div class="progress-fill" style="width:0.2%"></div></div><p id="price-step">Quedan 998 instalaciones para que el acceso pase a pago mensual.</p></div>
+  </section>
+
+  <section class="installation" aria-labelledby="installation-title">
+    <h2 class="section-heading" id="installation-title">Lo instalas en unos pasos</h2>
+    <div class="steps">
+      <div class="step"><strong>1. Accede a la carpeta instaladora</strong><p>Nuestro equipo de 10 ingenieros desarrolladores te instala todo.</p></div>
+      <div class="step"><strong>2. Abre la instalación</strong><p>Tu Claude se conectará automáticamente a nuestro servidor para ser dopado.</p></div>
+      <div class="step"><strong>3. Ya lo tienes</strong><p>Tardamos aproximadamente 1 o 2 días. Después, se queda configurado.</p></div>
+    </div>
+  </section>
+
+  <section class="story" aria-labelledby="story-title">
+    <h2 class="section-heading" id="story-title">Lo usamos en nuestros propios proyectos</h2>
+    <p class="story-copy"><strong>Somos un equipo de 10 desarrolladores y 1 experto en marketing.</strong> Creamos contenido con IA para cuentas de 200.000 seguidores y hasta 1 millón. Tenemos este sistema instalado para desarrollar grandes proyectos y generar grandes cantidades de contenido con Fable al máximo esfuerzo.</p>
+    <div class="story-stats">
+      <div class="story-stat"><strong>≈ 1.000 € al día</strong><span>Lo que gastaríamos en créditos sin este sistema.</span></div>
+      <div class="story-stat"><strong>9 % semanal</strong><span>Uso del límite semanal mostrado en la captura del panel de Claude. La sesión actual aparece al 6 %.</span></div>
+    </div>
+    <figure class="proof-figure"><img src="assets/claude-usage-proof.jpg" alt="Captura del panel de Claude: 9 % del límite semanal utilizado y 6 % de la sesión actual"><figcaption>Captura del panel de uso: 9 % del límite semanal y 6 % de la sesión actual.</figcaption></figure>
+  </section>
+
+  <div class="cta-band"><p>Las primeras 1.000 instalaciones conservan el pago único para siempre.</p><a class="cta" href="https://ig.me/m/claude_dopado">Instálalo ahora</a></div>
+
+  <section class="faq" aria-labelledby="faq-title">
+    <h2 class="section-heading" id="faq-title">Dudas frecuentes</h2>
+    <details><summary>¿Son tokens de modelos de calidad o son de modelos gratuitos de mala calidad?</summary><p>Son literalmente los mismos créditos de los modelos que uses. Simplemente, con un 99,8 % de descuento sobre su precio.</p></details>
+    <details><summary>¿Funciona para cualquier plan de Claude?</summary><p>Sí, sea cual sea tu plan, multiplicará su eficiencia drásticamente.</p></details>
+    <details><summary>¿Es legal?</summary><p>Sí. Todas las modificaciones de nuestros ingenieros cumplen con todas las medidas y políticas de Claude.</p></details>
+    <details><summary>¿Es un pago único?</summary><p>Para las primeras 1.000 instalaciones, sí: pagas una vez y conservas el acceso para siempre. Una vez alcanzada esa cifra, las nuevas altas serán de pago mensual.</p></details>
+  </section>
+</main>
 <script>
-// A/B/C de precio: cada visitante ve siempre el mismo (97, 197 o 297); ?p=97 lo fuerza.
-// El precio va en el client_reference_id del pago (dopa-97…) y en el registro de visitas.
-var LINKS = { 97: 'https://buy.stripe.com/bJe9ATbIC3XS2Hx33v1wY08', 197: 'https://buy.stripe.com/3cI5kD3c651W3LB7jL1wY09', 297: 'https://buy.stripe.com/aFadR93c6gKE3LB6fH1wY0a' }; // links de Stripe de cada precio
-var q = new URLSearchParams(location.search), p = q.get('p');
-try { p = p || localStorage.getItem('dopa-precio'); } catch (e) {}
-if (!LINKS.hasOwnProperty(p)) p = ['97', '197', '297'][Math.floor(Math.random() * 3)];
-try { localStorage.setItem('dopa-precio', p); } catch (e) {}
-document.getElementById('precio').textContent = p;
-if (LINKS[p]) {
-  var u = new URL(LINKS[p]);
-  u.searchParams.set('client_reference_id', 'dopa-' + p);
-  document.getElementById('comprar').href = u.toString();
-}
-try { navigator.sendBeacon('/api/visita', 'dopa-' + p); } catch (e) {}
+  const currentSaleCount = 2;
+  const installationsUntilMonthly = Math.max(0, 1000 - currentSaleCount);
+  const progressPercent = Math.min(100, (currentSaleCount / 1000) * 100);
+  const currentPrice = 197;
+  document.getElementById("current-price").textContent = `${currentPrice} €`;
+  document.getElementById("sales-number").textContent = currentSaleCount.toLocaleString("es-ES");
+  document.querySelector(".progress-fill").style.width = `${progressPercent}%`;
+  document.querySelector(".progress-track").setAttribute("aria-valuenow", currentSaleCount);
+  document.getElementById("price-step").textContent = installationsUntilMonthly > 0
+    ? `Quedan ${installationsUntilMonthly.toLocaleString("es-ES")} instalaciones para que el acceso pase a pago mensual.`
+    : "Las nuevas instalaciones ya se ofrecen con pago mensual.";
 </script>
+<footer>Claude Dopado</footer>
 </body>
 </html>
