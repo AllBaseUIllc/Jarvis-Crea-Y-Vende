@@ -24,7 +24,9 @@
   var app = /Instagram/.test(ua) ? 'instagram' : /FBAN|FBAV|FB_IAB/.test(ua) ? 'facebook' : /musical_ly|BytedanceWebview|TikTok/i.test(ua) ? 'tiktok'
     : /WhatsApp/i.test(ua) ? 'whatsapp' : /LinkedInApp/.test(ua) ? 'linkedin' : /Telegram/i.test(ua) ? 'telegram' : '';
   var host = ref ? new URL(ref).host.replace(/^www\.|^l\.|^lm\.|^m\./g, '') : '';
-  var fuente = (q.get('utm_source') || q.get('ref') || q.get('fuente') || app ||
+  var alias = { ig: 'instagram', fb: 'facebook', tt: 'tiktok', yt: 'youtube', wa: 'whatsapp' };
+  var utm = (q.get('utm_source') || q.get('ref') || q.get('fuente') || '').toLowerCase();
+  var fuente = (alias[utm] || utm || app ||
     (/instagram/.test(host) ? 'instagram' : /facebook|fb\.com/.test(host) ? 'facebook' : /tiktok/.test(host) ? 'tiktok'
       : /youtube|youtu\.be/.test(host) ? 'youtube' : /t\.co$|twitter|x\.com/.test(host) ? 'x' : /google\./.test(host) ? 'google'
       : /whatsapp|wa\.me/.test(host) ? 'whatsapp' : /skool/.test(host) ? 'skool' : host) || 'directo').toLowerCase().slice(0, 40);
