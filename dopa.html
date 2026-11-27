@@ -143,6 +143,16 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline
 .hero-chart .bar-row + .bar-row { margin-top:13px; }
 .hero-chart .bar-label strong { color:var(--muted); }
 .hero-chart .bar-row:last-child strong { color:var(--gold); }
+.sticky-offer { position:fixed; left:0; right:0; bottom:0; z-index:20; border-top:1px solid #795a2e; background:#1d1812f2; backdrop-filter:blur(8px); transform:translateY(110%); opacity:0; transition:transform .25s ease, opacity .25s ease; }
+.sticky-offer.visible { transform:none; opacity:1; }
+.sticky-inner { width:min(100% - 32px, 900px); margin-inline:auto; display:flex; align-items:center; justify-content:space-between; gap:14px; padding:10px 0 calc(10px + env(safe-area-inset-bottom)); }
+.sticky-price { color:var(--gold); font-size:1.45rem; font-weight:780; letter-spacing:-.04em; line-height:1.15; }
+.sticky-guarantee { display:block; color:var(--muted); font-size:.85rem; line-height:1.35; text-decoration:none; }
+.sticky-guarantee strong { color:var(--text); }
+.sticky-offer .cta { flex:none; min-height:46px; padding:10px 22px; width:auto; white-space:nowrap; }
+body.has-sticky footer { padding-bottom:110px; }
+@media (max-width:420px) { .sticky-inner { gap:10px; } .sticky-price { font-size:1.25rem; } .sticky-guarantee { font-size:.78rem; } .sticky-offer .cta { padding:10px 16px; font-size:.95rem; } }
+@media (prefers-reduced-motion: reduce) { .sticky-offer { transition:none; } }
 </style>
 </head>
 <body>
@@ -286,5 +296,34 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline
 
 </main>
 <footer>Claude Dopado</footer>
+<div class="sticky-offer" id="sticky-offer" aria-hidden="true">
+  <div class="sticky-inner">
+    <div>
+      <div class="sticky-price">49 € / mes</div>
+      <a class="sticky-guarantee" href="#guarantee-title" tabindex="-1"><strong>Garantía de devolución</strong> · 30 días</a>
+    </div>
+    <a class="cta" href="https://buy.stripe.com/8x27sL3c651Wbe3eMd1wY0d?client_reference_id=dopa-49" tabindex="-1">Instálalo ahora</a>
+  </div>
+</div>
+<script>
+(function () {
+  var bar = document.getElementById('sticky-offer');
+  var hero = document.querySelector('main > .cta-band');
+  if (!bar || !hero) return;
+  document.body.classList.add('has-sticky');
+  var visible = null, pendiente = false;
+  function revisar() {
+    pendiente = false;
+    var mostrar = hero.getBoundingClientRect().bottom < 0;
+    if (mostrar === visible) return;
+    visible = mostrar;
+    bar.classList.toggle('visible', mostrar);
+    bar.setAttribute('aria-hidden', mostrar ? 'false' : 'true');
+    bar.querySelectorAll('a').forEach(function (a) { a.tabIndex = mostrar ? 0 : -1; });
+  }
+  window.addEventListener('scroll', function () { if (!pendiente) { pendiente = true; requestAnimationFrame(revisar); } }, { passive: true });
+  revisar();
+})();
+</script>
 </body>
 </html>
