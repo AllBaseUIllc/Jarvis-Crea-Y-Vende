@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel de la landing</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root { --fondo: #f6f5f2; --hoja: #fff; --tinta: #171512; --gris: #6a635a; --suave: #a39b8f; --linea: #e4e0d8;
+  --marca: #4f46e5; --marca-c: #c7c4f7; --bien: #15803d; --curva: cubic-bezier(.4,0,.2,1); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fondo: #121110; --hoja: #1b1a18; --tinta: #f1efea; --gris: #a8a196; --suave: #6f695f; --linea: #2c2a26; --marca: #8b85f5; --marca-c: #3a3770; --bien: #4ade80; } }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--fondo); color: var(--tinta); font: 15px/1.45 Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.caja { max-width: 1180px; margin: 0 auto; padding: 24px 16px 80px; }
+header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+h1 { font-size: 22px; font-weight: 800; }
+h2 { font-size: 15px; font-weight: 800; margin-bottom: 10px; }
+.nota { color: var(--gris); font-size: 13px; }
+.seg { display: inline-flex; background: var(--linea); border-radius: 10px; padding: 3px; position: relative; }
+.seg button { border: 0; background: none; font: 600 14px Manrope; color: var(--gris); padding: 6px 12px; border-radius: 8px; cursor: pointer; position: relative; z-index: 1; transition: color .2s var(--curva); }
+.seg button[aria-pressed=true] { color: var(--tinta); }
+.seg .pastilla { position: absolute; top: 3px; bottom: 3px; background: var(--hoja); border-radius: 8px; transition: left .2s var(--curva), width .2s var(--curva); }
+.tiras { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--linea); border: 1px solid var(--linea); border-radius: 12px; overflow: hidden; margin-bottom: 16px; }
+.tira { background: var(--hoja); padding: 14px 16px; }
+.tira b { display: block; font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tira span { color: var(--gris); font-size: 13px; }
+.grilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+.bloque { background: var(--hoja); border: 1px solid var(--linea); border-radius: 12px; padding: 16px; margin-bottom: 16px; min-width: 0; }
+.grilla .bloque { margin-bottom: 0; }
+.grilla + .bloque, .bloque + .grilla { margin-top: 16px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-size: 12px; color: var(--gris); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--linea); }
+td { padding: 7px 8px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+.desborde { overflow-x: auto; }
+.barra { display: grid; grid-template-columns: minmax(120px, 34%) 1fr 64px; gap: 10px; align-items: center; padding: 4px 0; }
+.barra .et { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barra .riel { height: 10px; background: var(--linea); border-radius: 5px; overflow: hidden; }
+.barra .riel i { display: block; height: 100%; background: var(--marca); border-radius: 0 4px 4px 0; transform-origin: left; animation: crece .4s var(--curva); }
+.barra .riel i.pago { background: var(--bien); }
+.barra .vl { text-align: right; font-variant-numeric: tabular-nums; color: var(--gris); font-size: 13px; }
+@keyframes crece { from { transform: scaleX(0); } }
+.dias { display: flex; align-items: flex-end; gap: 2px; height: 120px; padding-top: 8px; }
+.dias div { flex: 1; background: var(--marca); border-radius: 4px 4px 0 0; min-height: 1px; position: relative; transition: opacity .15s; }
+.dias div.pagos::after { content: ''; position: absolute; left: 50%; top: -9px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--bien); }
+.dias:hover div { opacity: .55; } .dias div:hover { opacity: 1; }
+.ejes { display: flex; justify-content: space-between; color: var(--suave); font-size: 12px; margin-top: 4px; }
+#tip { position: fixed; pointer-events: none; background: var(--tinta); color: var(--hoja); font-size: 13px; padding: 6px 9px; border-radius: 8px; opacity: 0; transition: opacity .12s; z-index: 9; white-space: nowrap; }
+.pagina-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.chip { border: 1px solid var(--linea); background: none; font: 600 13px Manrope; color: var(--gris); padding: 5px 10px; border-radius: 999px; cursor: pointer; transition: all .15s var(--curva); }
+.chip[aria-pressed=true] { background: var(--tinta); color: var(--hoja); border-color: var(--tinta); }
+.persona { border-bottom: 1px solid var(--linea); }
+.persona summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1.1fr .9fr .8fr 1.6fr .8fr; gap: 10px; padding: 9px 4px; align-items: center; }
+.persona summary::-webkit-details-marker { display: none; }
+.persona summary:hover { background: var(--fondo); }
+.persona .linea { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .22s var(--curva); }
+.persona[open] .linea { grid-template-rows: 1fr; }
+.persona .linea > div { overflow: hidden; }
+.persona ol { list-style: none; padding: 4px 4px 14px 14px; border-left: 2px solid var(--linea); margin-left: 8px; font-size: 13px; }
+.persona li { padding: 2px 0; color: var(--gris); } .persona li b { color: var(--tinta); font-weight: 600; }
+.marca { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--linea); color: var(--gris); }
+.marca.pago { background: var(--bien); color: #fff; } .marca.abrio { background: var(--marca-c); color: var(--tinta); }
+.aviso { background: #fff7e6; color: #7a4b00; border: 1px solid #f3d9a4; border-radius: 10px; padding: 10px 12px; margin-bottom: 16px; font-size: 14px; }
+@media (prefers-color-scheme: dark) { .aviso { background: #2b2210; color: #f3d9a4; border-color: #5a4515; } }
+#vista { transition: opacity .2s var(--curva); } #vista.cambia { opacity: .4; }
+@media (max-width: 640px) { .persona summary { grid-template-columns: 1fr 1fr; } .persona summary .opc { display: none; } .grilla { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="caja">
+  <header>
+    <div><h1 id="titulo">Panel de la landing</h1><div class="nota" id="sub">Cargando…</div></div>
+    <div class="seg" id="periodo"><span class="pastilla"></span>
+      <button data-d="1">Hoy</button><button data-d="7">7 días</button><button data-d="30" aria-pressed="true">30 días</button><button data-d="90">90 días</button>
+    </div>
+  </header>
+  <div id="vista"></div>
+</div>
+<div id="tip"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const pct = (a, b) => b ? (a / b * 100).toLocaleString('es', { maximumFractionDigits: 1 }) + ' %' : '—';
+const num = n => (n || 0).toLocaleString('es');
+let moneda = '';
+const plata = n => (n || 0).toLocaleString('es', { maximumFractionDigits: 0 }) + (moneda ? ' ' + moneda : '');
+const hora = t => new Date(t).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+let datos, paginaElegida, dias = 30;
+
+function tabla(filas, cols) {
+  return `<div class="desborde"><table><thead><tr>${cols.map(c => `<th class="${c.n ? 'n' : ''}">${c.t}</th>`).join('')}</tr></thead><tbody>${
+    filas.length ? filas.map(f => `<tr>${cols.map(c => `<td class="${c.n ? 'n' : ''}">${c.f(f)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length}" class="nota">Todavía no hay datos en este período.</td></tr>`
+  }</tbody></table></div>`;
+}
+const colsEmbudo = nombre => [
+  { t: nombre, f: f => esc(f.clave) },
+  { t: 'Visitantes', n: 1, f: f => num(f.visitantes) },
+  { t: 'Vio video', n: 1, f: f => pct(f.videos, f.visitantes) },
+  { t: 'Abrió el pago', n: 1, f: f => num(f.abrieron) + ' · ' + pct(f.abrieron, f.visitantes) },
+  { t: 'Pagó', n: 1, f: f => num(f.pagaron) },
+  { t: 'Conversión', n: 1, f: f => pct(f.pagaron, f.visitantes) },
+  { t: 'Ingresos', n: 1, f: f => plata(f.ingresos) },
+];
+const barras = (filas, max, clase) => filas.map(f => `<div class="barra" data-tip="${esc(f.tip || '')}"><span class="et" title="${esc(f.et)}">${esc(f.et)}</span><span class="riel"><i class="${f.pago ? 'pago' : clase || ''}" style="width:${max ? Math.max(1, f.v / max * 100) : 0}%"></i></span><span class="vl">${esc(f.vl)}</span></div>`).join('') || '<p class="nota">Todavía no hay datos en este período.</p>';
+
+function paso([t, p, tipo, d]) {
+  const h = new Date(t).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const txt = {
+    visita: () => `Entró a <b>${esc(p)}</b> desde <b>${esc(d.origen?.fuente)}</b>${d.origen?.campana ? ' · ' + esc(d.origen.campana) : ''}${d.app ? ' (navegador de ' + esc(d.app) + ')' : ''} · ${esc(d.disp)}`,
+    seccion: () => `Vio <b>${esc(d.nombre)}</b>`,
+    bajada: () => `Bajó al ${d.pct} %`,
+    video: () => `Video <b>${esc(d.id)}</b>: ${esc(d.accion)}${d.seg != null ? ' en el segundo ' + d.seg : ''}`,
+    clic: () => `Tocó <b>${esc(d.texto || d.href)}</b>${d.seccion ? ' en ' + esc(d.seccion) : ''}`,
+    pago: () => `💳 Abrió el pago: <b>${esc(d.texto)}</b>`,
+    formulario: () => `Dejó el correo`,
+    salida: () => `Salió después de ${d.seg} s`,
+  }[tipo];
+  return `<li>${h} · ${txt ? txt() : esc(tipo)}</li>`;
+}
+
+function pintar() {
+  const d = datos; moneda = d.total.moneda;
+  $('#sub').textContent = `Desde ${hora(d.desde)} · actualizado ${hora(d.ahora)}`;
+  const t = d.total;
+  const avisos = [d.stripeError && `${esc(d.stripeError)}`, !d.clarity && 'Falta CLARITY_ID: no hay mapas de calor ni grabaciones.'].filter(Boolean);
+  const maxDia = Math.max(1, ...d.porDia.map(x => x.visitantes));
+  const pagElegida = d.paginas.find(p => p.pagina === paginaElegida) || d.paginas[0];
+  paginaElegida = pagElegida?.pagina;
+
+  $('#vista').innerHTML = `
+  ${avisos.map(a => `<div class="aviso">${a}</div>`).join('')}
+  <div class="tiras">
+    <div class="tira"><b>${num(t.visitantes)}</b><span>Visitantes únicos</span></div>
+    <div class="tira"><b>${num(t.abrieron)}</b><span>Abrieron el pago · ${pct(t.abrieron, t.visitantes)}</span></div>
+    <div class="tira"><b>${num(t.pagaron)}</b><span>Pagaron · ${pct(t.pagaron, t.visitantes)}</span></div>
+    <div class="tira"><b>${plata(t.ingresos)}</b><span>Ingresos de estos visitantes</span></div>
+    <div class="tira"><b>${num(t.pagosStripe)}</b><span>Pagos en Stripe (todos) · ${plata(t.ingresosStripe)}</span></div>
+  </div>
+  <div class="bloque"><h2>Visitantes por día</h2><div class="nota">El punto verde marca los días con pagos.</div>
+    <div class="dias">${d.porDia.map(x => `<div class="${x.pagos ? 'pagos' : ''}" style="height:${x.visitantes / maxDia * 100}%" data-tip="${x.dia}: ${x.visitantes} visitantes${x.pagos ? ' · ' + x.pagos + ' pagos · ' + plata(x.ingresos) : ''}"></div>`).join('')}</div>
+    <div class="ejes"><span>${d.porDia[0]?.dia || ''}</span><span>${d.porDia.at(-1)?.dia || ''}</span></div>
+  </div>
+  <div class="bloque"><h2>De dónde vienen</h2><div class="nota">Cada persona cuenta para su última fuente que no sea «directo», como en Skool. Para separar historias, reels o anuncios, el link lleva ?utm_source=instagram&amp;utm_campaign=…</div>${tabla(d.fuentes, colsEmbudo('Fuente'))}</div>
+  ${d.campanas.length ? `<div class="bloque"><h2>Campañas y contenidos (utm)</h2>${tabla(d.campanas, colsEmbudo('Campaña'))}</div>` : ''}
+  <div class="grilla">
+    <div class="bloque"><h2>Por página de entrada</h2>${tabla(d.entradas, colsEmbudo('Página').filter((c, i) => i !== 2))}</div>
+    <div class="bloque"><h2>Por dispositivo</h2>${tabla(d.dispositivos, colsEmbudo('Dispositivo').filter((c, i) => i !== 2))}</div>
+  </div>
+  <div class="bloque"><h2>Qué miran y qué tocan</h2>
+    <div class="pagina-tabs">${d.paginas.map(p => `<button class="chip" data-p="${esc(p.pagina)}" aria-pressed="${p.pagina === paginaElegida}">${esc(p.pagina)} · ${p.visitantes}</button>`).join('')}</div>
+    ${pagElegida ? `<div class="grilla anim">
+      <div><h2>Hasta qué sección llegan</h2><div class="nota" style="margin-bottom:8px">De ${num(pagElegida.visitantes)} visitantes · tiempo típico en la página ${pagElegida.segundos} s</div>
+        ${barras(pagElegida.secciones.map(s => ({ et: (s.n + 1) + '. ' + s.nombre, v: s.visitantes, vl: pct(s.visitantes, pagElegida.visitantes), tip: s.visitantes + ' personas' })), pagElegida.visitantes)}
+        <h2 style="margin-top:16px">Hasta dónde bajan</h2>
+        ${barras([25, 50, 75, 100].map(k => ({ et: 'El ' + k + ' % de la página', v: pagElegida.bajada[k], vl: pct(pagElegida.bajada[k], pagElegida.visitantes), tip: pagElegida.bajada[k] + ' personas' })), pagElegida.visitantes)}
+      </div>
+      <div><h2>Qué tocan</h2><div class="nota" style="margin-bottom:8px">Personas distintas que lo tocaron · 💳 = abre el pago</div>
+        ${barras(pagElegida.clics.map(c => ({ et: c.texto, v: c.visitantes, vl: num(c.visitantes), pago: c.pago, tip: c.veces + ' toques de ' + c.visitantes + ' personas' })), Math.max(1, ...pagElegida.clics.map(c => c.visitantes)))}
+      </div></div>` : '<p class="nota">Todavía no hay visitas en este período.</p>'}
+    ${d.clarity ? `<p class="nota" style="margin-top:14px">Mapa de calor y grabaciones de cada visita: <a href="https://clarity.microsoft.com/projects/view/${esc(d.clarity)}/dashboard" target="_blank" rel="noopener">Clarity</a>. Filtrá por «visitante» con el código de la persona.</p>` : ''}
+  </div>
+  <div class="bloque"><h2>Videos</h2><div class="nota">Personas que le dieron play y hasta dónde lo vieron.</div>
+    ${tabla(d.videos, [{ t: 'Video', f: v => esc(v.id) }, { t: 'Play', n: 1, f: v => num(v.play) }, ...[25, 50, 75, 100].map(h => ({ t: h + ' %', n: 1, f: v => num(v[h]) + ' · ' + pct(v[h], v.play) }))])}
+  </div>
+  <div class="bloque"><h2>Pagos de Stripe por etiqueta</h2><div class="nota">Todas las sesiones de pago del período, también las que no pasaron por la landing (links compartidos o viejos).</div>
+    ${tabla(d.etiquetas, [{ t: 'Etiqueta', f: e => esc(e.clave) }, { t: 'Abrieron', n: 1, f: e => num(e.abiertos) }, { t: 'Pagaron', n: 1, f: e => num(e.pagos) + ' · ' + pct(e.pagos, e.abiertos) }, { t: 'Ingresos', n: 1, f: e => plata(e.ingresos) }])}
+  </div>
+  <div class="bloque"><h2>Persona por persona</h2><div class="nota" style="margin-bottom:8px">Primero los que pagaron, después los que abrieron el pago. Tocá una para ver su recorrido.</div>
+    ${d.personas.map(p => `<details class="persona"><summary>
+      <span><b>${esc(p.v.slice(0, 8))}</b><br><span class="nota">${hora(p.primera)}</span></span>
+      <span>${esc(p.fuente)}<br><span class="nota">${esc(p.disp)}${p.pais ? ' · ' + esc(p.pais) : ''}</span></span>
+      <span class="opc">${p.sesiones} visita${p.sesiones > 1 ? 's' : ''}<br><span class="nota">${p.segundos} s</span></span>
+      <span class="opc nota">${esc(p.paginas.join(', '))}${Object.keys(p.videos).length ? '<br>' + Object.entries(p.videos).map(([k, m]) => esc(k) + ' ' + m + ' %').join(', ') : ''}</span>
+      <span>${p.pago ? `<span class="marca pago">Pagó ${plata(p.monto)}</span>` : p.abrio ? '<span class="marca abrio">Abrió el pago</span>' : '<span class="marca">Miró</span>'}</span>
+    </summary><div class="linea"><div><ol>${p.linea.map(paso).join('')}${p.stripe.map(s => `<li>${hora(s.t)} · Stripe: <b>${s.pagado ? 'pagó ' + plata(s.monto) : s.estado === 'expired' ? 'abrió el pago y no pagó' : 'pago abierto'}</b>${s.correo ? ' · ' + esc(s.correo) : ''}</li>`).join('')}</ol></div></div></details>`).join('') || '<p class="nota">Todavía no hay visitas en este período.</p>'}
+  </div>`;
+}
+
+async function cargar() {
+  $('#vista').classList.add('cambia');
+  const r = await fetch('/api/panel?dias=' + dias, { cache: 'no-store' });
+  if (!r.ok) { $('#sub').textContent = await r.text(); return; }
+  datos = await r.json();
+  pintar();
+  $('#vista').classList.remove('cambia');
+}
+
+function moverPastilla() {
+  const b = $('#periodo [aria-pressed=true]'), p = $('#periodo .pastilla');
+  p.style.left = b.offsetLeft + 'px'; p.style.width = b.offsetWidth + 'px';
+}
+$('#periodo').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $('#periodo').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  moverPastilla(); dias = +b.dataset.d; cargar();
+});
+document.addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  paginaElegida = c.dataset.p; pintar();
+});
+const tip = $('#tip');
+document.addEventListener('mousemove', e => {
+  const el = e.target.closest('[data-tip]');
+  if (!el || !el.dataset.tip) { tip.style.opacity = 0; return; }
+  tip.textContent = el.dataset.tip; tip.style.opacity = 1;
+  tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY + 14) + 'px';
+});
+addEventListener('resize', moverPastilla);
+moverPastilla(); cargar();
+</script>
+</body>
+</html>

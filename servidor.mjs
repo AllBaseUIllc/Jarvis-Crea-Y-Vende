@@ -14,6 +14,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { seguimiento } from './seguimiento.mjs';
 
 const RAIZ = path.dirname(new URL(import.meta.url).pathname);
 const DATOS = process.env.DATOS_DIR || path.join(RAIZ, 'datos');
@@ -56,7 +57,7 @@ function estatico(req, res) {
   // visitas de cada variante del A/B, para dividir por los pagos de Stripe (client_reference_id)
   if (ruta === '/a.html' || ruta === '/b.html') fs.appendFile(path.join(DATOS, 'visitas.csv'), `${new Date().toISOString()},${ruta[1]}\n`, () => {});
   const archivo = path.join(RAIZ, path.normalize(ruta));
-  const publico = archivo.startsWith(RAIZ + path.sep) && !/[\\/](datos|\.git)([\\/]|$)|servidor\.mjs$/.test(archivo.slice(RAIZ.length));
+  const publico = archivo.startsWith(RAIZ + path.sep) && !/[\\/](datos|\.git)([\\/]|$)|servidor\.mjs$|seguimiento\.mjs$|panel\.html$/.test(archivo.slice(RAIZ.length));
   if (!publico || !fs.existsSync(archivo) || !fs.statSync(archivo).isFile()) { res.writeHead(404); return res.end('No existe'); }
   const total = fs.statSync(archivo).size, tipo = TIPOS[path.extname(archivo)] || 'application/octet-stream';
   // el html nunca queda guardado en el teléfono: cada cambio se ve al recargar
@@ -70,6 +71,7 @@ function estatico(req, res) {
 
 http.createServer(async (req, res) => {
   try {
+    if (await seguimiento(req, res)) return;
     if (req.method === 'POST' && req.url === '/api/descuento') {
       let cuerpo = '';
       for await (const parte of req) { cuerpo += parte; if (cuerpo.length > 2000) return json(res, 413, { error: 'Pedido demasiado grande.' }); }

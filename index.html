@@ -2,6 +2,8 @@
 <script>
 // A/B: mitad a.html, mitad b.html. La persona ve siempre la misma; ?v=a o ?v=b la fuerza.
 var q = new URLSearchParams(location.search), v = q.get('v');
+// el referente se pierde al saltar a a/b.html: lo guarda para el seguimiento
+try { if (document.referrer) sessionStorage.setItem('seg-ref', document.referrer); } catch (e) {}
 try { v = v || localStorage.getItem('jarvis-variante'); } catch (e) {}
 if (v !== 'a' && v !== 'b') v = Math.random() < .5 ? 'a' : 'b';
 try { localStorage.setItem('jarvis-variante', v); } catch (e) {}

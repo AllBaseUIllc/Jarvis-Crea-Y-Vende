@@ -1,0 +1,227 @@
+// Seguimiento de la landing, lado servidor: guarda lo que manda seguimiento.js y arma el panel.
+// Uso desde el servidor:  if (await seguimiento(req, res)) return;
+//
+// Variables:
+//   PANEL_CLAVE     clave para entrar a /panel (sin ella el panel no abre)
+//   CLARITY_ID      proyecto de Microsoft Clarity (mapas de calor y grabaciones); vacío = sin Clarity
+//   STRIPE_LECTURA  clave restringida de Stripe, solo lectura de Checkout Sessions: cruza cada pago con su visitante
+//   DATOS_DIR       carpeta de los datos (eventos.jsonl)
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+
+const RAIZ = path.dirname(new URL(import.meta.url).pathname);
+const DATOS = process.env.DATOS_DIR || path.join(RAIZ, 'datos');
+const ARCHIVO = path.join(DATOS, 'eventos.jsonl');
+const { PANEL_CLAVE, CLARITY_ID = '', STRIPE_LECTURA } = process.env;
+fs.mkdirSync(DATOS, { recursive: true });
+
+const TIPOS = new Set(['visita', 'seccion', 'bajada', 'video', 'clic', 'pago', 'formulario', 'salida']);
+const limpio = (x, n) => String(x ?? '').slice(0, n);
+
+function json(res, estado, cuerpo) {
+  res.writeHead(estado, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(cuerpo));
+}
+
+async function leerCuerpo(req, max) {
+  let c = '';
+  for await (const p of req) { c += p; if (c.length > max) return null; }
+  return c;
+}
+
+// ---- eventos ----
+let cache = { tam: -1, filas: [] };
+function eventos() {
+  const tam = fs.existsSync(ARCHIVO) ? fs.statSync(ARCHIVO).size : 0;
+  if (tam !== cache.tam) {
+    const filas = tam ? fs.readFileSync(ARCHIVO, 'utf8').split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean) : [];
+    cache = { tam, filas };
+  }
+  return cache.filas;
+}
+
+// ---- Stripe: sesiones de pago del período (completas, abiertas y vencidas) ----
+let cacheStripe = { hasta: 0, desde: 0, sesiones: [], error: null };
+async function sesionesStripe(desde) {
+  if (!STRIPE_LECTURA) return { sesiones: [], error: 'Falta STRIPE_LECTURA: los pagos hechos no se ven.' };
+  if (cacheStripe.desde <= desde && Date.now() < cacheStripe.hasta) return cacheStripe;
+  const sesiones = [];
+  let despues = null, error = null;
+  try {
+    for (let i = 0; i < 20; i++) {
+      const q = new URLSearchParams({ limit: '100', 'created[gte]': String(Math.floor(desde / 1000)) });
+      if (despues) q.set('starting_after', despues);
+      const r = await fetch('https://api.stripe.com/v1/checkout/sessions?' + q, { headers: { Authorization: 'Bearer ' + STRIPE_LECTURA } });
+      const j = await r.json();
+      if (!r.ok) { error = 'Stripe: ' + (j.error?.message || r.status); break; }
+      for (const s of j.data) sesiones.push({
+        id: s.id, ref: s.client_reference_id || '', estado: s.status, pagado: s.payment_status === 'paid' || s.status === 'complete',
+        monto: (s.amount_total || 0) / 100, moneda: (s.currency || '').toUpperCase(), t: s.created * 1000,
+        correo: s.customer_details?.email || '', modo: s.mode,
+      });
+      if (!j.has_more) break;
+      despues = j.data.at(-1).id;
+    }
+  } catch (e) { error = 'Stripe: ' + e.message; }
+  cacheStripe = { desde, hasta: Date.now() + 2 * 60_000, sesiones, error };
+  return cacheStripe;
+}
+
+// ---- el panel ----
+async function resumen(dias) {
+  const ahora = Date.now(), desde = ahora - dias * 86400_000;
+  const evs = eventos().filter(e => e.t >= desde);
+  const { sesiones, error } = await sesionesStripe(desde);
+  const pagosDe = {};
+  for (const s of sesiones) {
+    const v = s.ref.split('__')[1];
+    if (v) (pagosDe[v] ||= []).push(s);
+  }
+
+  const personas = new Map();
+  for (const e of evs) {
+    let p = personas.get(e.v);
+    if (!p) personas.set(e.v, p = { v: e.v, primera: e.t, ultima: e.t, fuente: 'directo', origen: null, app: '', disp: '', pais: '',
+      paginas: new Set(), sesiones: new Set(), secciones: {}, bajada: {}, videos: {}, clics: [], pagos: [], formularios: 0, segundos: 0, linea: [] });
+    p.ultima = Math.max(p.ultima, e.t);
+    p.paginas.add(e.p); p.sesiones.add(e.s);
+    if (e.pais) p.pais = e.pais;
+    const d = e.d || {};
+    if (e.tipo === 'visita') {
+      // atribución a la última fuente que no sea directa, como Skool
+      if (d.origen?.fuente && (d.origen.fuente !== 'directo' || !p.origen)) { p.fuente = d.origen.fuente; p.origen = d.origen; }
+      p.app = d.app || p.app; p.disp = d.disp || p.disp;
+    }
+    if (e.tipo === 'seccion') (p.secciones[e.p] ||= new Set()).add(d.n + '|' + d.nombre);
+    if (e.tipo === 'bajada') p.bajada[e.p] = Math.max(p.bajada[e.p] || 0, d.pct);
+    if (e.tipo === 'video' && /%$/.test(d.accion)) p.videos[d.id] = Math.max(p.videos[d.id] || 0, parseInt(d.accion));
+    if (e.tipo === 'video' && d.accion === 'play') p.videos[d.id] ??= 0;
+    if (e.tipo === 'clic') p.clics.push({ p: e.p, texto: d.texto, seccion: d.seccion });
+    if (e.tipo === 'pago') p.pagos.push({ p: e.p, texto: d.texto, ref: d.ref });
+    if (e.tipo === 'formulario') p.formularios++;
+    if (e.tipo === 'salida') p.segundos += d.seg || 0;
+    if (e.tipo !== 'salida' || (d.seg || 0) > 0) p.linea.push([e.t, e.p, e.tipo, d]);
+  }
+
+  const lista = [...personas.values()].map(p => {
+    const stripe = pagosDe[p.v] || [];
+    const pagado = stripe.filter(s => s.pagado);
+    return { ...p, paginas: [...p.paginas], sesiones: p.sesiones.size,
+      secciones: Object.fromEntries(Object.entries(p.secciones).map(([k, s]) => [k, s.size])),
+      stripe, pago: pagado.length > 0, monto: pagado.reduce((a, s) => a + s.monto, 0), abrio: p.pagos.length > 0 || stripe.length > 0 };
+  });
+
+  const agrupar = clave => {
+    const g = {};
+    for (const p of lista) for (const k of [].concat(clave(p))) {
+      const f = (g[k] ||= { clave: k, visitantes: 0, abrieron: 0, pagaron: 0, ingresos: 0, videos: 0 });
+      f.visitantes++; if (p.abrio) f.abrieron++; if (p.pago) { f.pagaron++; f.ingresos += p.monto; }
+      if (Object.keys(p.videos).length) f.videos++;
+    }
+    return Object.values(g).sort((a, b) => b.visitantes - a.visitantes);
+  };
+
+  // secciones y bajada por página: qué parte de los que entraron llegó a cada una
+  const porPagina = {};
+  for (const e of evs) {
+    const pg = (porPagina[e.p] ||= { pagina: e.p, visitantes: new Set(), secciones: {}, bajada: { 25: new Set(), 50: new Set(), 75: new Set(), 100: new Set() }, clics: {}, segundos: [] });
+    pg.visitantes.add(e.v);
+    const d = e.d || {};
+    if (e.tipo === 'seccion') (pg.secciones[d.n] ||= { n: d.n, nombre: d.nombre, v: new Set() }).v.add(e.v);
+    if (e.tipo === 'bajada' && pg.bajada[d.pct]) pg.bajada[d.pct].add(e.v);
+    if (e.tipo === 'clic' || e.tipo === 'pago') {
+      const k = (e.tipo === 'pago' ? '💳 ' : '') + (d.texto || d.href || '(sin texto)') + (d.seccion ? ' · ' + d.seccion : '');
+      ((pg.clics[k] ||= { texto: k, pago: e.tipo === 'pago', v: new Set(), veces: 0 }).v.add(e.v)), pg.clics[k].veces++;
+    }
+    if (e.tipo === 'salida' && d.seg > 0) pg.segundos.push(d.seg);
+  }
+  const mediana = a => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+  const paginas = Object.values(porPagina).map(pg => ({
+    pagina: pg.pagina, visitantes: pg.visitantes.size, segundos: mediana(pg.segundos),
+    secciones: Object.values(pg.secciones).sort((a, b) => a.n - b.n).map(s => ({ n: s.n, nombre: s.nombre, visitantes: s.v.size })),
+    bajada: Object.fromEntries(Object.entries(pg.bajada).map(([k, s]) => [k, s.size])),
+    clics: Object.values(pg.clics).map(c => ({ texto: c.texto, pago: c.pago, visitantes: c.v.size, veces: c.veces })).sort((a, b) => b.visitantes - a.visitantes).slice(0, 40),
+  })).sort((a, b) => b.visitantes - a.visitantes);
+
+  const videos = {};
+  for (const p of lista) for (const [id, m] of Object.entries(p.videos)) {
+    const v = (videos[id] ||= { id, play: 0, 25: 0, 50: 0, 75: 0, 100: 0 });
+    v.play++; for (const h of [25, 50, 75, 100]) if (m >= h) v[h]++;
+  }
+
+  // por día
+  const dia = t => new Date(t - 3 * 3600_000).toISOString().slice(0, 10);   // hora de Argentina
+  const porDia = {};
+  for (let t = desde; t <= ahora; t += 86400_000) porDia[dia(t)] = { dia: dia(t), visitantes: new Set(), pagos: 0, ingresos: 0 };
+  for (const e of evs) porDia[dia(e.t)]?.visitantes.add(e.v);
+  for (const s of sesiones) if (s.pagado && porDia[dia(s.t)]) { porDia[dia(s.t)].pagos++; porDia[dia(s.t)].ingresos += s.monto; }
+
+  // pagos de Stripe del período por etiqueta (incluye los que no tienen visitante: links viejos o compartidos)
+  const etiquetas = {};
+  for (const s of sesiones) {
+    const k = s.ref.split('__')[0] || '(sin etiqueta)';
+    const f = (etiquetas[k] ||= { clave: k, abiertos: 0, pagos: 0, ingresos: 0, moneda: s.moneda });
+    f.abiertos++; if (s.pagado) { f.pagos++; f.ingresos += s.monto; }
+  }
+
+  const total = { visitantes: lista.length, sesiones: lista.reduce((a, p) => a + p.sesiones, 0),
+    abrieron: lista.filter(p => p.abrio).length, pagaron: lista.filter(p => p.pago).length,
+    ingresos: lista.reduce((a, p) => a + p.monto, 0),
+    pagosStripe: sesiones.filter(s => s.pagado).length, ingresosStripe: sesiones.filter(s => s.pagado).reduce((a, s) => a + s.monto, 0),
+    moneda: sesiones[0]?.moneda || '' };
+
+  return {
+    dias, desde, ahora, total, stripeError: error, clarity: CLARITY_ID || null,
+    fuentes: agrupar(p => p.fuente), dispositivos: agrupar(p => p.disp || '¿?'), entradas: agrupar(p => p.paginas),
+    campanas: agrupar(p => p.origen?.campana || p.origen?.contenido ? [p.fuente, p.origen.campana, p.origen.contenido].filter(Boolean).join(' / ') : []),
+    paginas, videos: Object.values(videos).sort((a, b) => b.play - a.play), etiquetas: Object.values(etiquetas),
+    porDia: Object.values(porDia).map(d => ({ ...d, visitantes: d.visitantes.size })),
+    personas: lista.sort((a, b) => (b.pago - a.pago) || (b.abrio - a.abrio) || b.ultima - a.ultima).slice(0, 300)
+      .map(p => ({ ...p, linea: p.linea.slice(-150) })),
+  };
+}
+
+// ---- acceso al panel: ?clave= una vez y queda una cookie ----
+const firma = () => crypto.createHmac('sha256', PANEL_CLAVE || '-').update('panel').digest('hex').slice(0, 32);
+function autorizado(req, url) {
+  if (!PANEL_CLAVE) return false;
+  if (url.searchParams.get('clave') === PANEL_CLAVE) return 'nueva';
+  return (req.headers.cookie || '').split(/;\s*/).includes('panel=' + firma());
+}
+
+export async function seguimiento(req, res) {
+  const url = new URL(req.url, 'http://x');
+  if (req.method === 'POST' && url.pathname === '/api/ev') {
+    const c = await leerCuerpo(req, 40_000);
+    res.writeHead(204); res.end();
+    if (!c) return true;
+    let j; try { j = JSON.parse(c); } catch { return true; }
+    if (!/^[\w-]{6,40}$/.test(j.v || '') || !Array.isArray(j.e)) return true;
+    const pais = limpio(req.headers['cf-ipcountry'] || '', 2);
+    const filas = j.e.slice(0, 50).filter(e => TIPOS.has(e.tipo)).map(e => JSON.stringify({
+      t: Math.min(Date.now(), Number(e.t) || Date.now()), v: j.v, s: limpio(j.s, 40), p: limpio(j.p, 80), tipo: e.tipo,
+      d: JSON.stringify(e.d || {}).length <= 1500 ? (e.d || {}) : { cortado: true }, ...(pais ? { pais } : {}),
+    }));
+    if (filas.length) fs.appendFile(ARCHIVO, filas.join('\n') + '\n', () => {});
+    return true;
+  }
+  if (req.method === 'GET' && url.pathname === '/seguimiento.js') {
+    const js = fs.readFileSync(path.join(RAIZ, 'seguimiento.js'), 'utf8').replace('__CLARITY_ID__', CLARITY_ID.replace(/\W/g, ''));
+    res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+    res.end(js); return true;
+  }
+  if (url.pathname === '/panel' || url.pathname === '/api/panel') {
+    const ok = autorizado(req, url);
+    if (!ok) { res.writeHead(401, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end(PANEL_CLAVE ? 'Entra con /panel?clave=…' : 'Falta PANEL_CLAVE en el servidor.'); return true; }
+    const seguro = req.headers['x-forwarded-proto'] === 'https' ? ' Secure;' : '';
+    const galleta = ok === 'nueva' ? { 'Set-Cookie': `panel=${firma()}; Path=/; HttpOnly;${seguro} SameSite=Lax; Max-Age=31536000` } : {};
+    if (url.pathname === '/panel') {
+      res.writeHead(200, { ...galleta, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+      res.end(fs.readFileSync(path.join(RAIZ, 'panel.html'))); return true;
+    }
+    const dias = Math.min(365, Math.max(1, +url.searchParams.get('dias') || 30));
+    json(res, 200, await resumen(dias)); return true;
+  }
+  return false;
+}
