@@ -48,7 +48,7 @@
 </div>
 <script>
 const $ = (id) => document.getElementById(id);
-const n = (x) => x == null ? '—' : Number(x).toLocaleString('es-ES');
+const n = (x) => x == null ? '—' : Number(x).toLocaleString('es-ES', { useGrouping: 'always' });
 const pc = (a, b) => b ? (a / b * 100).toLocaleString('es-ES', { maximumFractionDigits: a / b < 0.01 ? 2 : 1 }) + ' %' : '—';
 const eur = (x) => Number(x).toLocaleString('es-ES', { maximumFractionDigits: 0 }) + ' €';
 let dias = 30;
@@ -85,7 +85,7 @@ async function cargar() {
     etapa('04 · STRIPE', d.abrieron, 'Abrir pago', pc(d.abrieron, v) + ' de visitantes', 'done') +
     etapa('05 · PRUEBA', d.pruebas, 'Iniciaron prueba', '7 días gratis · 0 € hoy') +
     etapa('06 · PAGO', d.pagos, 'Pagaron', d.pagos ? eur(d.ingresos) + ' cobrados al pagar' : 'Primeros cobros al terminar la prueba', 'final');
-  $('caidas').innerHTML = fila('Visita landing', v, v, null) + fila('Vio el vídeo', d.video, v, v, 'neutral') + fila('Abrió el pago', d.abrieron, v, v) + fila('Inició la prueba', d.pruebas, v, d.abrieron, 'green') + fila('Pagó', d.pagos, v, d.pruebas, 'purple');
+  $('caidas').innerHTML = fila('Visita landing', v, v, null) + fila('Vio el vídeo', d.video, v, v, 'neutral') + fila('Abrió el pago', d.abrieron, v, v) + fila('Inició la prueba', d.pruebas, v, d.abrieron, 'green') + fila('Pagó sin prueba', d.pagos, v, d.abrieron, 'purple');
   $('nota').innerHTML = (d.stripeError ? '<b class="error">' + d.stripeError + '</b> ' : '') +
     `Las pruebas y los pagos salen de Stripe (links de la landing). Los cobros que llegan al terminar los 7 días de prueba no pasan por la página de pago y todavía no se cuentan acá. Los comentarios de Instagram no están conectados; «por el privado» cuenta las visitas que llegaron con el link que manda la palabra clave.`;
   $('grafica').innerHTML = grafica(d.porDia);
