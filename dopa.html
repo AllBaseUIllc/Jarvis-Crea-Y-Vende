@@ -48,6 +48,10 @@ h1 {
 }
 .hero-subtitle { max-width: 34ch; margin: 24px auto 0; color: var(--muted); font-size: clamp(1.08rem, 2.6vw, 1.3rem); line-height: 1.55; }
 .hero-video { display: block; height: clamp(200px, calc(100svh - 345px), 430px); width: auto; max-width: 100%; margin: 12px auto 0; border-radius: 14px; background: #110e0c; }
+.hero-video-wrap { position: relative; width: fit-content; max-width: 100%; margin: 12px auto 0; }
+.hero-video-wrap .hero-video { margin: 0; }
+.vsl-sonido { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); padding: 10px 18px; border: 0; border-radius: 999px; background: var(--gold); color: #161310; font: inherit; font-weight: 700; font-size: .9rem; white-space: nowrap; cursor: pointer; transition: opacity .2s; }
+.vsl-sonido[hidden] { display: block; opacity: 0; pointer-events: none; }
 .hero .cta { margin-top: 12px; min-height: 46px; width: min(100%, 290px); padding-block: 8px; }
 .mini-chart { width: min(100%, 540px); margin: 12px auto 0; padding: 10px 16px; border: 1px solid var(--line); border-radius: 17px; background: #1c1814; text-align: left; }
 .mini-chart .bar-row + .bar-row { margin-top: 7px; }
@@ -145,10 +149,10 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline
     <p class="eyebrow">La misma suscripción</p>
     <h1>Dopamos tu Claude</h1>
     <strong class="saving">Más rendimiento de tokens</strong>
-    <video class="hero-video" width="540" height="960" controls playsinline preload="none" poster="assets/vsl-dopado-portada.jpg" aria-label="Vídeo de presentación de Claude Dopado">
+    <div class="hero-video-wrap"><video class="hero-video" id="vsl" width="540" height="960" autoplay muted playsinline preload="auto" poster="assets/vsl-dopado-portada.jpg" aria-label="Vídeo de presentación de Claude Dopado">
       <source src="assets/vsl-dopado.mp4" type="video/mp4">
       <a href="assets/vsl-dopado.mp4">Ver el vídeo de Claude Dopado</a>
-    </video>
+    </video><button type="button" class="vsl-sonido" id="vsl-sonido">Activar sonido</button></div>
     <a class="cta" href="#planes">Dópalo ahora</a>
     <div class="mini-chart" role="img" aria-label="Comparación ilustrativa: Claude normal casi sin barra y Claude Dopado con la barra llena">
       <div class="bar-row"><div class="bar-label"><span>Claude normal</span></div><div class="track"><div class="fill" style="width:0.2%"></div></div></div>
@@ -231,5 +235,6 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline
   </section>
 </main>
 <footer>Claude Dopado</footer>
+<script>(function(){var v=document.getElementById('vsl'),b=document.getElementById('vsl-sonido');if(!v||!b)return;var p=v.play();if(p&&p.catch)p.catch(function(){});b.addEventListener('click',function(){v.muted=false;v.currentTime=0;v.controls=true;v.play();b.hidden=true;});})();</script>
 <script src="seguimiento.js" defer></script></body>
 </html>
