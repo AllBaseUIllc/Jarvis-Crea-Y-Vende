@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#161310">
-<title>Claude Dopado · Misma suscripción, 99,8 % más tokens</title>
+<title>Claude Dopado · Más rendimiento de tokens</title>
 <style>
 :root {
   color-scheme: dark;
@@ -27,7 +27,7 @@ body {
 a { color: inherit; }
 header, main, footer { width: min(100% - 40px, 900px); margin-inline: auto; }
 header {
-  min-height: 76px;
+  min-height: 56px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -35,25 +35,26 @@ header {
 }
 header strong { font-size: 1.05rem; letter-spacing: -.035em; }
 header a { color: var(--gold); font-weight: 650; text-decoration: none; }
-.hero { max-width: 780px; margin: 0 auto; padding: 88px 0 52px; text-align: center; }
-.eyebrow { margin: 0 0 18px; color: var(--gold); font-size: .88rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.hero { max-width: 780px; margin: 0 auto; padding: 24px 0 32px; text-align: center; }
+.eyebrow { margin: 0 0 6px; color: var(--gold); font-size: .88rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 h1 {
-  max-width: 15ch;
+  max-width: none;
   margin: 0 auto;
-  font-size: clamp(2.65rem, 8.2vw, 5.25rem);
+  font-size: clamp(1.65rem, 6.8vw, 3.35rem);
   font-weight: 750;
   letter-spacing: -.045em;
   line-height: 1.08;
   overflow-wrap: normal;
 }
 .hero-subtitle { max-width: 34ch; margin: 24px auto 0; color: var(--muted); font-size: clamp(1.08rem, 2.6vw, 1.3rem); line-height: 1.55; }
-.hero .cta { margin-top: 22px; min-width: 210px; }
-.mini-chart { width: min(100%, 540px); margin: 26px auto 0; padding: 18px 20px; border: 1px solid var(--line); border-radius: 17px; background: #1c1814; text-align: left; }
-.mini-chart .bar-row + .bar-row { margin-top: 13px; }
+.hero-video { display: block; height: clamp(200px, calc(100svh - 345px), 430px); width: auto; max-width: 100%; margin: 12px auto 0; border-radius: 14px; background: #110e0c; }
+.hero .cta { margin-top: 12px; min-height: 46px; width: min(100%, 290px); padding-block: 8px; }
+.mini-chart { width: min(100%, 540px); margin: 12px auto 0; padding: 10px 16px; border: 1px solid var(--line); border-radius: 17px; background: #1c1814; text-align: left; }
+.mini-chart .bar-row + .bar-row { margin-top: 7px; }
 .mini-chart .bar-label { margin-bottom: 5px; font-size: .84rem; }
 .mini-chart .track { height: 9px; }
 .mini-chart .fill { min-width: 2px; }
-.saving { display: block; margin-top: 12px; color: var(--gold); font-size: clamp(3rem, 9vw, 5.75rem); line-height: 1.12; animation: glow 3.8s ease-in-out infinite; }
+.saving { display: block; margin-top: 4px; color: var(--gold); font-size: clamp(1.6rem, 6.5vw, 3.15rem); line-height: 1.12; animation: glow 3.8s ease-in-out infinite; }
 @keyframes glow { 0%, 100% { text-shadow: 0 0 0 transparent; } 50% { text-shadow: 0 0 22px #e5ad4b80; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .saving { animation: none; } }
 .comparison, .offer, .installation, .faq { border: 1px solid var(--line); border-radius: 22px; background: var(--panel); }
@@ -70,7 +71,7 @@ h1 {
 .group-label { margin: 25px 0 12px; color: var(--muted); font-size: .82rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
 .chart-divider { margin: 25px 0 0; border: 0; border-top: 1px solid var(--line); }
 .scale-note { margin: 22px 0 0; padding-top: 17px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; line-height: 1.55; }
-.offer { margin-top: 22px; padding: clamp(24px, 5vw, 36px); border-color: #795a2e; background: linear-gradient(130deg, #352817, var(--panel-highlight)); }
+.offer { scroll-margin-top: max(18px, env(safe-area-inset-top)); margin-top: 22px; padding: clamp(24px, 5vw, 36px); border-color: #795a2e; background: linear-gradient(130deg, #352817, var(--panel-highlight)); }
 .offer h2 { margin: 0; font-size: clamp(1.5rem, 4vw, 2rem); }
 .plan-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 22px; }
 .plan { display: flex; flex-direction: column; align-items: flex-start; padding: 22px; border: 1px solid var(--line); border-radius: 17px; background: #191612; }
@@ -81,6 +82,11 @@ h1 {
 .trial-pill { display: inline-block; margin: 8px 0 18px; padding: 5px 10px; border-radius: 20px; background: #3a2e1d; color: var(--gold); font-size: .82rem; font-weight: 700; }
 .plan .cta { width: 100%; margin-top: auto; white-space: normal; text-align: center; }
 .plan-fineprint { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: .88rem; }
+.annual-offer { margin: 0 0 22px; padding: clamp(20px, 5vw, 36px); border: 1px solid #96713c; border-radius: 22px; background: linear-gradient(130deg, #362819, var(--panel)); text-align: center; }
+.annual-offer .eyebrow { margin-bottom: 8px; }
+.annual-offer h2 strong { color: var(--gold); }
+.annual-offer p:not(.eyebrow) { margin: 10px 0; color: var(--muted); }
+.annual-offer .cta { margin-top: 8px; }
 .price { margin: 5px 0 2px; color: var(--gold); font-size: clamp(3rem, 8vw, 4.4rem); font-weight: 780; letter-spacing: -.07em; line-height: 1.12; }
 .offer p { margin: 4px 0 0; color: var(--muted); }
 .cta { display: inline-flex; min-height: 54px; align-items: center; justify-content: center; padding: 13px 24px; border-radius: 40px; background: var(--gold); color: #22170b; font-weight: 750; text-decoration: none; white-space: nowrap; }
@@ -110,17 +116,21 @@ footer { padding: 28px 0 34px; color: var(--muted); font-size: .88rem; }
 a:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 @media (max-width: 700px) {
   .story-stats { grid-template-columns: 1fr; }
-  .plan-grid { grid-template-columns: 1fr; }
-  .plan-note { min-height: 0; }
+  .offer { padding: 12px; }
+  .plan-grid { grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }
+  .plan { padding: 9px; border-radius: 12px; line-height: 1.35; }
+  .plan h3 { font-size: .96rem; }
+  .plan-price { font-size: clamp(1.5rem, 6vw, 2.1rem); }
+  .plan-note { min-height: 0; font-size: .82rem; }
+  .plan .trial-pill { padding: 4px 6px; margin: 6px 0 8px; font-size: .75rem; }
+  .plan .cta { min-height: 44px; padding: 6px; font-size: .84rem; }
+  .plan-fineprint { font-size: .8rem; }
   .cta { width: 100%; white-space: normal; text-align: center; }
   .steps { grid-template-columns: 1fr; gap: 14px; }
 }
 @media (max-width: 420px) {
   body { font-size: 16px; }
   header, main, footer { width: min(100% - 28px, 900px); }
-  .hero { padding: 62px 0 35px; }
-  h1 { font-size: clamp(2.4rem, 12vw, 3.3rem); }
-  .saving { font-size: clamp(2.8rem, 13vw, 3.6rem); }
   .bar-label { font-size: .86rem; }
 }
 </style>
@@ -134,7 +144,11 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline
   <section class="hero">
     <p class="eyebrow">La misma suscripción</p>
     <h1>Dopamos tu Claude</h1>
-    <strong class="saving">99,8 % más tokens</strong>
+    <strong class="saving">Más rendimiento de tokens</strong>
+    <video class="hero-video" width="540" height="960" controls playsinline preload="none" poster="assets/vsl-dopado-portada.jpg" aria-label="Vídeo de presentación de Claude Dopado">
+      <source src="assets/vsl-dopado.mp4" type="video/mp4">
+      <a href="assets/vsl-dopado.mp4">Ver el vídeo de Claude Dopado</a>
+    </video>
     <a class="cta" href="#planes">Dópalo ahora</a>
     <div class="mini-chart" role="img" aria-label="Comparación ilustrativa: Claude normal casi sin barra y Claude Dopado con la barra llena">
       <div class="bar-row"><div class="bar-label"><span>Claude normal</span></div><div class="track"><div class="fill" style="width:0.2%"></div></div></div>
@@ -159,6 +173,13 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline
 
   <div class="cta-band"><a class="cta" href="#planes">Dopar Cloud</a></div>
 
+  <section class="annual-offer" aria-labelledby="annual-offer-title">
+    <p class="eyebrow">Oferta anual hasta el 31 de diciembre de 2026</p>
+    <h2 class="section-heading" id="annual-offer-title">5 meses gratis · <strong>41,7 % de descuento</strong></h2>
+    <p><strong>259 €/año</strong> frente a 444 € pagando mes a mes. Ahorras <strong>185 €</strong>.</p>
+    <a class="cta" href="#plan-anual">Ver plan anual</a>
+  </section>
+
   <section class="offer" id="planes" aria-labelledby="price-title">
     <h2 id="price-title">Elige tu plan de Claude Dopado</h2>
     <div class="plan-grid">
@@ -169,7 +190,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline
         <span class="trial-pill">7 días de prueba gratis</span>
         <a class="cta" href="https://ig.me/m/claude_dopado">Actívalo ahora gratis</a>
       </article>
-      <article class="plan">
+      <article class="plan" id="plan-anual" style="scroll-margin-top: 18px">
         <h3>Plan anual <span class="trial-pill">5 meses gratis · 41,7 % menos</span></h3>
         <div class="plan-price">259 € <small>/ año</small></div>
         <p class="plan-note">Oferta válida hasta el 31 de diciembre de 2026. Pagas 7 meses y tienes 12: 21,58 €/mes en lugar de 37 €. Ahorras 185 € frente a 444 €.</p>
