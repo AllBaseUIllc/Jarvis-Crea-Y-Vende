@@ -182,6 +182,49 @@ async function resumen(dias) {
   };
 }
 
+// ---- embudo de Claude Dopado (/embudo): la landing /dopa, de la visita al pago ----
+// Pruebas = pagos de Stripe completos de 0 € (empiezan los 7 días gratis); pagos = completos con monto.
+// Los cobros al terminar la prueba no pasan por Checkout: esta clave de solo lectura no los ve.
+async function embudo(dias) {
+  const ahora = Date.now(), desde = ahora - dias * 86400_000;
+  const esDopa = p => p === '/dopa';
+  const evs = eventos().filter(e => e.t >= desde && esDopa(e.p));
+  const { sesiones, error } = await sesionesStripe(desde);
+  const dopa = sesiones.filter(s => /^dopa/.test(s.ref));
+  const dia = t => new Date(t - 3 * 3600_000).toISOString().slice(0, 10);
+  const porDia = {};
+  for (let t = desde; t <= ahora; t += 86400_000) porDia[dia(t)] = { dia: dia(t), visitas: new Set(), video: new Set(), pago: new Set(), pruebas: 0, pagos: 0 };
+
+  const visitantes = new Set(), video = new Set(), abrieron = new Set(), porPrivado = new Set();
+  const hitos = { 25: new Set(), 50: new Set(), 75: new Set(), 100: new Set() };
+  for (const e of evs) {
+    const d = e.d || {}, f = porDia[dia(e.t)];
+    visitantes.add(e.v); f?.visitas.add(e.v);
+    if (e.tipo === 'visita' && d.origen?.medio === 'dm') porPrivado.add(e.v);
+    if (e.tipo === 'video' && (d.accion === 'play' || /%$/.test(d.accion))) { video.add(e.v); f?.video.add(e.v); }
+    if (e.tipo === 'video' && hitos[parseInt(d.accion)]) hitos[parseInt(d.accion)].add(e.v);
+    if (e.tipo === 'pago') { abrieron.add(e.v); f?.pago.add(e.v); }
+  }
+  const completas = dopa.filter(s => s.estado === 'complete');
+  const pruebas = completas.filter(s => s.modo === 'subscription' && s.monto === 0);
+  const pagos = completas.filter(s => s.monto > 0);
+  for (const s of pruebas) if (porDia[dia(s.t)]) porDia[dia(s.t)].pruebas++;
+  for (const s of pagos) if (porDia[dia(s.t)]) porDia[dia(s.t)].pagos++;
+  const deVisitante = s => visitantes.has(s.ref.split('__')[1]);
+  const suma = a => a.reduce((x, s) => x + s.monto, 0);
+  // cada video vuelve a contar los hitos desde el que se vio: quien llegó al 50 % también pasó por el 25 %
+  for (const v of video) for (const h of [75, 50, 25]) if ([...[100, 75, 50, 25].filter(x => x > h)].some(x => hitos[x].has(v))) hitos[h].add(v);
+  return {
+    dias, desde, ahora, stripeError: error,
+    visitas: visitantes.size, porPrivado: porPrivado.size, video: video.size, abrieron: abrieron.size,
+    pruebas: pruebas.length, pagos: pagos.length, ingresos: suma(pagos),
+    atribuidos: { pruebas: pruebas.filter(deVisitante).length, pagos: pagos.filter(deVisitante).length, ingresos: suma(pagos.filter(deVisitante)) },
+    abiertosStripe: dopa.length,
+    retencion: { inicio: video.size, 25: hitos[25].size, 50: hitos[50].size, 75: hitos[75].size, 100: hitos[100].size },
+    porDia: Object.values(porDia).map(d => ({ dia: d.dia, visitas: d.visitas.size, video: d.video.size, pago: d.pago.size, pruebas: d.pruebas, pagos: d.pagos })),
+  };
+}
+
 // ---- acceso al panel: ?clave= una vez y queda una cookie ----
 const firma = () => crypto.createHmac('sha256', PANEL_CLAVE || '-').update('panel').digest('hex').slice(0, 32);
 function autorizado(req, url) {
@@ -211,16 +254,17 @@ export async function seguimiento(req, res) {
     res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
     res.end(js); return true;
   }
-  if (url.pathname === '/panel' || url.pathname === '/api/panel') {
+  if (['/panel', '/api/panel', '/embudo', '/api/embudo'].includes(url.pathname)) {
     const ok = autorizado(req, url);
     if (!ok) { res.writeHead(401, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end(PANEL_CLAVE ? 'Entra con /panel?clave=…' : 'Falta PANEL_CLAVE en el servidor.'); return true; }
     const seguro = req.headers['x-forwarded-proto'] === 'https' ? ' Secure;' : '';
     const galleta = ok === 'nueva' ? { 'Set-Cookie': `panel=${firma()}; Path=/; HttpOnly;${seguro} SameSite=Lax; Max-Age=31536000` } : {};
-    if (url.pathname === '/panel') {
+    if (url.pathname === '/panel' || url.pathname === '/embudo') {
       res.writeHead(200, { ...galleta, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
-      res.end(fs.readFileSync(path.join(RAIZ, 'panel.html'))); return true;
+      res.end(fs.readFileSync(path.join(RAIZ, url.pathname === '/panel' ? 'panel.html' : 'embudo.html'))); return true;
     }
     const dias = Math.min(365, Math.max(1, +url.searchParams.get('dias') || 30));
+    if (url.pathname === '/api/embudo') { json(res, 200, await embudo(dias)); return true; }
     json(res, 200, await resumen(dias)); return true;
   }
   return false;

@@ -236,7 +236,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline
 </main>
 <footer>Claude Dopado</footer>
 <script>(function(){var v=document.getElementById('vsl'),b=document.getElementById('vsl-sonido');if(!v||!b)return;
-function conSonido(){v.muted=false;v.controls=true;b.hidden=true;}
+function conSonido(){var ya=!v.muted;v.muted=false;v.controls=true;b.hidden=true;if(!ya){try{v.dispatchEvent(new Event('play'));}catch(e){}}}
 function mudo(){v.muted=true;b.hidden=false;var q=v.play();if(q&&q.catch)q.catch(function(){});
 var ev=['pointerdown','keydown','touchstart'];function primero(){ev.forEach(function(e){document.removeEventListener(e,primero,true);});conSonido();v.play();}
 ev.forEach(function(e){document.addEventListener(e,primero,true);});}
