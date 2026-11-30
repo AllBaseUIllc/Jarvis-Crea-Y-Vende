@@ -149,7 +149,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline
     <p class="eyebrow">La misma suscripción</p>
     <h1>Dopamos tu Claude</h1>
     <strong class="saving">Más rendimiento de tokens</strong>
-    <div class="hero-video-wrap"><video class="hero-video" id="vsl" width="540" height="960" autoplay muted playsinline preload="auto" poster="assets/vsl-dopado-portada.jpg" aria-label="Vídeo de presentación de Claude Dopado">
+    <div class="hero-video-wrap"><video class="hero-video" id="vsl" width="540" height="960" autoplay playsinline preload="auto" poster="assets/vsl-dopado-portada.jpg" aria-label="Vídeo de presentación de Claude Dopado">
       <source src="assets/vsl-dopado.mp4" type="video/mp4">
       <a href="assets/vsl-dopado.mp4">Ver el vídeo de Claude Dopado</a>
     </video><button type="button" class="vsl-sonido" id="vsl-sonido">Activar sonido</button></div>
@@ -235,6 +235,12 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline
   </section>
 </main>
 <footer>Claude Dopado</footer>
-<script>(function(){var v=document.getElementById('vsl'),b=document.getElementById('vsl-sonido');if(!v||!b)return;var p=v.play();if(p&&p.catch)p.catch(function(){});b.addEventListener('click',function(){v.muted=false;v.currentTime=0;v.controls=true;v.play();b.hidden=true;});})();</script>
+<script>(function(){var v=document.getElementById('vsl'),b=document.getElementById('vsl-sonido');if(!v||!b)return;
+function conSonido(){v.muted=false;v.controls=true;b.hidden=true;}
+function mudo(){v.muted=true;b.hidden=false;var q=v.play();if(q&&q.catch)q.catch(function(){});
+var ev=['pointerdown','keydown','touchstart'];function primero(){ev.forEach(function(e){document.removeEventListener(e,primero,true);});conSonido();v.play();}
+ev.forEach(function(e){document.addEventListener(e,primero,true);});}
+b.addEventListener('click',function(){v.currentTime=0;conSonido();v.play();});
+v.muted=false;var p=v.play();if(p&&p.then){p.then(conSonido,mudo);}else{conSonido();}})();</script>
 <script src="seguimiento.js" defer></script></body>
 </html>
