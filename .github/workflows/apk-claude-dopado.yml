@@ -1,0 +1,53 @@
+# Compila la app de Claude Dopado (carpeta app/: una ventana que abre /embudo en producción, para el teléfono de Pablo)
+# y deja el APK firmado como artefacto de la ejecución. En esta PC no entra el SDK de Android: compila GitHub.
+name: APK Claude Dopado
+
+on:
+  push:
+    branches: [app-telefono]
+    paths: ['app/**', '.github/workflows/apk-claude-dopado.yml']
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - name: Link del embudo con la clave
+        run: node construir.mjs
+        env:
+          SERVIDOR: ${{ vars.DOPADO_SERVIDOR || 'https://jarvis-crea-y-vende.onrender.com' }}
+          PANEL_CLAVE: ${{ secrets.DOPADO_PANEL_CLAVE }}
+      - run: npx cap sync android
+      - name: APK firmado con la llave de la app
+        working-directory: app/android
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.DOPADO_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASS: ${{ secrets.DOPADO_KEYSTORE_PASS }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_B64" ]; then
+            echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/claude-dopado-panel.jks"
+            export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/claude-dopado-panel.jks"
+          else
+            echo "::warning::Sin DOPADO_KEYSTORE_B64: el APK sale firmado de prueba y no se va a poder instalar encima de otra versión."
+          fi
+          chmod +x gradlew && ./gradlew assembleRelease --no-daemon --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/claude-dopado.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: claude-dopado-apk
+          path: claude-dopado.apk
+          retention-days: 30

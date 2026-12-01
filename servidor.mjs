@@ -48,7 +48,7 @@ function json(res, estado, cuerpo) {
   res.end(JSON.stringify(cuerpo));
 }
 
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.mp4': 'video/mp4', '.css': 'text/css', '.js': 'text/javascript' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.mp4': 'video/mp4', '.css': 'text/css', '.js': 'text/javascript', '.apk': 'application/vnd.android.package-archive' };
 
 // archivos estáticos, con pedidos por partes (Range) que Safari exige para los videos
 function estatico(req, res) {

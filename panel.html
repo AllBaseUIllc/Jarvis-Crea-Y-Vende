@@ -7,9 +7,9 @@
 <title>Panel de la landing</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root { --fondo: #f6f5f2; --hoja: #fff; --tinta: #171512; --gris: #6a635a; --suave: #a39b8f; --linea: #e4e0d8;
-  --marca: #4f46e5; --marca-c: #c7c4f7; --bien: #15803d; --curva: cubic-bezier(.4,0,.2,1); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fondo: #121110; --hoja: #1b1a18; --tinta: #f1efea; --gris: #a8a196; --suave: #6f695f; --linea: #2c2a26; --marca: #8b85f5; --marca-c: #3a3770; --bien: #4ade80; } }
+:root { --fondo: #f6f5f2; --hoja: #fff; --tinta: #171512; --gris: #5c554c; --suave: #6f675c; --linea: #e4e0d8;
+  --marca: #4f46e5; --marca-c: #c7c4f7; --bien: #15803d; --barra: #c9c2b6; --barra-2: #8f887d; --hoja-x: #fff; --curva: cubic-bezier(.4,0,.2,1); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fondo: #121110; --hoja: #1b1a18; --tinta: #f1efea; --gris: #b3aca1; --suave: #9a9387; --linea: #2c2a26; --marca: #8b85f5; --marca-c: #3a3770; --bien: #4ade80; --barra: #3d3a34; --barra-2: #6b665c; --hoja-x: #1b1a18; } }
 * { box-sizing: border-box; margin: 0; }
 body { background: var(--fondo); color: var(--tinta); font: 15px/1.45 Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 .caja { max-width: 1180px; margin: 0 auto; padding: 24px 16px 80px; }
@@ -63,9 +63,20 @@ tr:last-child td { border-bottom: 0; }
 .marca { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--linea); color: var(--gris); }
 .marca.pago { background: var(--bien); color: #fff; } .marca.abrio { background: var(--marca-c); color: var(--tinta); }
 .aviso { background: #fff7e6; color: #7a4b00; border: 1px solid #f3d9a4; border-radius: 10px; padding: 10px 12px; margin-bottom: 16px; font-size: 14px; }
-@media (prefers-color-scheme: dark) { .aviso { background: #2b2210; color: #f3d9a4; border-color: #5a4515; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .marca.pago { color: #052e16; } :root:not([data-theme="light"]) .aviso { background: #2b2210; color: #f3d9a4; border-color: #5a4515; } }
 #vista { transition: opacity .2s var(--curva); } #vista.cambia { opacity: .4; }
 @media (max-width: 640px) { .persona summary { grid-template-columns: 1fr 1fr; } .persona summary .opc { display: none; } .grilla { grid-template-columns: 1fr; } }
+/* barras de desplazamiento finas y redondeadas, con su propio color en claro y oscuro */
+@supports selector(::-webkit-scrollbar) {
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--barra); border-radius: 999px; border: 3px solid transparent; background-clip: content-box; min-height: 40px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--barra-2); background-clip: content-box; }
+  ::-webkit-scrollbar-corner { background: transparent; }
+}
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: var(--barra) transparent; } }
+/* tablas que se deslizan de costado: una sombra en el borde avisa que hay más */
+.desborde, .table-wrap { background: linear-gradient(to right, var(--hoja-x) 30%, transparent) left / 24px 100% no-repeat local, linear-gradient(to left, var(--hoja-x) 30%, transparent) right / 24px 100% no-repeat local, radial-gradient(farthest-side at 0 50%, rgba(0,0,0,.18), transparent) left / 10px 100% no-repeat scroll, radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.18), transparent) right / 10px 100% no-repeat scroll; }
 </style>
 </head>
 <body>
@@ -167,7 +178,7 @@ function pintar() {
   <div class="bloque"><h2>Pagos de Stripe por etiqueta</h2><div class="nota">Todas las sesiones de pago del período, también las que no pasaron por la landing (links compartidos o viejos).</div>
     ${tabla(d.etiquetas, [{ t: 'Etiqueta', f: e => esc(e.clave) }, { t: 'Abrieron', n: 1, f: e => num(e.abiertos) }, { t: 'Pagaron', n: 1, f: e => num(e.pagos) + ' · ' + pct(e.pagos, e.abiertos) }, { t: 'Ingresos', n: 1, f: e => plata(e.ingresos) }])}
   </div>
-  <div class="bloque"><h2>Persona por persona</h2><div class="nota" style="margin-bottom:8px">Primero los que pagaron, después los que abrieron el pago. Tocá una para ver su recorrido.</div>
+  <div class="bloque"><h2>Persona por persona</h2><div class="nota" style="margin-bottom:8px">Primero los que pagaron, después los que abrieron el pago. Toca una para ver su recorrido.</div>
     ${d.personas.map(p => `<details class="persona"><summary>
       <span><b>${esc(p.v.slice(0, 8))}</b><br><span class="nota">${hora(p.primera)}</span></span>
       <span>${esc(p.fuente)}<br><span class="nota">${esc(p.disp)}${p.pais ? ' · ' + esc(p.pais) : ''}</span></span>

@@ -1,0 +1,9 @@
+{
+  "name": "claude-dopado-panel",
+  "private": true,
+  "type": "module",
+  "description": "La app del teléfono de Pablo: abre el embudo de Claude Dopado en producción.",
+  "scripts": { "android": "node construir.mjs && npx cap sync android" },
+  "dependencies": { "@capacitor/android": "^6.2.0", "@capacitor/core": "^6.2.0" },
+  "devDependencies": { "@capacitor/cli": "^6.2.0" }
+}
