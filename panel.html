@@ -24,6 +24,7 @@ h2 { font-size: 15px; font-weight: 800; margin-bottom: 10px; }
 .seg .pastilla { position: absolute; top: 3px; bottom: 3px; background: var(--hoja); border-radius: 8px; transition: left .2s var(--curva), width .2s var(--curva); }
 .tiras { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--linea); border: 1px solid var(--linea); border-radius: 12px; overflow: hidden; margin-bottom: 16px; }
 .tira { background: var(--hoja); padding: 14px 16px; }
+@media (max-width: 640px) { .tiras { grid-template-columns: 1fr 1fr; } .tira:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 .tira b { display: block; font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .tira span { color: var(--gris); font-size: 13px; }
 .grilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
@@ -78,6 +79,21 @@ tr:last-child td { border-bottom: 0; }
 @supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: var(--barra) transparent; } }
 /* tablas que se deslizan de costado: una sombra en el borde avisa que hay más */
 .desborde, .table-wrap { background: linear-gradient(to right, var(--hoja-x) 30%, transparent) left / 24px 100% no-repeat local, linear-gradient(to left, var(--hoja-x) 30%, transparent) right / 24px 100% no-repeat local, radial-gradient(farthest-side at 0 50%, rgba(0,0,0,.18), transparent) left / 10px 100% no-repeat scroll, radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.18), transparent) right / 10px 100% no-repeat scroll; }
+@media (max-width: 640px) {
+  /* en el teléfono cada fila es una ficha: el nombre arriba y los números en dos columnas, sin cortar columnas a la derecha */
+  .desborde { background: none; }
+  .desborde table, .desborde tbody, .desborde tr, .desborde td { display: block; }
+  .desborde thead { display: none; }
+  .desborde tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; padding: 12px 0; border-bottom: 1px solid var(--linea); }
+  .desborde tr:last-child { border-bottom: 0; }
+  .desborde td { border: 0; padding: 0; text-align: left !important; white-space: normal; }
+  .desborde td:first-child { grid-column: 1 / -1; font-weight: 600; }
+  .desborde td.n::before { content: attr(data-t); display: block; font-size: 12px; color: var(--gris); }
+  /* barras: el nombre entero en su renglón, la barra y el número abajo */
+  .barra { grid-template-columns: 1fr 64px; gap: 4px 10px; padding: 6px 0; }
+  .barra .et { grid-column: 1 / -1; white-space: normal; overflow: visible; }
+  .barra .riel { align-self: center; }
+}
 </style>
 </head>
 <body>
@@ -103,7 +119,7 @@ let datos, paginaElegida, dias = 30;
 
 function tabla(filas, cols) {
   return `<div class="desborde"><table><thead><tr>${cols.map(c => `<th class="${c.n ? 'n' : ''}">${c.t}</th>`).join('')}</tr></thead><tbody>${
-    filas.length ? filas.map(f => `<tr>${cols.map(c => `<td class="${c.n ? 'n' : ''}">${c.f(f)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length}" class="nota">Todavía no hay datos en este período.</td></tr>`
+    filas.length ? filas.map(f => `<tr>${cols.map(c => `<td class="${c.n ? 'n' : ''}" data-t="${c.t}">${c.f(f)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length}" class="nota">Todavía no hay datos en este período.</td></tr>`
   }</tbody></table></div>`;
 }
 const colsEmbudo = nombre => [
@@ -136,13 +152,13 @@ function pintar() {
   const d = datos; moneda = d.total.moneda;
   $('#sub').textContent = `Desde ${hora(d.desde)} · actualizado ${hora(d.ahora)}`;
   const t = d.total;
-  const avisos = [d.stripeError && `${esc(d.stripeError)}`, !d.clarity && 'Falta CLARITY_ID: no hay mapas de calor ni grabaciones.'].filter(Boolean);
+  const avisos = [d.stripeError && ['', esc(d.stripeError)], !d.clarity && ['solo-web', 'Falta CLARITY_ID: no hay mapas de calor ni grabaciones.']].filter(Boolean);
   const maxDia = Math.max(1, ...d.porDia.map(x => x.visitantes));
   const pagElegida = d.paginas.find(p => p.pagina === paginaElegida) || d.paginas[0];
   paginaElegida = pagElegida?.pagina;
 
   $('#vista').innerHTML = `
-  ${avisos.map(a => `<div class="aviso">${a}</div>`).join('')}
+  ${avisos.map(([clase, a]) => `<div class="aviso ${clase}">${a}</div>`).join('')}
   <div class="tiras">
     <div class="tira"><b>${num(t.visitantes)}</b><span>Visitantes únicos</span></div>
     <div class="tira"><b>${num(t.abrieron)}</b><span>Abrieron el pago · ${pct(t.abrieron, t.visitantes)}</span></div>
