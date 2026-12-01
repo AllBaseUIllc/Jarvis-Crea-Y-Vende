@@ -1,10 +1,12 @@
 // Barra de abajo de la app del teléfono (Embudo y Panel) y deslizar hacia abajo para actualizar.
-// Solo aparece adentro de la app: la APK abre /embudo?app=1 y eso queda recordado; en el navegador no se ve.
+// Solo aparece adentro de la app: la APK abre /embudo?app=1 y eso queda recordado; en el iPhone, cuando se abre
+// desde el ícono del inicio (pantalla completa). En el navegador no se ve.
 (() => {
+  const aparte = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   try {
     if (new URLSearchParams(location.search).has('app')) localStorage.setItem('en-app', '1');
-    if (localStorage.getItem('en-app') !== '1' && !window.Capacitor) return;
-  } catch { if (!window.Capacitor) return; }
+    if (localStorage.getItem('en-app') !== '1' && !window.Capacitor && !aparte) return;
+  } catch { if (!window.Capacitor && !aparte) return; }
   const pagina = location.pathname.replace('/', '') || 'embudo';
   document.documentElement.classList.add('en-app');
   // el embudo es claro: el panel también, así la app no cambia de tema entre pestañas
