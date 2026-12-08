@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Allbase para Claude: tus reels, publicados en tus redes</title>
+<link rel="icon" type="image/png" href="claude/favicon.png">
+<link rel="apple-touch-icon" href="claude/favicon-180.png">
+<meta name="description" content="Pídele un reel a Claude y sale publicado en tus redes. Con tu marca y una voz profesional. Prueba 3 días gratis.">
+<link rel="preload" href="claude/Ibrand.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Ibrand;src:url(claude/Ibrand.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Montserrat;font-weight:400;src:url(claude/Montserrat-400.ttf) format("truetype");font-display:swap}
+@font-face{font-family:Montserrat;font-weight:800;src:url(claude/Montserrat-800.ttf) format("truetype");font-display:swap}
+
+:root{
+  --bg:#fbfaf9; --ink:#17121f; --mut:#5b5568; --line:#e7e3ec; --tint:#f3eefa;
+  --v:#a855f7; --rosa:#ec4899; --ok:#16a34a; --dark:#17121f;
+  --e:cubic-bezier(.4,0,.2,1);
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.55 Montserrat,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+b,strong{font-weight:800}
+h1,h2,h3{font-family:Ibrand,Montserrat,sans-serif;font-weight:400;line-height:1.02;letter-spacing:-.01em;text-wrap:balance}
+a{color:inherit}
+.wrap{width:min(1080px,100% - 40px);margin-inline:auto}
+section{padding:72px 0}
+h2{font-size:clamp(34px,8.6vw,60px);margin-bottom:16px}
+.lead{color:var(--mut);max-width:34ch}
+
+/* botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 32px;border-radius:999px;background:var(--v);color:#fff;font:800 17px/1 Montserrat,sans-serif;text-decoration:none;transition:transform .2s var(--e),opacity .2s var(--e);will-change:transform}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible,.q:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn.block{width:100%}
+.micro{font-size:14px;color:var(--mut);margin-top:14px}
+
+/* cabecera + hero */
+.top{padding:22px 0 0}
+.logo{font:400 26px/1 Ibrand,sans-serif;text-decoration:none}
+.hero{padding:28px 0 64px;text-align:center}
+.hero h1{font-size:clamp(44px,12.4vw,84px);max-width:11ch;margin:0 auto 20px}
+.firma{background:linear-gradient(90deg,var(--v),var(--rosa));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{margin:0 auto 28px}
+.reelbox{position:relative;width:min(300px,78vw);aspect-ratio:9/16;margin:36px auto 0;border-radius:28px;overflow:hidden;background:#ece6f5;box-shadow:0 24px 48px -24px rgba(23,18,31,.35)}
+.reelbox video{width:100%;height:100%;display:block;object-fit:cover}
+.sonido{position:absolute;left:12px;bottom:12px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:800 14px/1 Montserrat,sans-serif;cursor:pointer;transition:opacity .2s var(--e),transform .2s var(--e)}
+.sonido[hidden]{display:none}
+.pie-reel{margin-top:20px;font-size:15px;color:var(--mut)}
+.pie-reel b{color:var(--ink)}
+
+/* entrada de la portada */
+.in{opacity:0;transform:translateY(14px);animation:in .55s var(--e) forwards}
+.in:nth-child(2){animation-delay:.08s}.in:nth-child(3){animation-delay:.16s}.in:nth-child(4){animation-delay:.24s}.in:nth-child(5){animation-delay:.34s}
+@keyframes in{to{opacity:1;transform:none}}
+/* entrada al bajar */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .5s var(--e),transform .5s var(--e)}
+.vis .rv,.rv.vis{opacity:1;transform:none}
+
+/* antes / después */
+.ad{display:grid;gap:48px;margin-top:40px}
+.ad h3{font-size:28px;margin-bottom:20px}
+.antes h3{color:var(--mut)}
+.antes ul{padding:0}
+.antes li{list-style:none;padding:14px 0;border-top:1px solid var(--line);color:var(--mut);text-decoration:line-through;text-decoration-color:#c9c2d4;text-decoration-thickness:1.5px}
+.antes li:last-child{border-bottom:1px solid var(--line)}
+.chat{display:flex;flex-direction:column;gap:10px}
+.m{max-width:88%;padding:14px 18px;border-radius:20px;font-size:16px;line-height:1.45;opacity:0;transform:translateY(10px);transition:opacity .4s var(--e),transform .4s var(--e)}
+.m.tu{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:6px}
+.m.cl{align-self:flex-start;background:var(--tint);border-bottom-left-radius:6px}
+.vis .m{opacity:1;transform:none}
+.vis .m:nth-child(2){transition-delay:.9s}.vis .m:nth-child(3){transition-delay:1.8s}.vis .m:nth-child(4){transition-delay:2.7s}
+.ok{display:inline-flex;align-items:center;gap:8px;color:var(--ok);font-weight:800;font-size:15px;margin-top:6px}
+.ok svg{width:18px;height:18px}
+
+/* pasos */
+.pasos{margin-top:40px;display:grid;gap:36px;counter-reset:p}
+.paso{display:grid;grid-template-columns:56px 1fr;gap:4px 16px;align-items:start}
+.paso .n{font:400 56px/.9 Ibrand,sans-serif;color:var(--v);grid-row:span 2}
+.paso h3{font-size:26px;align-self:end}
+.paso p{color:var(--mut)}
+
+/* qué hace */
+.hace{margin-top:40px;display:grid;gap:56px}
+.item{display:grid;gap:20px}
+.item h3{font-size:30px;margin-bottom:8px}
+.item p{color:var(--mut)}
+.viz{height:200px;border-radius:24px;background:var(--tint);position:relative;overflow:hidden;display:grid;place-items:center}
+.viz *{pointer-events:none}
+
+/* viz 1: guion */
+.gui{width:78%;display:grid;gap:12px}
+.gui .h{font-weight:800;font-size:16px;color:var(--v)}
+.gui i{display:block;height:10px;border-radius:5px;background:#d9cdec;transform-origin:left;transform:scaleX(0)}
+.gui i:nth-of-type(2){width:86%}.gui i:nth-of-type(3){width:64%}
+.vis .gui i{animation:barra .6s var(--e) forwards}
+.vis .gui i:nth-of-type(1){animation-delay:.3s}.vis .gui i:nth-of-type(2){animation-delay:.5s}.vis .gui i:nth-of-type(3){animation-delay:.7s}
+@keyframes barra{to{transform:none}}
+.gui .h{opacity:0}.vis .gui .h{animation:fade .4s var(--e) forwards}
+@keyframes fade{to{opacity:1}}
+/* viz 2: carrusel */
+.car{position:relative;width:200px;height:140px}
+.car b{position:absolute;top:0;width:96px;height:132px;border-radius:14px;background:var(--v);color:#fff;font:400 44px/1 Ibrand,sans-serif;padding:14px;transition:transform .5s var(--e)}
+.car b:nth-child(1){left:0}.car b:nth-child(2){left:52px;background:#fff;color:var(--ink)}.car b:nth-child(3){left:104px;background:var(--ink)}
+.vis .car b{animation:desliza 4s var(--e) infinite}
+.vis .car b:nth-child(2){animation-delay:.2s}.vis .car b:nth-child(3){animation-delay:.4s}
+@keyframes desliza{0%,40%{transform:translateX(0)}60%,90%{transform:translateX(-14px)}100%{transform:translateX(0)}}
+/* viz 3: voz */
+.voz{display:flex;align-items:center;gap:5px;height:90px}
+.voz s{display:block;width:6px;height:60px;border-radius:3px;background:var(--v);transform:scaleY(.25);text-decoration:none}
+.vis .voz s{animation:onda 1.1s ease-in-out infinite}
+@keyframes onda{0%,100%{transform:scaleY(.2)}50%{transform:scaleY(1)}}
+.tuvoz{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-weight:800;font-size:14px;color:var(--v)}
+/* viz 4: publica */
+.pub{display:flex;align-items:center;gap:20px}
+.pub .tile{width:88px;height:110px;border-radius:14px;background:var(--ink);display:grid;place-items:center}
+.pub .tile svg{width:28px;fill:#fff}
+.est{position:relative;width:150px;height:44px}
+.est span{position:absolute;inset:0;display:flex;align-items:center;font-weight:800;font-size:15px}
+.est .p{color:var(--mut);opacity:1}
+.est .o{color:var(--ok);opacity:0;gap:8px}
+.est .o svg{width:20px}
+.vis .est .p{animation:sale .5s var(--e) 1.6s both}
+.vis .est .o{animation:entra .5s var(--e) 1.8s both}
+@keyframes sale{from{opacity:1}to{opacity:0}}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* viz 5: privado */
+.com{display:grid;gap:12px;width:80%}
+.com div{padding:10px 16px;border-radius:18px;font-size:15px;font-weight:800;width:max-content;max-width:100%;opacity:0;transform:translateY(8px)}
+.com .a{background:#fff}
+.com .b{background:var(--v);color:#fff;justify-self:end;font-weight:400}
+.vis .com div{animation:burbuja .5s var(--e) .3s both}
+.vis .com .b{animation-delay:1.2s}
+@keyframes burbuja{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* viz 6: números */
+.est2{width:80%;display:grid;gap:12px}
+.est2 div{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;font-size:14px;font-weight:800}
+.est2 i{display:block;height:10px;border-radius:5px;background:var(--v);transform-origin:left;transform:scaleX(0)}
+.vis .est2 i{animation:crece .9s var(--e) .3s both}
+.est2 div:nth-child(1) i{width:100%}.est2 div:nth-child(2) i{width:72%}.est2 div:nth-child(3) i{width:46%}.est2 div:nth-child(4) i{width:30%}
+.vis .est2 div:nth-child(2) i{animation-delay:.12s}.vis .est2 div:nth-child(3) i{animation-delay:.24s}.vis .est2 div:nth-child(4) i{animation-delay:.36s}
+@keyframes crece{from{transform:scaleX(0)}to{transform:none}}
+
+/* precio */
+.precio{background:var(--dark);color:#fff;text-align:center}
+.precio h2{margin-inline:auto;max-width:12ch}
+.cifra{font:400 clamp(52px,14vw,84px)/1 Ibrand,sans-serif;margin:24px 0 4px;color:#fff}
+.precio .sub{color:#b9b1c7;margin-bottom:32px}
+.precio ul{list-style:none;padding:0;margin:40px auto 0;max-width:30ch;display:grid;gap:12px;color:#d8d1e3;font-size:16px}
+
+/* preguntas */
+.faq{margin-top:32px}
+.fq{border-top:1px solid var(--line)}
+.fq:last-child{border-bottom:1px solid var(--line)}
+.q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;text-align:left;background:none;border:0;padding:22px 0;min-height:64px;font:800 18px/1.3 Montserrat,sans-serif;color:var(--ink);cursor:pointer}
+.q svg{flex:none;width:20px;height:20px;transition:transform .2s var(--e);stroke:var(--ink)}
+.fq.abre .q svg{transform:rotate(180deg)}
+.r{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s var(--e)}
+.r>div{overflow:hidden}
+.r p{padding:0 0 22px;color:var(--mut);max-width:60ch;opacity:0;transition:opacity .2s var(--e)}
+.fq.abre .r{grid-template-rows:1fr}
+.fq.abre .r p{opacity:1}
+
+/* cierre */
+.cierre{text-align:center;padding:88px 0 56px}
+.cierre h2{max-width:13ch;margin-inline:auto;margin-bottom:28px}
+footer{padding:24px 0 96px;text-align:center;font-size:14px;color:var(--mut)}
+footer a{margin:0 8px}
+
+/* barra fija en celular */
+.fija{position:fixed;left:0;right:0;bottom:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);transform:translateY(100%);transition:transform .2s var(--e);z-index:5}
+.fija.ver{transform:none}
+
+@media (min-width:860px){
+  body{font-size:18px}
+  section{padding:120px 0}
+  .hero{padding:48px 0 96px}
+  .hero h1{font-size:76px;max-width:22ch}
+  .hero .lead{font-size:20px;max-width:36ch}
+  .reelbox{width:340px}
+  .ad{grid-template-columns:1fr 1fr;gap:96px}
+  .pasos{grid-template-columns:repeat(3,1fr);gap:48px}
+  .paso{grid-template-columns:1fr}
+  .paso .n{grid-row:auto;font-size:88px;margin-bottom:12px}
+  .item{grid-template-columns:5fr 6fr;gap:64px;align-items:center}
+  .item:nth-child(even) .viz{order:2}
+  .viz{height:260px}
+  .fija{display:none}
+  .faq{max-width:760px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .in,.rv,.m,.gui i,.gui .h,.est2 i,.com div{opacity:1!important;transform:none!important}
+  .est .o{opacity:0}
+}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap"><a class="logo" href="#">Allbase</a></div></header>
+
+<main>
+<section class="hero" data-seccion="Video">
+  <div class="wrap">
+    <h1 class="in">Pídele un reel a Claude. <span class="firma">Sale publicado.</span></h1>
+    <p class="lead in">Escribe el guion, hace el video con tu marca y una voz profesional, y lo publica en tus redes.</p>
+    <div class="in">
+      <a class="btn" href="https://buy.stripe.com/5kQ4gybGY5nCcIA5Wv4ow1p" data-cta data-pago="claude-redes">Pruébalo 3 días gratis</a>
+    </div>
+    <div class="reelbox in">
+      <video id="reel" src="claude/vsl.mp4" poster="claude/vsl.jpg" muted loop playsinline preload="metadata" aria-label="Cómo funciona, en un minuto"></video>
+      <button class="sonido" id="son" type="button">Activar sonido</button>
+    </div>
+    <p class="pie-reel in"><b>Cómo funciona, en un minuto.</b> Este video también lo hizo Claude.</p>
+  </div>
+</section>
+
+<section id="antes" data-seccion="Antes y después">
+  <div class="wrap">
+    <h2 class="rv">De semanas de trabajo a un mensaje.</h2>
+    <div class="ad">
+      <div class="antes rv">
+        <h3>Antes</h3>
+        <ul>
+          <li>Horas grabando y regrabando</li>
+          <li>Horas editando</li>
+          <li>Subir, escribir el texto, elegir la hora</li>
+          <li>Mirar la pantalla en blanco sin ideas</li>
+        </ul>
+      </div>
+      <div class="desp" id="chat">
+        <h3 class="rv">Con Claude</h3>
+        <div class="chat">
+          <div class="m tu">Hazme un reel sobre mi lanzamiento.</div>
+          <div class="m cl">Listo. Te dejé el guion y el reel. ¿Lo programo mañana a las 19:00?</div>
+          <div class="m tu">Sí.</div>
+          <div class="m cl">Programado en tus redes.<br><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Publicación lista</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="como" data-seccion="Cómo se instala">
+  <div class="wrap">
+    <h2 class="rv">En 20 minutos queda andando.</h2>
+    <div class="pasos" id="pasos">
+      <div class="paso rv"><span class="n">1</span><h3>Empiezas la prueba</h3><p>Te llega un correo con un cupón.</p></div>
+      <div class="paso rv"><span class="n">2</span><h3>Pegas una frase en Claude</h3><p>Una sola. Claude hace el resto.</p></div>
+      <div class="paso rv"><span class="n">3</span><h3>Conectas tus redes</h3><p>Y ya puedes pedirle tu primer reel.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="hace" data-seccion="Qué hace">
+  <div class="wrap">
+    <h2 class="rv">Tu equipo de contenido vive dentro de Claude.</h2>
+    <div class="hace">
+      <div class="item">
+        <div class="viz"><div class="gui"><span class="h">Gancho</span><i></i><i></i><i></i></div></div>
+        <div class="rv"><h3>Conoce tu marca y escribe el guion</h3><p>Lee la ficha de tu marca y escribe como tú hablas. Tú lo apruebas.</p></div>
+      </div>
+      <div class="item">
+        <div class="viz"><div class="car"><b>1</b><b>2</b><b>3</b></div></div>
+        <div class="rv"><h3>Diseña tus carruseles</h3><p>Láminas con tu marca, listas para deslizar.</p></div>
+      </div>
+      <div class="item">
+        <div class="viz"><div class="voz" aria-hidden="true"></div><span class="tuvoz">Voz</span></div>
+        <div class="rv"><h3>Hace el reel, con voz</h3><p>Video con tu marca y una voz profesional. Sin grabar nada.</p></div>
+      </div>
+      <div class="item">
+        <div class="viz"><div class="pub"><div class="tile"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div><div class="est"><span class="p">Mañana, 19:00</span><span class="o"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Publicado</span></div></div></div>
+        <div class="rv"><h3>Lo publica en tus redes</h3><p>A la hora que eliges, o apenas Claude lo termina.</p></div>
+      </div>
+      <div class="item">
+        <div class="viz"><div class="com"><div class="a">REDES</div><div class="b">Te lo mando por privado.</div></div></div>
+        <div class="rv"><h3>Atiende comentarios y mensajes</h3><p>Contesta los comentarios y los mensajes directos, y manda el privado a quien comenta tu palabra clave.</p></div>
+      </div>
+      <div class="item">
+        <div class="viz"><div class="est2"><div>Vistas<i></i></div><div>Alcance<i></i></div><div>Guardados<i></i></div><div>Compartidos<i></i></div></div></div>
+        <div class="rv"><h3>Mira qué funcionó y arma el siguiente</h3><p>Trae las estadísticas de cada publicación y las usa para el próximo.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="precio" id="precio" data-seccion="Prueba gratis">
+  <div class="wrap">
+    <h2 class="rv">Pruébalo 3 días gratis.</h2>
+    <a class="btn rv" href="https://buy.stripe.com/5kQ4gybGY5nCcIA5Wv4ow1p" data-cta data-pago="claude-redes">Pruébalo 3 días gratis</a>
+    <ul class="rv">
+      <li>Guiones, carruseles y reels</li>
+      <li>Publicación en tus redes</li>
+      <li>Respuestas y estadísticas</li>
+      <li>Gasta menos de tu plan de Claude</li>
+    </ul>
+  </div>
+</section>
+
+<section id="preguntas" data-seccion="Preguntas">
+  <div class="wrap">
+    <h2 class="rv">Preguntas.</h2>
+    <div class="faq" id="faq">
+      <div class="fq"><button class="q" type="button" aria-expanded="false">¿Necesito saber programar?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="r"><div><p>No. Le hablas a Claude como a una persona y él hace el resto.</p></div></div></div>
+      <div class="fq"><button class="q" type="button" aria-expanded="false">¿Necesito Claude Pro o Max?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="r"><div><p>Para el video, hoy sí: Claude Pro o Max, con Claude Code. Pronto también con Claude gratis. Allbase se conecta a tu Claude y, al programar, gasta menos de tu plan.</p></div></div></div>
+      <div class="fq"><button class="q" type="button" aria-expanded="false">¿Y si no me gusta?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="r"><div><p>Tienes 3 días para probarlo. Si no te convence, cancelas antes de que termine y no pagas.</p></div></div></div>
+      <div class="fq"><button class="q" type="button" aria-expanded="false">¿Mi cuenta de Instagram está segura?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="r"><div><p>Sí. Se conecta con la API oficial de Meta, sin pedirte tu contraseña. Y, salvo que tú lo actives, nada sale sin tu sí.</p></div></div></div>
+      <div class="fq"><button class="q" type="button" aria-expanded="false">¿Cómo empiezo?<svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="r"><div><p>Empiezas la prueba y te llega un correo con un cupón. Pegas una frase en Claude, conectas tu cuenta y listo. Son unos 20 minutos.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="cierre" id="cierre" data-seccion="Cierre">
+  <div class="wrap">
+    <h2 class="rv">Tu próximo reel, sin grabar nada.</h2>
+    <a class="btn rv" href="https://buy.stripe.com/5kQ4gybGY5nCcIA5Wv4ow1p" data-cta data-pago="claude-redes">Pruébalo 3 días gratis</a>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">Allbase <a href="https://dashboard.allbase.com.ar/privacidad">Privacidad</a></div></footer>
+
+<div class="fija" id="fija"><a class="btn block" href="https://buy.stripe.com/5kQ4gybGY5nCcIA5Wv4ow1p" data-cta data-pago="claude-redes">Pruébalo 3 días gratis</a></div>
+
+<script>
+(function(){
+  // ondas de la voz (se dibujan aquí para no repetir 24 elementos a mano)
+  var v=document.querySelector('.voz');
+  for(var i=0;i<22;i++){var s=document.createElement('s');s.style.animationDelay=(i*0.06)+'s';s.style.height=(30+Math.abs(Math.sin(i*1.3))*50)+'px';v.appendChild(s)}
+
+  // entrada al bajar: cada bloque marca "vis" una sola vez
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('vis');io.unobserve(e.target)}})},{threshold:.25});
+  document.querySelectorAll('.rv,.item,#chat').forEach(function(n){io.observe(n)});
+  document.querySelectorAll('.item').forEach(function(n){n.classList.add('rv-item')});
+
+  // video: suena solo si lo piden; juega solo cuando se ve
+  var vid=document.getElementById('reel'),son=document.getElementById('son');
+  var vio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){vid.play().catch(function(){})}else{vid.pause()}})},{threshold:.4});
+  vio.observe(vid);
+  son.addEventListener('click',function(){vid.muted=false;vid.currentTime=0;vid.play();son.hidden=true});
+
+  // preguntas
+  document.querySelectorAll('.q').forEach(function(b){b.addEventListener('click',function(){
+    var f=b.parentNode,a=f.classList.toggle('abre');b.setAttribute('aria-expanded',a)})});
+
+  // barra fija: solo mientras no se ve ningún otro botón
+  var fija=document.getElementById('fija'),vistos=new Set();
+  var bio=new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?vistos.add(e.target):vistos.delete(e.target)});fija.classList.toggle('ver',vistos.size===0&&scrollY>200)},{threshold:0});
+  document.querySelectorAll('[data-cta]:not(.block)').forEach(function(n){bio.observe(n)});
+  addEventListener('scroll',function(){fija.classList.toggle('ver',vistos.size===0&&scrollY>200)},{passive:true});
+})();
+</script>
+<script src="seguimiento.js" defer></script>
+</body>
+</html>

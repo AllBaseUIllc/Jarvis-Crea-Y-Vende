@@ -48,12 +48,14 @@ function json(res, estado, cuerpo) {
   res.end(JSON.stringify(cuerpo));
 }
 
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.mp4': 'video/mp4', '.css': 'text/css', '.js': 'text/javascript', '.apk': 'application/vnd.android.package-archive' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.mp4': 'video/mp4', '.css': 'text/css', '.js': 'text/javascript', '.apk': 'application/vnd.android.package-archive', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 
 // archivos estáticos, con pedidos por partes (Range) que Safari exige para los videos
 function estatico(req, res) {
   let ruta = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (ruta === '/') ruta = '/index.html';
+  // /test es la variante de la landing de Claude que publica en las redes (test.html)
+  if (ruta === '/test') ruta = '/test.html';
   // visitas de cada variante del A/B, para dividir por los pagos de Stripe (client_reference_id)
   if (ruta === '/a.html' || ruta === '/b.html') fs.appendFile(path.join(DATOS, 'visitas.csv'), `${new Date().toISOString()},${ruta[1]}\n`, () => {});
   const archivo = path.join(RAIZ, path.normalize(ruta));
