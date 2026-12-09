@@ -137,6 +137,28 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline
   header, main, footer { width: min(100% - 28px, 900px); }
   .bar-label { font-size: .86rem; }
 }
+
+.pago-fondo { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(10, 8, 6, .72); opacity: 0; transition: opacity .2s ease; }
+.pago-fondo.abierto { opacity: 1; }
+.pago-fondo[hidden] { display: none; }
+.pago { width: min(100%, 440px); padding: 26px 24px 22px; border: 1px solid #795a2e; border-radius: 22px; background: linear-gradient(130deg, #352817, var(--panel-highlight)); transform: translateY(10px) scale(.98); transition: transform .2s ease; }
+.pago-fondo.abierto .pago { transform: none; }
+.pago h3 { margin: 0 0 6px; font-size: 1.3rem; line-height: 1.3; letter-spacing: -.02em; }
+.pago p { margin: 0 0 16px; color: var(--muted); font-size: .95rem; }
+.pago p b { color: var(--text); font-weight: 650; word-break: break-all; }
+.pago input { width: 100%; min-height: 50px; margin: 0 0 6px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 14px; background: #191612; color: var(--text); font: inherit; }
+.pago input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+.pago .error { min-height: 1.4em; margin: 0 0 10px; color: #ff9b7a; font-size: .88rem; }
+.pago .cta { width: 100%; border: 0; font: inherit; font-weight: 750; cursor: pointer; }
+.pago .cta:disabled { opacity: .7; cursor: default; }
+.pago-opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pago-opciones .cta { min-height: 50px; padding: 8px 12px; white-space: normal; font-size: .95rem; }
+.pago-opciones .cta.otra { border: 1px solid var(--gold); background: transparent; color: var(--gold); }
+.pago-opciones .cta.otra:hover { background: #3a2e1d; }
+.pago-cerrar { float: right; margin: -12px -10px 0 0; padding: 6px 10px; border: 0; background: none; color: var(--muted); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.pago-paso { animation: pago-entra .2s ease; }
+@keyframes pago-entra { from { opacity: 0; transform: translateX(12px); } }
+@media (max-width: 420px) { .pago-opciones { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -201,7 +223,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline
         <span class="trial-pill">7 días de prueba gratis</span>
         <a class="cta" href="https://buy.stripe.com/fZu14n5keamg81R0Vn1wY0k?client_reference_id=dopa-37-anual">Actívalo ahora gratis</a>
       </article>
-      <p class="plan-fineprint">La prueba dura 7 días. Después se aplica el precio y la periodicidad del plan elegido. La suscripción de Claude se paga aparte.</p>
+      <p class="plan-fineprint">La prueba dura 7 días. Después se aplica el precio y la periodicidad del plan elegido. Se usa con Claude Code: necesitas Claude Pro, Max, Team o Enterprise (el plan gratuito de Claude no lo trae), que se paga aparte.</p>
     </div>
   </section>
 
@@ -229,9 +251,10 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline
   <section class="faq" aria-labelledby="faq-title">
     <h2 class="section-heading" id="faq-title">Dudas frecuentes</h2>
     <details><summary>¿Son tokens de modelos de calidad o son de modelos gratuitos de mala calidad?</summary><p>Son literalmente los mismos créditos de los modelos que uses. Simplemente, con un 99,8 % de descuento sobre su precio.</p></details>
-    <details><summary>¿Funciona para cualquier plan de Claude?</summary><p>Sí, sea cual sea tu plan, multiplicará su eficiencia drásticamente.</p></details>
+    <details><summary>¿Qué plan de Claude necesito?</summary><p>Cualquiera que traiga Claude Code: Pro, Max, Team o Enterprise. Con todos rinde mucho más. El plan gratuito de Claude no trae Claude Code, así que con ese no se puede instalar.</p></details>
     <details><summary>¿Es legal?</summary><p>Sí. Todas las modificaciones de nuestros ingenieros cumplen con todas las medidas y políticas de Claude.</p></details>
     <details><summary>¿Qué ocurre después de los 7 días de prueba?</summary><p>Al terminar la prueba, comienza la suscripción mensual o anual que hayas elegido. La suscripción de Claude se mantiene aparte.</p></details>
+    <details><summary>¿Cómo cancelo?</summary><p>Cuando quieras, sin escribirnos: entra en <a href="https://billing.stripe.com/p/login/fZu9ATaEyeCwgyn47z1wY00">Gestionar mi suscripción</a> con el correo con el que pagaste y toca «Cancelar suscripción». Si cancelas durante la prueba, no se te cobra nada.</p></details>
   </section>
 </main>
 <footer>Claude Dopado</footer>
@@ -242,5 +265,59 @@ var ev=['pointerdown','keydown','touchstart'];function primero(){ev.forEach(func
 ev.forEach(function(e){document.addEventListener(e,primero,true);});}
 b.addEventListener('click',function(){v.currentTime=0;conSonido();v.play();});
 v.muted=false;var p=v.play();if(p&&p.then){p.then(conSonido,mudo);}else{conSonido();}})();</script>
+<div class="pago-fondo" id="pago" hidden>
+  <div class="pago" role="dialog" aria-modal="true" aria-labelledby="pago-titulo">
+    <button type="button" class="pago-cerrar" aria-label="Cerrar">×</button>
+    <form class="pago-paso" id="pago-correo" novalidate>
+      <h3 id="pago-titulo">¿A qué correo te enviamos el acceso?</h3>
+      <p><span id="pago-plan">Plan mensual</span> · 7 días gratis. En el pago ya aparece escrito.</p>
+      <input type="email" id="pago-email" autocomplete="email" inputmode="email" placeholder="nombre@gmail.com" required>
+      <div class="error" id="pago-error" role="alert"></div>
+      <button type="submit" class="cta" id="pago-seguir">Seguir al pago</button>
+    </form>
+    <div class="pago-paso" id="pago-repetida" hidden>
+      <h3>Ya tienes Claude Dopado con este correo</h3>
+      <p><b id="pago-cual"></b> tiene <span id="pago-cuantas">1 suscripción activa</span>. Si quieres dopar otro Claude Code, suma otra; si no, revisa la que ya tienes.</p>
+      <div class="pago-opciones">
+        <a class="cta" id="pago-ver" href="#">Ver la que ya tengo</a>
+        <a class="cta otra" id="pago-otra" href="#">Sumar otra suscripción</a>
+      </div>
+    </div>
+  </div>
+</div>
+<script>(function(){
+var fondo=document.getElementById('pago'),form=document.getElementById('pago-correo'),rep=document.getElementById('pago-repetida'),
+ campo=document.getElementById('pago-email'),err=document.getElementById('pago-error'),btn=document.getElementById('pago-seguir'),
+ PORTAL='https://billing.stripe.com/p/login/fZu9ATaEyeCwgyn47z1wY00',destino='',ultimo=null,
+ forzar=new URLSearchParams(location.search).get('aviso');
+function marca(e){try{navigator.sendBeacon('/api/visita',e);}catch(x){}}
+function irA(url){location.href=url;}
+function conCorreo(url,email){return url+(url.indexOf('?')<0?'?':'&')+'prefilled_email='+encodeURIComponent(email);}
+function abrir(enlace){ultimo=enlace;destino=enlace.href;
+ document.getElementById('pago-plan').textContent=/anual/.test(destino)?'Plan anual':'Plan mensual';
+ form.hidden=false;rep.hidden=true;err.textContent='';btn.disabled=false;btn.textContent='Seguir al pago';
+ fondo.hidden=false;requestAnimationFrame(function(){fondo.classList.add('abierto');campo.focus();});}
+function cerrar(){fondo.classList.remove('abierto');setTimeout(function(){fondo.hidden=true;if(ultimo)ultimo.focus();},200);}
+document.querySelectorAll('a.cta[href*="buy.stripe.com"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();abrir(a);});});
+fondo.addEventListener('click',function(e){if(e.target===fondo)cerrar();});
+fondo.querySelector('.pago-cerrar').addEventListener('click',cerrar);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!fondo.hidden)cerrar();});
+form.addEventListener('submit',function(e){e.preventDefault();
+ var email=campo.value.trim().toLowerCase();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent='Escribe un correo válido, por ejemplo nombre@gmail.com.';campo.focus();return;}
+ err.textContent='';btn.disabled=true;btn.textContent='Revisando…';
+ var pedido=forzar?Promise.resolve({vivas:+forzar||1}):fetch('/api/suscripcion',{method:'POST',body:JSON.stringify({email:email})}).then(function(r){return r.json();});
+ pedido.then(function(d){
+  if(!d||!d.vivas)return irA(conCorreo(destino,email));
+  marca('aviso-repetida');
+  document.getElementById('pago-cual').textContent=email;
+  document.getElementById('pago-cuantas').textContent=d.vivas===1?'1 suscripción activa':d.vivas+' suscripciones activas';
+  document.getElementById('pago-otra').href=conCorreo(destino,email);
+  document.getElementById('pago-ver').href=conCorreo(PORTAL,email);
+  form.hidden=true;rep.hidden=false;document.getElementById('pago-ver').focus();
+ }).catch(function(){irA(conCorreo(destino,email));});});
+document.getElementById('pago-otra').addEventListener('click',function(){marca('aviso-sumo-otra');});
+document.getElementById('pago-ver').addEventListener('click',function(){marca('aviso-vio-la-suya');});
+})();</script>
 <script src="seguimiento.js" defer></script></body>
 </html>

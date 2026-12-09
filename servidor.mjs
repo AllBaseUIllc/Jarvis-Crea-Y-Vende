@@ -40,6 +40,24 @@ async function crearCodigo(vence) {
   return codigo;
 }
 
+// suscripciones vivas de Claude Dopado con ese correo (Payment Links crea un cliente por pago, por eso se recorren todos)
+async function suscripcionesVivas(email) {
+  const clave = process.env.STRIPE_LECTURA || STRIPE_SECRET_KEY;
+  if (!clave) return 0;
+  const pedir = async url => {
+    const r = await fetch('https://api.stripe.com/v1/' + url, { headers: { Authorization: 'Bearer ' + clave }, signal: AbortSignal.timeout(4000) });
+    if (!r.ok) throw new Error('Stripe: ' + r.status);
+    return (await r.json()).data;
+  };
+  const clientes = await pedir('customers?limit=20&email=' + encodeURIComponent(email));
+  let vivas = 0;
+  for (const c of clientes) {
+    const subs = await pedir(`subscriptions?limit=20&status=all&customer=${c.id}`);
+    vivas += subs.filter(s => ['active', 'trialing', 'past_due'].includes(s.status)).length;
+  }
+  return vivas;
+}
+
 const vista = o => ({ email: o.email, porcentaje: o.porcentaje, vence: o.vence, ahora: Date.now(),
   vigente: Date.now() < o.vence, codigo: Date.now() < o.vence ? o.codigo : null });
 
@@ -90,11 +108,20 @@ http.createServer(async (req, res) => {
       fs.appendFileSync(path.join(DATOS, 'correos.csv'), `${new Date().toISOString()},${email},${codigo || ''}\n`);
       return json(res, 200, { id });
     }
+    // antes de ir al pago: ¿ese correo ya tiene Claude Dopado? (avisa, no bloquea)
+    if (req.method === 'POST' && req.url === '/api/suscripcion') {
+      let cuerpo = '';
+      for await (const parte of req) { cuerpo += parte; if (cuerpo.length > 500) return json(res, 413, { error: 'Pedido demasiado grande.' }); }
+      const email = String(JSON.parse(cuerpo || '{}').email || '').trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(res, 400, { error: 'Escribe un correo válido, por ejemplo nombre@gmail.com.' });
+      try { return json(res, 200, { vivas: await suscripcionesVivas(email) }); }
+      catch (e) { console.error(e); return json(res, 200, { vivas: 0 }); }
+    }
     // visita de cada precio de dopa.html (dopa-97, dopa-197, dopa-297), para dividir por los pagos
     if (req.method === 'POST' && req.url === '/api/visita') {
       let cuerpo = '';
       for await (const parte of req) { cuerpo += parte; if (cuerpo.length > 40) break; }
-      if (/^dopa-(97|197|297)$/.test(cuerpo)) fs.appendFile(path.join(DATOS, 'visitas.csv'), `${new Date().toISOString()},${cuerpo}\n`, () => {});
+      if (/^(dopa-(97|197|297)|aviso-(repetida|sumo-otra|vio-la-suya))$/.test(cuerpo)) fs.appendFile(path.join(DATOS, 'visitas.csv'), `${new Date().toISOString()},${cuerpo}\n`, () => {});
       res.writeHead(204); return res.end();
     }
     const m = /^\/api\/descuento\/([\w-]+)$/.exec(req.url);
