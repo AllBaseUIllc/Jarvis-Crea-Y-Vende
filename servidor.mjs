@@ -77,7 +77,7 @@ async function sesionDeCobro(plan, email, origen) {
   const precio = (await stripe(`payment_links/${link}/line_items`)).data[0].price.id;
   const prueba = (await stripe('payment_links/' + link)).subscription_data?.trial_period_days;
   return stripe('checkout/sessions', {
-    ui_mode: 'custom', mode: 'subscription', ...(email && { customer_email: email }),
+    ui_mode: 'custom', mode: 'subscription', customer_email: email,
     'line_items[0][price]': precio, 'line_items[0][quantity]': '1',
     'metadata[link_dopado]': link, 'subscription_data[metadata][link_dopado]': link,
     client_reference_id: 'checkout-' + plan,
@@ -154,7 +154,7 @@ http.createServer(async (req, res) => {
       const { plan, email: correo } = JSON.parse(cuerpo || '{}');
       const email = String(correo || '').trim().toLowerCase();
       if (!LINKS_CHECKOUT[plan]) return json(res, 400, { error: 'Elige un plan.' });
-      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(res, 400, { error: 'Escribe un correo válido, por ejemplo nombre@gmail.com.' });
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(res, 400, { error: 'Escribe un correo válido, por ejemplo nombre@gmail.com.' });
       const origen = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host);
       try { return json(res, 200, { secreto: (await sesionDeCobro(plan, email, origen)).client_secret }); }
       catch (e) { console.error(e); return json(res, 502, { error: 'No pudimos preparar el pago. Prueba de nuevo en un momento.' }); }

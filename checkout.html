@@ -4,122 +4,126 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Activar Claude Dopado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --fondo: #171717; --hoja: #212121; --panel: #2a2a2a; --linea: #383838; --campo: #262626;
-    --titulo: #f4f4f4; --texto: #dcdcdc; --suave: #a3a3a3; --rojo: #e5604f; --verde: #4ec98a; --boton: #171717;
+    --fondo: #f7f3ec; --hoja: #ffffff; --titulo: #1c1813; --texto: #4b443b; --suave: #8a8075;
+    --linea: #ece6dd; --panel: #201b15; --oro: #f1c66e; --oro-borde: #c99a3c; --boton: #22170b;
+    --rojo: #e0765f; --verde: #3fae6a;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--fondo); color: var(--texto); font: 15px/1.5 ui-sans-serif, -apple-system, 'Segoe UI', Ubuntu, Roboto, system-ui, sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 40px; }
-  .hoja { background: var(--hoja); border: 1px solid var(--linea); border-radius: 18px; padding: 24px 16px; }
-  h1 { margin: 0 0 6px; color: var(--titulo); font-size: 22px; line-height: 1.25; text-align: center; font-weight: 700; }
-  .bajada { margin: 0 0 18px; text-align: center; font-size: 14px; }
-  .compara { background: var(--panel); border-radius: 12px; padding: 18px 16px 16px; margin-bottom: 18px; }
-  .compara h3 { margin: 0 0 14px; text-align: center; font-size: 14px; font-weight: 400; color: var(--texto); }
-  .compara p { margin: 0 0 10px; font-size: 14px; color: var(--titulo); }
-  .barra { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
-  .barra span { flex: 1; height: 12px; border-radius: 6px; background: #4a4a4a; overflow: hidden; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.5 'DM Sans', system-ui, sans-serif; }
+  main { max-width: 480px; margin: 0 auto; padding: 24px 16px 48px; }
+  .hoja { background: var(--hoja); border: 1px solid var(--linea); border-radius: 20px; padding: 24px 20px; }
+  h1 { margin: 0 0 8px; color: var(--titulo); font-size: 28px; line-height: 1.15; letter-spacing: -.03em; font-weight: 800; }
+  .bajada { margin: 0 0 20px; }
+  .compara { background: var(--panel); color: #f5eee4; border-radius: 14px; padding: 16px; margin-bottom: 18px; }
+  .compara p { margin: 0 0 6px; font-size: 14px; font-weight: 600; }
+  .barra { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .barra span { flex: 1; height: 10px; border-radius: 6px; background: #3a332a; overflow: hidden; }
   .barra i { display: block; height: 100%; border-radius: 6px; transform-origin: left; animation: crecer .9s cubic-bezier(.2,.7,.2,1) both; }
-  .barra b { min-width: 44px; text-align: right; font-size: 15px; color: var(--titulo); font-weight: 600; }
-  .nota { margin: 0; text-align: center; font-size: 13px; }
+  .barra b { width: 48px; text-align: right; font-size: 14px; }
+  .nota { margin: 2px 0 0; font-size: 13px; color: #b9ae9f; font-weight: 400; }
   @keyframes crecer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-  ul.puntos { list-style: none; margin: 0 0 18px; padding: 0 0 6px; border-bottom: 1px solid var(--linea); }
-  ul.puntos li { display: flex; align-items: center; gap: 8px; padding: 0 0 16px; font-size: 14px; color: var(--titulo); }
-  h2 { margin: 0 0 12px; color: var(--titulo); font-size: 16px; font-weight: 700; }
-  .plan { width: 100%; display: flex; align-items: flex-start; gap: 12px; text-align: left; padding: 14px; margin-bottom: 10px; background: transparent; border: 1px solid var(--linea); border-radius: 12px; color: var(--texto); font: inherit; cursor: pointer; transition: border-color .2s; }
-  .plan[aria-checked="true"] { border-color: var(--verde); }
-  .punto { flex: none; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; background: #d4d4d4; display: grid; place-items: center; }
-  .punto::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #171717; transform: scale(0); transition: transform .2s; }
+  ul.puntos { list-style: none; margin: 0 0 20px; padding: 0; }
+  ul.puntos li { padding: 4px 0 4px 26px; position: relative; color: var(--titulo); }
+  ul.puntos li::before { content: ''; position: absolute; left: 2px; top: 10px; width: 12px; height: 7px; border-left: 2.5px solid var(--verde); border-bottom: 2.5px solid var(--verde); transform: rotate(-45deg); }
+  h2 { margin: 0 0 10px; color: var(--titulo); font-size: 18px; font-weight: 800; }
+  .plan { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--hoja); border: 2px solid var(--linea); border-radius: 14px; padding: 14px; margin-bottom: 10px; cursor: pointer; font: inherit; color: inherit; transition: border-color .2s, background-color .2s; }
+  .plan[aria-checked="true"] { border-color: var(--oro-borde); background: #fffaf0; }
+  .punto { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--suave); flex: none; display: grid; place-items: center; transition: border-color .2s; }
+  .punto::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--oro-borde); transform: scale(0); transition: transform .2s; }
+  .plan[aria-checked="true"] .punto { border-color: var(--oro-borde); }
   .plan[aria-checked="true"] .punto::after { transform: scale(1); }
-  .nombre { flex: 1; font-size: 14px; }
-  .nombre strong { display: block; color: var(--titulo); font-size: 15px; }
-  .precio { color: var(--titulo); font-size: 17px; font-weight: 700; white-space: nowrap; }
-  label, .rotulo { display: block; margin: 14px 0 8px; color: var(--titulo); font-size: 14px; font-weight: 600; }
-  input { width: 100%; padding: 13px 12px; background: var(--campo); border: 1px solid var(--linea); border-radius: 10px; color: var(--titulo); font: inherit; outline: none; transition: border-color .2s; }
-  input::placeholder { color: var(--suave); }
-  input:focus { border-color: var(--verde); }
-  .ayuda { margin: 6px 0 0; font-size: 13px; color: #f08a7a; display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .2s, opacity .2s; }
-  .ayuda.ver { grid-template-rows: 1fr; opacity: 1; }
-  .ayuda > span { overflow: hidden; }
-  #elemento { min-height: 46px; padding: 12px; background: var(--campo); border: 1px solid var(--linea); border-radius: 10px; transition: opacity .2s; }
-  #elemento.cambiando { opacity: .35; }
-  .fallo { margin: 10px 0 0; font-size: 14px; color: #f08a7a; }
+  .plan .nombre { flex: 1; }
+  .plan strong { display: block; color: var(--titulo); }
+  .plan small { color: var(--suave); font-size: 14px; }
+  .plan .precio { font-weight: 800; color: var(--titulo); font-size: 18px; white-space: nowrap; }
+  .ahorro { display: inline-block; margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--verde); }
+  label { display: block; margin: 16px 0 6px; font-weight: 700; color: var(--titulo); font-size: 15px; }
+  input { width: 100%; padding: 14px; border: 2px solid var(--linea); border-radius: 12px; font: inherit; color: var(--titulo); transition: border-color .2s; }
+  input:focus { outline: none; border-color: var(--oro-borde); }
+  .ayuda { margin: 6px 0 0; font-size: 14px; color: var(--suave); }
+  .error { color: #b4442c; opacity: 0; transform: translateY(-4px); transition: opacity .2s, transform .2s; }
+  .error.ver { opacity: 1; transform: none; }
+  .activar { width: 100%; margin-top: 18px; padding: 17px; border: 0; border-radius: 40px; background: var(--oro); box-shadow: 0 3px 0 var(--oro-borde); color: var(--boton); font: 800 17px 'DM Sans', sans-serif; cursor: pointer; transition: transform .15s; }
+  .activar:active { transform: translateY(2px); }
+  .seguro { margin: 10px 0 0; text-align: center; font-size: 14px; color: var(--suave); }
+  .tarjeta { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .3s ease, opacity .3s ease; }
+  .tarjeta.ver { grid-template-rows: 1fr; opacity: 1; }
+  .tarjeta > div { overflow: hidden; }
+  #elemento { padding-top: 18px; min-height: 1px; }
+  .fallo { margin: 10px 0 0; font-size: 14px; color: #b4442c; }
   .fallo:empty { display: none; }
-  .activar { width: 100%; margin-top: 14px; padding: 15px; border: 0; border-radius: 12px; background: var(--boton); color: var(--titulo); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: background .2s, opacity .2s; }
-  .activar:hover { background: #0f0f0f; }
   .activar:disabled { opacity: .6; cursor: default; }
-  .seguro { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 14px 0 0; font-size: 14px; }
-  .garantia { display: flex; gap: 12px; margin: 20px 0 0; padding: 20px 0; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+  .listo { text-align: center; padding: 8px 0 4px; animation: aparecer .3s ease both; }
+  .listo h1 { margin-top: 12px; }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .garantia { display: flex; gap: 12px; margin: 20px 0 0; padding: 16px 0 0; border-top: 1px solid var(--linea); }
   .garantia svg { flex: none; }
-  .garantia h3 { margin: 0 0 4px; color: var(--titulo); font-size: 16px; }
-  .garantia p { margin: 0; font-size: 14px; }
-  .preguntas { margin-top: 20px; }
+  .garantia p { margin: 0; font-size: 15px; }
+  .preguntas { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--linea); }
   details { border-bottom: 1px solid var(--linea); }
-  summary { list-style: none; cursor: pointer; padding: 12px 0; font-size: 14px; font-weight: 600; color: var(--titulo); display: flex; align-items: center; gap: 10px; }
+  summary { list-style: none; cursor: pointer; padding: 12px 0; font-weight: 700; color: var(--titulo); display: flex; justify-content: space-between; gap: 12px; }
   summary::-webkit-details-marker { display: none; }
-  summary::after { content: ''; width: 7px; height: 7px; margin-top: -4px; border-right: 1.5px solid var(--texto); border-bottom: 1.5px solid var(--texto); transform: rotate(45deg); transition: transform .2s; }
-  details[open] summary::after { transform: translateY(4px) rotate(-135deg); }
+  summary::after { content: '+'; color: var(--suave); font-weight: 400; transition: transform .2s; }
+  details[open] summary::after { transform: rotate(45deg); }
   details .resp { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .22s ease; }
   details.abierto .resp { grid-template-rows: 1fr; }
   details .resp > div { overflow: hidden; }
-  details .resp p { margin: 0 0 12px; font-size: 14px; }
-  .pie { text-align: center; font-size: 12px; color: var(--suave); margin: 18px 0 0; }
-  .listo { text-align: center; padding: 12px 0; animation: aparecer .3s ease both; }
-  @keyframes aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  @media (min-width: 600px) { .hoja { padding: 28px 16px; } h1 { font-size: 21px; } }
+  details .resp p { margin: 0 0 12px; font-size: 15px; }
+  .pie { margin: 18px 0 0; text-align: center; font-size: 13px; color: var(--suave); }
 </style>
 </head>
 <body>
 <main>
   <div class="hoja">
     <h1>Más tiempo programando. Menos límites.</h1>
-    <p class="bajada">Optimiza el consumo de tokens de Claude Code sin cambiar tu suscripción actual.</p>
+    <p class="bajada">Claude Code gasta menos de tu plan, sin cambiar tu suscripción de Claude.</p>
 
     <div class="compara">
-      <h3>Comparativa de consumo</h3>
-      <p>Claude Code normal</p>
+      <p>Consumo del plan en la misma tarea</p>
       <div class="barra"><span><i style="width:100%;background:var(--rojo)"></i></span><b>100 %</b></div>
-      <p>Claude Code optimizado</p>
-      <div class="barra"><span><i style="width:77%;background:var(--verde)"></i></span><b>77 %</b></div>
-      <p class="nota">Medido con el mismo modelo en tareas reales de programación.</p>
+      <p>Con Claude Dopado</p>
+      <div class="barra"><span><i style="width:77%;background:var(--oro)"></i></span><b>77 %</b></div>
+      <p class="nota">Hasta 23 % menos, medido con el mismo modelo en tareas reales de programación.</p>
     </div>
 
     <ul class="puntos">
-      <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ec98a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>Compatible con tu suscripción actual</li>
-      <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ec98a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>Instalación guiada paso a paso</li>
-      <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ec98a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>Comprueba que está correctamente activado</li>
-      <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ec98a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>Soporte durante la instalación</li>
+      <li>Funciona con tu suscripción actual</li>
+      <li>Se instala con un paso y se actualiza solo</li>
+      <li>Ves cuánto ahorras arriba de donde le escribes a Claude</li>
+      <li>Te acompañamos en la instalación</li>
     </ul>
 
     <h2>Elige tu plan</h2>
     <div role="radiogroup" aria-label="Plan">
       <button class="plan" role="radio" aria-checked="true" data-plan="mensual">
         <span class="punto"></span>
-        <span class="nombre"><strong>Mensual</strong>Sin permanencia</span>
-        <span class="precio">19 €</span>
+        <span class="nombre"><strong>Mensual</strong><small>Sin permanencia</small></span>
+        <span class="precio">19 €<small>/mes</small></span>
       </button>
       <button class="plan" role="radio" aria-checked="false" data-plan="anual">
         <span class="punto"></span>
-        <span class="nombre"><strong>Anual</strong>Equivale a 11,08 €/mes<br>Ahorras 95 € al año.</span>
+        <span class="nombre"><strong>Anual</strong><small>Equivale a 11,08 €/mes</small><br><span class="ahorro">Ahorras 95 € al año</span></span>
         <span class="precio">133 €</span>
       </button>
     </div>
 
     <form id="pago" novalidate>
       <label for="correo">Correo electrónico</label>
-      <input id="correo" type="email" inputmode="email" autocomplete="email" placeholder="tu@email.com" required>
-      <p class="ayuda" id="ayuda"><span>Escribe tu correo: ahí te llega el acceso.</span></p>
-      <span class="rotulo">Método de pago</span>
-      <div id="elemento"></div>
+      <input id="correo" type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.com" required>
+      <p class="ayuda" id="ayuda">A este correo te llega tu acceso. Usa el mismo con el que vas a entrar.</p>
+      <div class="tarjeta" id="tarjeta"><div><div id="elemento"></div></div></div>
       <p class="fallo" id="fallo" role="alert"></p>
       <button class="activar" type="submit" id="boton">Activar ahora</button>
-      <p class="seguro"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Pago seguro</p>
+      <p class="seguro">Pago seguro con Stripe · Tarjeta, Apple Pay y Google Pay</p>
     </form>
 
     <div class="garantia">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4ec98a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
-      <div><h3>Garantía de instalación</h3><p>Si no conseguimos que funcione correctamente, te devolvemos el dinero según las condiciones de la garantía.</p></div>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3fae6a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+      <div><h2 style="margin:0 0 4px;font-size:16px">Garantía de instalación</h2><p>Si no logramos que funcione en tu computadora, te devolvemos el dinero.</p></div>
     </div>
 
     <div class="preguntas">
@@ -135,71 +139,87 @@
 </main>
 <script src="https://js.stripe.com/basil/stripe.js"></script>
 <script>
-  // El pago se hace acá mismo con Stripe: el servidor arma el cobro del plan (/api/checkout) y la tarjeta va en «Método de pago».
+  // El pago se hace acá mismo: el servidor arma el cobro del plan (/api/checkout) y Stripe pone la tarjeta en la página.
   const stripe = Stripe('pk_live_51Ub5Q1Is44gKID43CesvQB5quCIGHbAnpU789zNSlLVs0Ldeb2ot9UB5X8IDtWqC4Xo5jS2LVnNgc4YDF3QExJxB00pPmQFXyv', { locale: 'es' });
-  const apariencia = {
-    theme: 'night',
-    variables: { colorBackground: '#262626', colorPrimary: '#4ec98a', colorText: '#f4f4f4', colorTextSecondary: '#a3a3a3', colorDanger: '#f08a7a', borderRadius: '10px', fontFamily: 'ui-sans-serif, -apple-system, Segoe UI, Ubuntu, Roboto, system-ui, sans-serif' },
-    rules: { '.Input': { border: '1px solid #383838', boxShadow: 'none' }, '.Input:focus': { border: '1px solid #4ec98a', boxShadow: 'none' }, '.Tab': { border: '1px solid #383838', boxShadow: 'none' } },
-  };
-  let plan = 'mensual', cobro = null, armando = null, pidiendo = false;
+  const PRECIOS = { mensual: '19 €', anual: '133 €' };
+  let plan = 'mensual', cobro = null, pidiendo = false;
   const planes = document.querySelectorAll('.plan');
   const correo = document.getElementById('correo');
   const ayuda = document.getElementById('ayuda');
-  const elemento = document.getElementById('elemento');
+  const tarjeta = document.getElementById('tarjeta');
   const fallo = document.getElementById('fallo');
   const boton = document.getElementById('boton');
+  const textoAyuda = ayuda.textContent;
 
-  // Arma el cobro del plan elegido y pone la tarjeta. Al cambiar de plan se arma de nuevo (cada plan es otro cobro).
-  function armar() {
-    const elegido = plan;
-    elemento.classList.add('cambiando');
-    armando = (async () => {
-      const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan: elegido }) });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error);
-      const nuevo = await stripe.initCheckout({ fetchClientSecret: async () => d.secreto, elementsOptions: { appearance: apariencia } });
-      if (elegido !== plan) return cobro;
-      elemento.replaceChildren();
-      nuevo.createPaymentElement({ layout: 'tabs' }).mount(elemento);
-      cobro = nuevo; fallo.textContent = '';
-      elemento.classList.remove('cambiando');
-      return nuevo;
-    })();
-    armando.catch(err => { fallo.textContent = err.message || 'No pudimos preparar el pago. Recarga la página.'; });
+  // Si cambia el plan o el correo, el cobro armado ya no sirve: se cierra la tarjeta y se vuelve a armar al tocar el botón.
+  function reiniciar() {
+    if (!cobro) return;
+    cobro = null; fallo.textContent = '';
+    tarjeta.classList.remove('ver');
+    setTimeout(() => { if (!cobro) document.getElementById('elemento').replaceChildren(); }, 300);
+    boton.textContent = 'Activar ahora';
   }
-  armar();
-
   planes.forEach(b => b.addEventListener('click', () => {
     if (b.dataset.plan === plan) return;
     plan = b.dataset.plan;
     planes.forEach(o => o.setAttribute('aria-checked', o === b));
-    armar();
+    reiniciar();
   }));
-  correo.addEventListener('input', () => ayuda.classList.remove('ver'));
+  correo.addEventListener('input', () => {
+    if (ayuda.classList.contains('error')) { ayuda.classList.remove('error', 'ver'); ayuda.textContent = textoAyuda; }
+    reiniciar();
+  });
+
+  async function armarCobro(email) {
+    const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan, email }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    const nuevo = await stripe.initCheckout({
+      fetchClientSecret: async () => d.secreto,
+      elementsOptions: { appearance: {
+        theme: 'stripe',
+        variables: { fontFamily: 'DM Sans, system-ui, sans-serif', colorPrimary: '#c99a3c', colorText: '#1c1813', colorDanger: '#b4442c', borderRadius: '12px', spacingUnit: '4px' },
+        rules: { '.Input': { border: '1.5px solid #ece6dd', boxShadow: 'none', padding: '14px' }, '.Input:focus': { border: '1.5px solid #c99a3c', boxShadow: 'none' }, '.Tab': { border: '1.5px solid #ece6dd', boxShadow: 'none' } },
+      }, fonts: [{ cssSrc: 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600&display=swap' }] },
+    });
+    nuevo.createPaymentElement({ layout: 'tabs' }).mount('#elemento');
+    return nuevo;
+  }
 
   document.getElementById('pago').addEventListener('submit', async e => {
     e.preventDefault();
     if (pidiendo) return;
     const valor = correo.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor)) { ayuda.classList.add('ver'); correo.focus(); return; }
-    pidiendo = true; boton.disabled = true; fallo.textContent = ''; boton.textContent = 'Procesando…';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor)) {
+      ayuda.textContent = 'Escribe tu correo: ahí te llega el acceso.';
+      ayuda.classList.add('error');
+      requestAnimationFrame(() => ayuda.classList.add('ver'));
+      correo.focus();
+      return;
+    }
+    pidiendo = true; boton.disabled = true; fallo.textContent = '';
     try {
-      const c = await armando;
-      const conCorreo = await c.updateEmail(valor);
-      if (conCorreo.type === 'error') throw new Error(conCorreo.error.message);
-      const r = await c.confirm();
-      if (r.type === 'error') throw new Error(r.error.message);
+      if (!cobro) {
+        boton.textContent = 'Preparando el pago…';
+        cobro = await armarCobro(valor);
+        tarjeta.classList.add('ver');
+        boton.textContent = 'Pagar ' + PRECIOS[plan];
+      } else {
+        boton.textContent = 'Pagando…';
+        const r = await cobro.confirm();
+        if (r.type === 'error') { fallo.textContent = r.error.message; boton.textContent = 'Pagar ' + PRECIOS[plan]; }
+      }
     } catch (err) {
-      fallo.textContent = err.message || 'No se pudo hacer el pago. Prueba de nuevo.';
-    } finally { pidiendo = false; boton.disabled = false; boton.textContent = 'Activar ahora'; }
+      fallo.textContent = err.message || 'No pudimos preparar el pago. Prueba de nuevo en un momento.';
+      if (!cobro) boton.textContent = 'Activar ahora';
+    } finally { pidiendo = false; boton.disabled = false; }
   });
 
-  // Vuelta de Stripe después de pagar.
+  // Vuelta de Stripe después de pagar: la página muestra que está listo.
   if (new URLSearchParams(location.search).has('listo')) {
     document.querySelector('.hoja').innerHTML = `<div class="listo">
-      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#4ec98a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>
-      <h1 style="margin-top:12px">Listo, ya es tuyo</h1>
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#3fae6a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>
+      <h1>Listo, ya es tuyo</h1>
       <p>Te mandamos el acceso a tu correo. Ábrelo desde la computadora donde usas Claude Code y sigue el paso que te indica.</p>
       <p style="color:var(--suave);font-size:14px">¿No lo ves? Busca en spam o promociones.</p>
     </div>`;
@@ -209,8 +229,13 @@
   document.querySelectorAll('details').forEach(d => {
     d.querySelector('summary').addEventListener('click', e => {
       e.preventDefault();
-      if (d.open) { d.classList.remove('abierto'); setTimeout(() => d.open = false, 220); }
-      else { d.open = true; requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('abierto'))); }
+      if (d.open) {
+        d.classList.remove('abierto');
+        setTimeout(() => d.open = false, 220);
+      } else {
+        d.open = true;
+        requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('abierto')));
+      }
     });
   });
 </script>
