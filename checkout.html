@@ -50,6 +50,16 @@
   .activar { width: 100%; margin-top: 18px; padding: 17px; border: 0; border-radius: 40px; background: var(--oro); box-shadow: 0 3px 0 var(--oro-borde); color: var(--boton); font: 800 17px 'DM Sans', sans-serif; cursor: pointer; transition: transform .15s; }
   .activar:active { transform: translateY(2px); }
   .seguro { margin: 10px 0 0; text-align: center; font-size: 14px; color: var(--suave); }
+  .tarjeta { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .3s ease, opacity .3s ease; }
+  .tarjeta.ver { grid-template-rows: 1fr; opacity: 1; }
+  .tarjeta > div { overflow: hidden; }
+  #elemento { padding-top: 18px; min-height: 1px; }
+  .fallo { margin: 10px 0 0; font-size: 14px; color: #b4442c; }
+  .fallo:empty { display: none; }
+  .activar:disabled { opacity: .6; cursor: default; }
+  .listo { text-align: center; padding: 8px 0 4px; animation: aparecer .3s ease both; }
+  .listo h1 { margin-top: 12px; }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   .garantia { display: flex; gap: 12px; margin: 20px 0 0; padding: 16px 0 0; border-top: 1px solid var(--linea); }
   .garantia svg { flex: none; }
   .garantia p { margin: 0; font-size: 15px; }
@@ -105,7 +115,9 @@
       <label for="correo">Correo electrónico</label>
       <input id="correo" type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.com" required>
       <p class="ayuda" id="ayuda">A este correo te llega tu acceso. Usa el mismo con el que vas a entrar.</p>
-      <button class="activar" type="submit">Activar ahora</button>
+      <div class="tarjeta" id="tarjeta"><div><div id="elemento"></div></div></div>
+      <p class="fallo" id="fallo" role="alert"></p>
+      <button class="activar" type="submit" id="boton">Activar ahora</button>
       <p class="seguro">Pago seguro con Stripe · Tarjeta, Apple Pay y Google Pay</p>
     </form>
 
@@ -125,23 +137,58 @@
   </div>
   <p class="pie">Producto independiente, no afiliado a Anthropic.</p>
 </main>
+<script src="https://js.stripe.com/basil/stripe.js"></script>
 <script>
-  const LINKS = {
-    mensual: 'https://buy.stripe.com/fZu5kD282dys3LB6fH1wY0h', // 19 €/mes (plink_1UgtQL)
-    anual: 'https://buy.stripe.com/bJe6oH8wqfGAci7eMd1wY0i',   // 133 €/año (plink_1UgtSb)
-  };
-  let plan = 'mensual';
+  // El pago se hace acá mismo: el servidor arma el cobro del plan (/api/checkout) y Stripe pone la tarjeta en la página.
+  const stripe = Stripe('pk_live_51Ub5Q1Is44gKID43CesvQB5quCIGHbAnpU789zNSlLVs0Ldeb2ot9UB5X8IDtWqC4Xo5jS2LVnNgc4YDF3QExJxB00pPmQFXyv', { locale: 'es' });
+  const PRECIOS = { mensual: '19 €', anual: '133 €' };
+  let plan = 'mensual', cobro = null, pidiendo = false;
   const planes = document.querySelectorAll('.plan');
-  planes.forEach(b => b.addEventListener('click', () => {
-    plan = b.dataset.plan;
-    planes.forEach(o => o.setAttribute('aria-checked', o === b));
-  }));
-
   const correo = document.getElementById('correo');
   const ayuda = document.getElementById('ayuda');
+  const tarjeta = document.getElementById('tarjeta');
+  const fallo = document.getElementById('fallo');
+  const boton = document.getElementById('boton');
   const textoAyuda = ayuda.textContent;
-  document.getElementById('pago').addEventListener('submit', e => {
+
+  // Si cambia el plan o el correo, el cobro armado ya no sirve: se cierra la tarjeta y se vuelve a armar al tocar el botón.
+  function reiniciar() {
+    if (!cobro) return;
+    cobro = null; fallo.textContent = '';
+    tarjeta.classList.remove('ver');
+    setTimeout(() => { if (!cobro) document.getElementById('elemento').replaceChildren(); }, 300);
+    boton.textContent = 'Activar ahora';
+  }
+  planes.forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.plan === plan) return;
+    plan = b.dataset.plan;
+    planes.forEach(o => o.setAttribute('aria-checked', o === b));
+    reiniciar();
+  }));
+  correo.addEventListener('input', () => {
+    if (ayuda.classList.contains('error')) { ayuda.classList.remove('error', 'ver'); ayuda.textContent = textoAyuda; }
+    reiniciar();
+  });
+
+  async function armarCobro(email) {
+    const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan, email }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    const nuevo = await stripe.initCheckout({
+      fetchClientSecret: async () => d.secreto,
+      elementsOptions: { appearance: {
+        theme: 'stripe',
+        variables: { fontFamily: 'DM Sans, system-ui, sans-serif', colorPrimary: '#c99a3c', colorText: '#1c1813', colorDanger: '#b4442c', borderRadius: '12px', spacingUnit: '4px' },
+        rules: { '.Input': { border: '1.5px solid #ece6dd', boxShadow: 'none', padding: '14px' }, '.Input:focus': { border: '1.5px solid #c99a3c', boxShadow: 'none' }, '.Tab': { border: '1.5px solid #ece6dd', boxShadow: 'none' } },
+      }, fonts: [{ cssSrc: 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600&display=swap' }] },
+    });
+    nuevo.createPaymentElement({ layout: 'tabs' }).mount('#elemento');
+    return nuevo;
+  }
+
+  document.getElementById('pago').addEventListener('submit', async e => {
     e.preventDefault();
+    if (pidiendo) return;
     const valor = correo.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor)) {
       ayuda.textContent = 'Escribe tu correo: ahí te llega el acceso.';
@@ -150,11 +197,33 @@
       correo.focus();
       return;
     }
-    location.href = LINKS[plan] + '?prefilled_email=' + encodeURIComponent(valor) + '&client_reference_id=checkout-' + plan;
+    pidiendo = true; boton.disabled = true; fallo.textContent = '';
+    try {
+      if (!cobro) {
+        boton.textContent = 'Preparando el pago…';
+        cobro = await armarCobro(valor);
+        tarjeta.classList.add('ver');
+        boton.textContent = 'Pagar ' + PRECIOS[plan];
+      } else {
+        boton.textContent = 'Pagando…';
+        const r = await cobro.confirm();
+        if (r.type === 'error') { fallo.textContent = r.error.message; boton.textContent = 'Pagar ' + PRECIOS[plan]; }
+      }
+    } catch (err) {
+      fallo.textContent = err.message || 'No pudimos preparar el pago. Prueba de nuevo en un momento.';
+      if (!cobro) boton.textContent = 'Activar ahora';
+    } finally { pidiendo = false; boton.disabled = false; }
   });
-  correo.addEventListener('input', () => {
-    if (ayuda.classList.contains('error')) { ayuda.classList.remove('error', 'ver'); ayuda.textContent = textoAyuda; }
-  });
+
+  // Vuelta de Stripe después de pagar: la página muestra que está listo.
+  if (new URLSearchParams(location.search).has('listo')) {
+    document.querySelector('.hoja').innerHTML = `<div class="listo">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#3fae6a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>
+      <h1>Listo, ya es tuyo</h1>
+      <p>Te mandamos el acceso a tu correo. Ábrelo desde la computadora donde usas Claude Code y sigue el paso que te indica.</p>
+      <p style="color:var(--suave);font-size:14px">¿No lo ves? Busca en spam o promociones.</p>
+    </div>`;
+  }
 
   // Preguntas: abren y cierran con transición.
   document.querySelectorAll('details').forEach(d => {
