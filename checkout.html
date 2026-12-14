@@ -35,6 +35,8 @@
   .nombre { flex: 1; font-size: 14px; }
   .nombre strong { display: block; color: var(--titulo); font-size: 15px; }
   .precio { color: var(--titulo); font-size: 17px; font-weight: 700; white-space: nowrap; }
+  .precio small { color: var(--texto); font-size: 13px; font-weight: 500; }
+  .regalo { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: rgba(78, 201, 138, .15); color: var(--verde); font-size: 12px; font-weight: 700; vertical-align: 1px; }
   label, .rotulo { display: block; margin: 14px 0 8px; color: var(--titulo); font-size: 14px; font-weight: 600; }
   input { width: 100%; padding: 13px 12px; background: var(--campo); border: 1px solid var(--linea); border-radius: 10px; color: var(--titulo); font: inherit; outline: none; transition: border-color .2s; }
   input::placeholder { color: var(--suave); }
@@ -97,12 +99,12 @@
       <button class="plan" role="radio" aria-checked="true" data-plan="mensual">
         <span class="punto"></span>
         <span class="nombre"><strong>Mensual</strong>Sin permanencia</span>
-        <span class="precio">19 €</span>
+        <span class="precio">19,97 €<small>/mes</small></span>
       </button>
       <button class="plan" role="radio" aria-checked="false" data-plan="anual">
         <span class="punto"></span>
-        <span class="nombre"><strong>Anual</strong>Equivale a 11,08 €/mes<br>Ahorras 95 € al año.</span>
-        <span class="precio">133 €</span>
+        <span class="nombre"><strong>Anual<span class="regalo">4 meses gratis</span></strong>Equivale a 13,31 €/mes<br>Ahorras 79,88 € al año.</span>
+        <span class="precio">159,76 €</span>
       </button>
     </div>
 
@@ -128,6 +130,7 @@
       <details><summary>¿Cómo se instala?</summary><div class="resp"><div><p>Al pagar te llega un correo con tu acceso y un video de un minuto. Lo activas, le pides a tu Claude Code que se conecte y queda listo. Las mejoras le llegan solas.</p></div></div></details>
       <details><summary>¿Cómo sé que está funcionando?</summary><div class="resp"><div><p>Arriba del cuadro donde le escribes a Claude vas a ver cuánto llevas ahorrado en cada sesión.</p></div></div></details>
       <details><summary>¿Puedo cancelar?</summary><div class="resp"><div><p>Sí, cuando quieras y sin escribirnos: desde el link «Mi suscripción» que viene en cada correo.</p></div></div></details>
+      <details><summary>¿Qué datos y permisos necesita?</summary><div class="resp"><div><p>Solo tu correo, para darte el acceso. No te pide la contraseña de Claude ni tu cuenta de Anthropic. Instala en tu Claude Code el conector de Allbase, el método que se carga al empezar cada sesión y la mascota que muestra tu consumo, y antes guarda una copia de tu configuración.</p></div></div></details>
       <details><summary>¿Es un producto oficial de Anthropic?</summary><div class="resp"><div><p>No. Allbase Dopado es un producto independiente que usa las opciones de configuración de Claude Code.</p></div></div></details>
     </div>
   </div>

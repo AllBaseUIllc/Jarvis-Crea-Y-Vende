@@ -58,9 +58,11 @@ async function suscripcionesVivas(email) {
   return vivas;
 }
 
-// El cobro de /checkout dentro de la página (Stripe Elements). Cada plan usa el precio de su link de pago, y el
-// link viaja en metadata.link_dopado: con eso el aviso de Allbase da el acceso igual que un pago por el link.
+// El cobro de /checkout dentro de la página (Stripe Elements). Cada plan cobra su precio (19,97 €/mes y 159,76 €/año,
+// los de la maqueta), y el link de pago del plan viaja en metadata.link_dopado: con eso el aviso de Allbase da el
+// acceso igual que un pago por el link.
 const LINKS_CHECKOUT = { mensual: 'plink_1UgtQLIs44gKID43Edq0QHaU', anual: 'plink_1UgtSbIs44gKID434DomRTmC' };
+const PRECIOS_CHECKOUT = { mensual: 'price_1UmevXIs44gKID43pmcGcBiA', anual: 'price_1UmeyHIs44gKID43ngx6yz03' };
 async function stripe(ruta, cuerpo) {
   const r = await fetch('https://api.stripe.com/v1/' + ruta, {
     method: cuerpo ? 'POST' : 'GET',
@@ -74,7 +76,7 @@ async function stripe(ruta, cuerpo) {
 }
 async function sesionDeCobro(plan, email, origen) {
   const link = LINKS_CHECKOUT[plan];
-  const precio = (await stripe(`payment_links/${link}/line_items`)).data[0].price.id;
+  const precio = PRECIOS_CHECKOUT[plan];
   const prueba = (await stripe('payment_links/' + link)).subscription_data?.trial_period_days;
   return stripe('checkout/sessions', {
     ui_mode: 'custom', mode: 'subscription', ...(email && { customer_email: email }),
