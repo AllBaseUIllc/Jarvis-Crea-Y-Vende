@@ -58,34 +58,6 @@ async function suscripcionesVivas(email) {
   return vivas;
 }
 
-// El cobro de /checkout dentro de la página (Stripe Elements). Cada plan usa el precio de su link de pago, y el
-// link viaja en metadata.link_dopado: con eso el aviso de Allbase da el acceso igual que un pago por el link.
-const LINKS_CHECKOUT = { mensual: 'plink_1UgtQLIs44gKID43Edq0QHaU', anual: 'plink_1UgtSbIs44gKID434DomRTmC' };
-async function stripe(ruta, cuerpo) {
-  const r = await fetch('https://api.stripe.com/v1/' + ruta, {
-    method: cuerpo ? 'POST' : 'GET',
-    headers: { Authorization: 'Bearer ' + STRIPE_SECRET_KEY, 'Stripe-Version': '2025-03-31.basil', ...(cuerpo && { 'Content-Type': 'application/x-www-form-urlencoded' }) },
-    body: cuerpo && new URLSearchParams(cuerpo),
-    signal: AbortSignal.timeout(10000),
-  });
-  const datos = await r.json();
-  if (!r.ok) throw new Error('Stripe: ' + JSON.stringify(datos.error));
-  return datos;
-}
-async function sesionDeCobro(plan, email, origen) {
-  const link = LINKS_CHECKOUT[plan];
-  const precio = (await stripe(`payment_links/${link}/line_items`)).data[0].price.id;
-  const prueba = (await stripe('payment_links/' + link)).subscription_data?.trial_period_days;
-  return stripe('checkout/sessions', {
-    ui_mode: 'custom', mode: 'subscription', customer_email: email,
-    'line_items[0][price]': precio, 'line_items[0][quantity]': '1',
-    'metadata[link_dopado]': link, 'subscription_data[metadata][link_dopado]': link,
-    client_reference_id: 'checkout-' + plan,
-    ...(prueba && { 'subscription_data[trial_period_days]': String(prueba) }),
-    return_url: origen + '/checkout?listo={CHECKOUT_SESSION_ID}',
-  });
-}
-
 const vista = o => ({ email: o.email, porcentaje: o.porcentaje, vence: o.vence, ahora: Date.now(),
   vigente: Date.now() < o.vence, codigo: Date.now() < o.vence ? o.codigo : null });
 
@@ -146,18 +118,6 @@ http.createServer(async (req, res) => {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(res, 400, { error: 'Escribe un correo válido, por ejemplo nombre@gmail.com.' });
       try { return json(res, 200, { vivas: await suscripcionesVivas(email) }); }
       catch (e) { console.error(e); return json(res, 200, { vivas: 0 }); }
-    }
-    // /checkout: arma el cobro del plan elegido y devuelve el secreto para mostrar la tarjeta en la página
-    if (req.method === 'POST' && req.url === '/api/checkout') {
-      let cuerpo = '';
-      for await (const parte of req) { cuerpo += parte; if (cuerpo.length > 500) return json(res, 413, { error: 'Pedido demasiado grande.' }); }
-      const { plan, email: correo } = JSON.parse(cuerpo || '{}');
-      const email = String(correo || '').trim().toLowerCase();
-      if (!LINKS_CHECKOUT[plan]) return json(res, 400, { error: 'Elige un plan.' });
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(res, 400, { error: 'Escribe un correo válido, por ejemplo nombre@gmail.com.' });
-      const origen = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host);
-      try { return json(res, 200, { secreto: (await sesionDeCobro(plan, email, origen)).client_secret }); }
-      catch (e) { console.error(e); return json(res, 502, { error: 'No pudimos preparar el pago. Prueba de nuevo en un momento.' }); }
     }
     // visita de cada precio de dopa.html (dopa-97, dopa-197, dopa-297), para dividir por los pagos
     if (req.method === 'POST' && req.url === '/api/visita') {
