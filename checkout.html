@@ -36,7 +36,10 @@
   .nombre strong { display: block; color: var(--titulo); font-size: 15px; }
   .precio { color: var(--titulo); font-size: 17px; font-weight: 700; white-space: nowrap; }
   .precio small { color: var(--texto); font-size: 13px; font-weight: 500; }
-  .regalo { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: rgba(78, 201, 138, .15); color: var(--verde); font-size: 12px; font-weight: 700; vertical-align: 1px; }
+  .plan { position: relative; flex-wrap: wrap; }
+  .regalo { position: absolute; top: -11px; right: 14px; padding: 2px 10px; border-radius: 999px; background: var(--verde); color: #10241a; font-size: 12px; font-weight: 700; }
+  .ahorro { flex-basis: 100%; font-size: 14px; }
+  [data-plan="anual"] { margin-top: 16px; }
   label, .rotulo { display: block; margin: 14px 0 8px; color: var(--titulo); font-size: 14px; font-weight: 600; }
   input { width: 100%; padding: 13px 12px; background: var(--campo); border: 1px solid var(--linea); border-radius: 10px; color: var(--titulo); font: inherit; outline: none; transition: border-color .2s; }
   input::placeholder { color: var(--suave); }
@@ -83,8 +86,8 @@
       <p>Claude Code normal</p>
       <div class="barra"><span><i style="width:100%;background:var(--rojo)"></i></span><b>100 %</b></div>
       <p>Claude Code optimizado</p>
-      <div class="barra"><span><i style="width:77%;background:var(--verde)"></i></span><b>77 %</b></div>
-      <p class="nota">Medido con el mismo modelo en tareas reales de programación.</p>
+      <div class="barra"><span><i style="width:3%;background:var(--verde)"></i></span><b>3 %</b></div>
+      <p class="nota">Ejemplo ilustrativo sujeto a validación técnica.</p>
     </div>
 
     <ul class="puntos">
@@ -96,15 +99,17 @@
 
     <h2>Elige tu plan</h2>
     <div role="radiogroup" aria-label="Plan">
-      <button class="plan" role="radio" aria-checked="true" data-plan="mensual">
+      <button class="plan" role="radio" aria-checked="false" data-plan="mensual">
         <span class="punto"></span>
         <span class="nombre"><strong>Mensual</strong>Sin permanencia</span>
         <span class="precio">19,97 €<small>/mes</small></span>
       </button>
-      <button class="plan" role="radio" aria-checked="false" data-plan="anual">
+      <button class="plan" role="radio" aria-checked="true" data-plan="anual">
+        <span class="regalo">4 meses gratis</span>
         <span class="punto"></span>
-        <span class="nombre"><strong>Anual<span class="regalo">4 meses gratis</span></strong>Equivale a 13,31 €/mes<br>Ahorras 79,88 € al año.</span>
+        <span class="nombre"><strong>Anual</strong>Equivale a 13,31 €/mes</span>
         <span class="precio">159,76 €</span>
+        <span class="ahorro">Ahorras 79,88 € al año.</span>
       </button>
     </div>
 
@@ -145,7 +150,7 @@
     variables: { colorBackground: '#262626', colorPrimary: '#4ec98a', colorText: '#f4f4f4', colorTextSecondary: '#a3a3a3', colorDanger: '#f08a7a', borderRadius: '10px', fontFamily: 'ui-sans-serif, -apple-system, Segoe UI, Ubuntu, Roboto, system-ui, sans-serif' },
     rules: { '.Input': { border: '1px solid #383838', boxShadow: 'none' }, '.Input:focus': { border: '1px solid #4ec98a', boxShadow: 'none' }, '.Tab': { border: '1px solid #383838', boxShadow: 'none' } },
   };
-  let plan = 'mensual', cobro = null, armando = null, pidiendo = false;
+  let plan = 'anual', cobro = null, armando = null, pidiendo = false;
   const planes = document.querySelectorAll('.plan');
   const correo = document.getElementById('correo');
   const ayuda = document.getElementById('ayuda');
