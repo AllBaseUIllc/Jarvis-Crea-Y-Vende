@@ -74,6 +74,8 @@ function estatico(req, res) {
   if (ruta === '/') ruta = '/index.html';
   // /test es la variante de la landing de Claude que publica en las redes (test.html)
   if (ruta === '/test') ruta = '/test.html';
+  // /checkout es la página de pago de Claude Dopado (va en la bio de Instagram)
+  if (ruta === '/checkout') ruta = '/checkout.html';
   // visitas de cada variante del A/B, para dividir por los pagos de Stripe (client_reference_id)
   if (ruta === '/a.html' || ruta === '/b.html') fs.appendFile(path.join(DATOS, 'visitas.csv'), `${new Date().toISOString()},${ruta[1]}\n`, () => {});
   const archivo = path.join(RAIZ, path.normalize(ruta));
