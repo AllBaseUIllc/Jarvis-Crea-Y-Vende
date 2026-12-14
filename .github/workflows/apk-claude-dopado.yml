@@ -1,6 +1,6 @@
-# Compila la app de Claude Dopado (carpeta app/: una ventana que abre /embudo en producción, para el teléfono de Pablo)
+# Compila la app de Allbase Dopado (carpeta app/: una ventana que abre /embudo en producción, para el teléfono de Pablo)
 # y deja el APK firmado como artefacto de la ejecución. En esta PC no entra el SDK de Android: compila GitHub.
-name: APK Claude Dopado
+name: APK Allbase Dopado
 
 on:
   push:

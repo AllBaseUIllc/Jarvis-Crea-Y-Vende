@@ -182,7 +182,7 @@ async function resumen(dias) {
   };
 }
 
-// ---- embudo de Claude Dopado (/embudo): la landing /dopa, de la visita al pago ----
+// ---- embudo de Allbase Dopado (/embudo): la landing /dopa, de la visita al pago ----
 // Pruebas = pagos de Stripe completos de 0 € (empiezan los 7 días gratis); pagos = completos con monto.
 // Los cobros al terminar la prueba no pasan por Checkout: esta clave de solo lectura no los ve.
 async function embudo(dias) {

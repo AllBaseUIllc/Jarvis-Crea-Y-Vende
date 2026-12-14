@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
 <script src="/barra-app.js"></script>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="apple-touch-icon" href="/icono-app.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Claude Dopado"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#f5f5f5">
-<title>Funnel · Claude Dopado</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="apple-touch-icon" href="/icono-app.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Allbase Dopado"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#f5f5f5">
+<title>Funnel · Allbase Dopado</title>
 <style>
 :root{font:16px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#171717;background:#f5f5f5;--muted:#5f5f5f;--line:#e5e5e5;--gold:#bb8734;--green:#258146;--purple:#6254dc;--barra:#c4c4c4;--barra-2:#8a8a8a;--hoja-x:#fff}
 *{box-sizing:border-box}body{margin:0;padding:28px 20px 40px}.wrap{max-width:1120px;margin:auto}.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px}.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:750;color:#5f5f5f}.head h1{font-size:clamp(30px,4vw,42px);letter-spacing:-.05em;line-height:1.05;margin:6px 0}.head p{margin:0;color:var(--muted)}.date{white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 13px;color:#555;font-size:13px}.panel{background:#fff;border:1px solid #dedede;border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 2px 7px #00000008}.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}.panel h2{font-size:19px;letter-spacing:-.03em;margin:0}.sub{font-size:13px;color:var(--muted);margin:3px 0 0}.tag{white-space:nowrap;padding:5px 10px;border-radius:30px;background:#f3f3f3;color:#555;font-size:12px}.tag.gold{background:#fbf3e4;color:#7b5a1b}
@@ -31,7 +31,7 @@
 /* tablas que se deslizan de costado: una sombra en el borde avisa que hay más */
 .desborde, .table-wrap { background: linear-gradient(to right, var(--hoja-x) 30%, transparent) left / 24px 100% no-repeat local, linear-gradient(to left, var(--hoja-x) 30%, transparent) right / 24px 100% no-repeat local, radial-gradient(farthest-side at 0 50%, rgba(0,0,0,.18), transparent) left / 10px 100% no-repeat scroll, radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.18), transparent) right / 10px 100% no-repeat scroll; }
 </style></head><body><main class="wrap">
-<header class="head"><div><div class="eyebrow">Claude Dopado · funnel</div><h1>Recorrido de tus visitas</h1><p>De los comentarios al primer pago, en una sola vista.</p></div><div><div class="dias" role="group" aria-label="Período"><button type="button" data-dias="7">7 días</button><button type="button" data-dias="30" aria-pressed="true">30 días</button><button type="button" data-dias="90">90 días</button></div><div class="date" id="fecha">Cargando…</div></div></header>
+<header class="head"><div><div class="eyebrow">Allbase Dopado · funnel</div><h1>Recorrido de tus visitas</h1><p>De los comentarios al primer pago, en una sola vista.</p></div><div><div class="dias" role="group" aria-label="Período"><button type="button" data-dias="7">7 días</button><button type="button" data-dias="30" aria-pressed="true">30 días</button><button type="button" data-dias="90">90 días</button></div><div class="date" id="fecha">Cargando…</div></div></header>
 <nav class="tabs" aria-label="Vistas del dashboard"><button class="tab" type="button" aria-selected="true" data-view="funnel">Embudo</button><button class="tab" type="button" aria-selected="false" data-view="contenido">Contenido</button></nav>
 <div class="view" id="view-funnel">
 <section class="panel"><div class="panel-head"><div><h2>Personas por etapa</h2><p class="sub">Las barras muestran la proporción frente a visitantes de landing.</p></div><span class="tag gold">Vista general</span></div>
@@ -43,7 +43,7 @@
 <div class="legend"><span><i class="swatch blue"></i>Visitas a landing</span><span><i class="swatch gray"></i>Vieron vídeo</span><span><i class="swatch purple"></i>Abrieron pago</span><span><i class="swatch green"></i>Iniciaron prueba</span><span><i class="swatch" style="background:#222"></i>Pagaron</span></div>
 <div id="grafica"></div>
 </section>
-<section class="panel"><div class="panel-head"><div><h2>Dato de pagos</h2><p class="sub">Lo que se pudo atribuir a una visita de la landing frente a todo lo que Stripe registra de Claude Dopado.</p></div></div>
+<section class="panel"><div class="panel-head"><div><h2>Dato de pagos</h2><p class="sub">Lo que se pudo atribuir a una visita de la landing frente a todo lo que Stripe registra de Allbase Dopado.</p></div></div>
 <div class="paynote" id="pagos"></div></section>
 <footer class="foot">Fuente: seguimiento de la landing y pagos de Stripe, en vivo. «—» significa que ese dato no está conectado, no que valga cero.</footer>
 </div>
@@ -101,7 +101,7 @@ async function cargar() {
   $('nota').innerHTML = (d.stripeError ? '<b class="error">' + d.stripeError + '</b> ' : '') +
     `Las pruebas y los pagos salen de Stripe (links de la landing). Los cobros que llegan al terminar los 7 días de prueba no pasan por la página de pago y todavía no se cuentan acá. Los comentarios de Instagram no están conectados; «por el privado» cuenta las visitas que llegaron con el link que manda la palabra clave.`;
   $('grafica').innerHTML = grafica(d.porDia);
-  $('pagos').innerHTML = `<div class="paybox"><b>${d.atribuidos.pruebas + d.atribuidos.pagos} · ${eur(d.atribuidos.ingresos)}</b><span>Pruebas y pagos de visitantes de la landing</span></div><div class="paybox"><b>${d.pruebas + d.pagos} · ${eur(d.ingresos)}</b><span>Todo lo de Claude Dopado en Stripe (${n(d.abiertosStripe)} páginas de pago abiertas)</span></div>`;
+  $('pagos').innerHTML = `<div class="paybox"><b>${d.atribuidos.pruebas + d.atribuidos.pagos} · ${eur(d.atribuidos.ingresos)}</b><span>Pruebas y pagos de visitantes de la landing</span></div><div class="paybox"><b>${d.pruebas + d.pagos} · ${eur(d.ingresos)}</b><span>Todo lo de Allbase Dopado en Stripe (${n(d.abiertosStripe)} páginas de pago abiertas)</span></div>`;
   const re = d.retencion;
   $('retencion').innerHTML = [['Inicio · 0 %', re.inicio], ['25 % del vídeo', re[25]], ['50 % del vídeo', re[50]], ['75 % del vídeo', re[75]], ['Vídeo completo', re[100]]]
     .map(([t, x]) => `<div class="retention"><span>${t}</span><div class="track"><i style="width:${re.inicio ? x / re.inicio * 100 : 0}%"></i></div><b>${n(x)} <small class="drop">${pc(x, re.inicio)}</small></b></div>`).join('');

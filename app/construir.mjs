@@ -11,5 +11,5 @@ config.server = { url: `${SERVIDOR}/embudo?app=1&clave=${encodeURIComponent(PANE
 fs.writeFileSync('capacitor.config.json', JSON.stringify(config, null, 2) + '\n');
 // Capacitor pide una carpeta web aunque la app abra el sitio
 fs.mkdirSync('www', { recursive: true });
-fs.writeFileSync('www/index.html', '<!doctype html><meta charset="utf-8"><title>Claude Dopado</title>');
+fs.writeFileSync('www/index.html', '<!doctype html><meta charset="utf-8"><title>Allbase Dopado</title>');
 console.log('app lista ·', SERVIDOR + '/embudo');

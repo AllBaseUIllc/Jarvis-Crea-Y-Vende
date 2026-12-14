@@ -40,7 +40,7 @@ async function crearCodigo(vence) {
   return codigo;
 }
 
-// suscripciones vivas de Claude Dopado con ese correo (Payment Links crea un cliente por pago, por eso se recorren todos)
+// suscripciones vivas de Allbase Dopado con ese correo (Payment Links crea un cliente por pago, por eso se recorren todos)
 async function suscripcionesVivas(email) {
   const clave = process.env.STRIPE_LECTURA || STRIPE_SECRET_KEY;
   if (!clave) return 0;
@@ -102,7 +102,7 @@ function estatico(req, res) {
   if (ruta === '/') ruta = '/index.html';
   // /test es la variante de la landing de Claude que publica en las redes (test.html)
   if (ruta === '/test') ruta = '/test.html';
-  // /checkout es la página de pago de Claude Dopado (va en la bio de Instagram)
+  // /checkout es la página de pago de Allbase Dopado (va en la bio de Instagram)
   if (ruta === '/checkout') ruta = '/checkout.html';
   // visitas de cada variante del A/B, para dividir por los pagos de Stripe (client_reference_id)
   if (ruta === '/a.html' || ruta === '/b.html') fs.appendFile(path.join(DATOS, 'visitas.csv'), `${new Date().toISOString()},${ruta[1]}\n`, () => {});
@@ -138,7 +138,7 @@ http.createServer(async (req, res) => {
       fs.appendFileSync(path.join(DATOS, 'correos.csv'), `${new Date().toISOString()},${email},${codigo || ''}\n`);
       return json(res, 200, { id });
     }
-    // antes de ir al pago: ¿ese correo ya tiene Claude Dopado? (avisa, no bloquea)
+    // antes de ir al pago: ¿ese correo ya tiene Allbase Dopado? (avisa, no bloquea)
     if (req.method === 'POST' && req.url === '/api/suscripcion') {
       let cuerpo = '';
       for await (const parte of req) { cuerpo += parte; if (cuerpo.length > 500) return json(res, 413, { error: 'Pedido demasiado grande.' }); }

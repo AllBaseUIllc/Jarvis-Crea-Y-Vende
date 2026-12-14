@@ -1,4 +1,4 @@
-# Aviso de suscripción repetida antes de pagar Claude Dopado
+# Aviso de suscripción repetida antes de pagar Allbase Dopado
 
 **Tarea:** quien entra a dopa.html elige un plan y paga, sin terminar con dos suscripciones por error; si quiere dos (otro Claude Code), puede.
 
@@ -23,7 +23,7 @@
 | Estado | Título | Enunciado | Botones |
 |---|---|---|---|
 | Correo | ¿A qué correo te enviamos el acceso? | Plan mensual · 7 días gratis. En el pago ya aparece escrito. | Seguir al pago |
-| Ya tiene | Ya tienes Claude Dopado con este correo | {correo} tiene 1 suscripción activa. Si quieres dopar otro Claude Code, suma otra; si no, revisa la que ya tienes. | Sumar otra suscripción · Ver la que ya tengo |
+| Ya tiene | Ya tienes Allbase Dopado con este correo | {correo} tiene 1 suscripción activa. Si quieres dopar otro Claude Code, suma otra; si no, revisa la que ya tienes. | Sumar otra suscripción · Ver la que ya tengo |
 | Inválido | — | Escribe un correo válido, por ejemplo nombre@gmail.com. | — |
 
 ## Recorrido cognitivo
