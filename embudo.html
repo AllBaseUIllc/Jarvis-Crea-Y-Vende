@@ -14,10 +14,11 @@
 .paynote{display:grid;grid-template-columns:1fr 1fr;gap:10px}.paybox{border:1px solid var(--line);border-radius:12px;padding:13px}.paybox b{display:block;font-size:20px}.paybox span{font-size:12px;color:var(--muted)}.foot{font-size:12px;color:#5f5f5f;padding:10px 2px}
 .tabs{display:flex;gap:7px;margin:16px 0}.tab{border:1px solid var(--line);background:#fff;color:#555;border-radius:999px;padding:9px 15px;font:inherit;font-size:13px;font-weight:650;cursor:pointer}.tab[aria-selected="true"]{background:#171717;color:#fff;border-color:#171717}.view[hidden]{display:none}.content-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.mini-kpi{border:1px solid var(--line);border-radius:13px;padding:13px;background:#fff}.mini-kpi b{display:block;font-size:24px;letter-spacing:-.05em}.mini-kpi span{font-size:12px;color:var(--muted)}.table-wrap{overflow-x:auto}.content-table{border-collapse:collapse;width:100%;min-width:700px;font-size:13px}.content-table th{text-align:left;color:#5f5f5f;font-weight:600;padding:10px;border-bottom:1px solid var(--line)}.content-table td{padding:13px 10px;border-bottom:1px solid #eee;color:#666}.empty-row{text-align:center!important;padding:32px 10px!important;color:#5f5f5f!important}.retention{display:grid;grid-template-columns:150px 1fr 85px;gap:11px;align-items:center;margin:13px 0;font-size:13px}.retention .track{height:12px}.retention .track i{background:linear-gradient(90deg,#6254dc,#aaa3ff)}.retention b{text-align:right;font-variant-numeric:tabular-nums}.pill-pending{display:inline-block;font-size:11px;background:#f4f4f4;color:#5f5f5f;border-radius:20px;padding:4px 8px}
 @media(max-width:850px){.stages{grid-template-columns:repeat(3,minmax(0,1fr))}.stage:nth-child(3):after{display:none}}
-@media(max-width:560px){.stage:after{display:none!important}.content-table{min-width:0}.content-table thead{display:none}.content-kpis{grid-template-columns:1fr 1fr}body{padding:18px 12px 30px}.head{display:block}.head p{font-size:15px}.date{display:block;background:none;border:0;padding:6px 2px 0;font-size:12px;color:var(--muted)}.dias{margin-top:14px}.tabs{margin:12px 0}.panel{padding:14px 12px}.stages{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stage:nth-child(2n):after{display:none}.stage:not(:last-child):after{right:-8px}.funnel-row{grid-template-columns:104px 1fr 58px;gap:7px;font-size:11px}.drop{font-size:10px}.trend-empty{height:200px}.paynote{grid-template-columns:1fr}}
+@media(max-width:560px){.stage:after{display:none!important}.content-table{min-width:0}.content-table thead{display:none}.content-table tr:has(td[data-et]){display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:12px 0;border-bottom:1px solid #eee}.content-table td[data-et]{display:block;padding:0;border:0}.content-table td[data-et]:first-child{grid-column:1/-1;margin-bottom:4px}.content-table td[data-et]:not(:first-child)::before{content:attr(data-et);display:block;font-size:12px;color:var(--muted)}.content-kpis{grid-template-columns:1fr 1fr}body{padding:18px 12px 30px}.head{display:block}.head p{font-size:15px}.date{display:block;background:none;border:0;padding:6px 2px 0;font-size:12px;color:var(--muted)}.dias{margin-top:14px}.tabs{margin:12px 0}.panel{padding:14px 12px}.stages{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stage:nth-child(2n):after{display:none}.stage:not(:last-child):after{right:-8px}.funnel-row{grid-template-columns:104px 1fr 58px;gap:7px;font-size:11px}.drop{font-size:10px}.trend-empty{height:200px}.paynote{grid-template-columns:1fr}}
 
 .chart{width:100%;height:auto;display:block;margin-top:14px}.chart text{font:11px Inter,system-ui,sans-serif;fill:var(--muted)}
 .dias{display:flex;gap:6px}.dias button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}.dias button[aria-pressed=true]{background:#171717;color:#fff;border-color:#171717}
+.content-table a{color:inherit;text-decoration:underline;text-decoration-color:#bbb;text-underline-offset:3px}.ver-todas{font:inherit;font-size:13px;padding:8px 14px;border:1px solid #ddd;border-radius:999px;background:#fff;cursor:pointer}.ver-todas:focus-visible{outline:2px solid #111;outline-offset:2px}
 .error{color:#b42318}
 /* barras de desplazamiento finas y redondeadas, con su propio color en claro y oscuro */
 @supports selector(::-webkit-scrollbar) {
@@ -32,7 +33,7 @@
 .desborde, .table-wrap { background: linear-gradient(to right, var(--hoja-x) 30%, transparent) left / 24px 100% no-repeat local, linear-gradient(to left, var(--hoja-x) 30%, transparent) right / 24px 100% no-repeat local, radial-gradient(farthest-side at 0 50%, rgba(0,0,0,.18), transparent) left / 10px 100% no-repeat scroll, radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.18), transparent) right / 10px 100% no-repeat scroll; }
 </style></head><body><main class="wrap">
 <header class="head"><div><div class="eyebrow">Allbase Dopado · funnel</div><h1>Recorrido de tus visitas</h1><p>De los comentarios al primer pago, en una sola vista.</p></div><div><div class="dias" role="group" aria-label="Período"><button type="button" data-dias="7">7 días</button><button type="button" data-dias="30" aria-pressed="true">30 días</button><button type="button" data-dias="90">90 días</button></div><div class="date" id="fecha">Cargando…</div></div></header>
-<nav class="tabs" aria-label="Vistas del dashboard"><button class="tab" type="button" aria-selected="true" data-view="funnel">Embudo</button><button class="tab" type="button" aria-selected="false" data-view="contenido">Contenido</button></nav>
+<nav class="tabs" aria-label="Vistas del dashboard"><button class="tab" type="button" aria-selected="true" data-view="funnel">Embudo</button><button class="tab" type="button" aria-selected="false" data-view="contenido">Contenido</button><button class="tab" type="button" aria-selected="false" data-view="checkout">Checkout</button></nav>
 <div class="view" id="view-funnel">
 <section class="panel"><div class="panel-head"><div><h2>Personas por etapa</h2><p class="sub">Las barras muestran la proporción frente a visitantes de landing.</p></div><span class="tag gold">Vista general</span></div>
 <div class="stages" id="etapas"></div>
@@ -49,14 +50,35 @@
 </div>
 <div class="view" id="view-contenido" hidden>
 <section class="panel"><div class="panel-head"><div><h2>Rendimiento del contenido</h2><p class="sub">Compara cada reel desde la reproducción hasta el comentario, el clic y la compra.</p></div><span class="tag gold">Por publicación</span></div>
-<div class="content-kpis"><div class="mini-kpi"><b>—</b><span>Publicaciones medidas</span></div><div class="mini-kpi"><b>—</b><span>Mayor % de comentarios</span></div><div class="mini-kpi"><b>—</b><span>Mayor retención</span></div><div class="mini-kpi"><b>—</b><span>Más compras atribuidas</span></div></div>
-<div class="source-note">Para ordenar los reels hacen falta las reproducciones y los comentarios de cada publicación desde Instagram, y un link distinto por reel para saber de cuál vino cada visita. Todavía no están conectados.</div>
+<div class="content-kpis"><div class="mini-kpi"><b id="c-medidas">—</b><span>Publicaciones medidas</span></div><div class="mini-kpi"><b id="c-mejor">—</b><span>Mayor % de comentarios</span></div><div class="mini-kpi"><b>—</b><span>Mayor retención</span></div><div class="mini-kpi"><b>—</b><span>Más compras atribuidas</span></div></div>
+<div class="source-note" id="c-nota">Las reproducciones y los comentarios de cada publicación llegan de Allbase. Falta un link distinto por reel para saber de cuál vino cada visita y cada compra.</div>
 </section>
 <section class="panel"><div class="panel-head"><div><h2>¿En qué segundo se van?</h2><p class="sub">Retención del vídeo de la landing: de quienes lo miraron con sonido, cuántos llegaron a cada punto.</p></div></div>
 <div id="retencion"></div>
 <p class="sub">El vídeo arranca sin sonido: solo cuenta quien lo escuchó. La caída entre dos hitos señala dónde pierde atención.</p></section>
-<section class="panel"><div class="panel-head"><div><h2>Comparativa por publicación</h2><p class="sub">Una fila por reel, ordenable por tasa de comentarios, clics o compras.</p></div></div><div class="table-wrap"><table class="content-table"><thead><tr><th>Contenido</th><th>Reproducciones</th><th>Comentarios</th><th>% comentarios</th><th>Clics</th><th>Compras</th></tr></thead><tbody><tr><td colspan="6" class="empty-row">No hay datos desglosados por publicación todavía.<br><span class="pill-pending">Pendiente de conectar Instagram</span></td></tr></tbody></table></div></section>
-<footer class="foot">Esta vista no inventa resultados. Cuando se conecten las métricas por publicación, se rellenarán el ranking y la comparativa.</footer>
+<section class="panel"><div class="panel-head"><div><h2>Comparativa por publicación</h2><p class="sub">Una fila por reel, ordenable por tasa de comentarios, clics o compras.</p></div></div><div class="table-wrap"><table class="content-table"><thead><tr><th>Contenido</th><th>Reproducciones</th><th>Comentarios</th><th>% comentarios</th><th>Clics</th><th>Compras</th></tr></thead><tbody id="c-filas"><tr><td colspan="6" class="empty-row">Cargando las publicaciones…</td></tr></tbody></table></div></section>
+<footer class="foot">Esta vista no inventa resultados: clics y compras por reel quedan en «—» hasta que cada reel tenga su propio link.</footer>
+</div>
+<div class="view" id="view-checkout" hidden>
+<section class="panel"><div class="panel-head"><div><h2>Lo que generó el contenido</h2><p class="sub">Vistas y comentarios de las cuentas de Instagram que atiende el agente, en el período elegido.</p></div><span class="tag gold">Instagram</span></div>
+<div class="content-kpis"><div class="mini-kpi"><b id="k-vistas">—</b><span>Vistas generadas, todas las cuentas</span></div><div class="mini-kpi"><b id="k-comentarios">—</b><span>Comentarios generados</span></div><div class="mini-kpi"><b id="k-pubs">—</b><span>Publicaciones del período</span></div><div class="mini-kpi"><b id="k-pc">—</b><span>Comentarios cada 1.000 vistas</span></div></div>
+<div class="table-wrap"><table class="content-table"><thead><tr><th>Cuenta</th><th>Vistas</th><th>Alcance</th><th>Comentarios</th><th>Publicaciones</th></tr></thead><tbody id="k-cuentas"><tr><td colspan="5" class="empty-row">Cargando las cuentas…</td></tr></tbody></table></div>
+<div class="legend" style="margin-top:14px" id="k-leyenda"></div>
+<div id="k-grafica"></div>
+<div class="source-note" id="k-nota-ig">Vistas: lo que Instagram cuenta del perfil entero cada día; el día de hoy sigue sumando. Comentarios: los que recibieron las publicaciones del período.</div>
+</section>
+<section class="panel"><div class="panel-head"><div><h2>Ventas del checkout</h2><p class="sub">Suscripciones con los precios de /checkout y del link semanal de 7 USD.</p></div><span class="tag gold">Stripe</span></div>
+<div class="content-kpis"><div class="mini-kpi"><b id="k-mrr">—</b><span>Ingreso por mes hoy</span></div><div class="mini-kpi"><b id="k-nuevas">—</b><span>Ventas nuevas del período</span></div><div class="mini-kpi"><b id="k-churn">—</b><span>Churn del período</span></div><div class="mini-kpi"><b id="k-recorrido">—</b><span>Visitas a /checkout → compras</span></div></div>
+<div class="table-wrap"><table class="content-table"><thead><tr><th>Plan</th><th>Pruebas empezadas</th><th>Ventas nuevas</th><th>Renovaciones</th><th>Cobrado</th><th>Pagan hoy</th><th>Cobro fallido</th></tr></thead><tbody id="k-planes"><tr><td colspan="7" class="empty-row">Cargando las ventas…</td></tr></tbody></table></div>
+<div class="source-note" id="k-nota-ventas"></div>
+</section>
+<section class="panel"><div class="panel-head"><div><h2>Quejas y feedback</h2><p class="sub">Por qué se van: lo que marcaron al cancelar en Stripe, los reembolsos y las disputas.</p></div></div>
+<div class="content-kpis" id="k-motivos"></div>
+<div class="table-wrap"><table class="content-table"><thead><tr><th>Quién</th><th>Plan</th><th>Cuándo</th><th>Motivo</th><th>Lo que escribió</th></tr></thead><tbody id="k-bajas"><tr><td colspan="5" class="empty-row">Cargando…</td></tr></tbody></table></div>
+<div class="paynote" style="margin-top:14px" id="k-reclamos"></div>
+<div class="source-note">Los pedidos de baja y las quejas que llegan por correo o por Instagram no pasan por Stripe: están en el panel de Allbase Dopado.</div>
+</section>
+<footer class="foot">Fuente: Stripe (solo lectura) y Allbase, en vivo. «—» significa que ese dato no está conectado, no que valga cero.</footer>
 </div>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -106,6 +128,82 @@ async function cargar() {
   $('retencion').innerHTML = [['Inicio · 0 %', re.inicio], ['25 % del vídeo', re[25]], ['50 % del vídeo', re[50]], ['75 % del vídeo', re[75]], ['Vídeo completo', re[100]]]
     .map(([t, x]) => `<div class="retention"><span>${t}</span><div class="track"><i style="width:${re.inicio ? x / re.inicio * 100 : 0}%"></i></div><b>${n(x)} <small class="drop">${pc(x, re.inicio)}</small></b></div>`).join('');
 }
+const MOTIVOS = { too_expensive: 'Le pareció caro', missing_features: 'Le faltan funciones', switched_service: 'Se pasó a otro servicio', unused: 'No lo usa', customer_service: 'La atención', too_complex: 'Difícil de usar', low_quality: 'No le convenció la calidad', other: 'Otro motivo' };
+const DISPUTAS = { product_unacceptable: 'Dice que el producto no sirve', product_not_received: 'Dice que no lo recibió', fraudulent: 'No reconoce el cobro', subscription_canceled: 'Dice que ya había cancelado', duplicate: 'Cobro repetido', credit_not_processed: 'Esperaba un reembolso', general: 'Reclamo general' };
+const PLANES = { semanal: 'Semanal', mensual: 'Mensual', anual: 'Anual' };
+const esc = (t) => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const plata = (x, m) => Number(x).toLocaleString('es-ES', { maximumFractionDigits: 0 }) + ' ' + ({ EUR: '€', USD: 'USD' }[m] || m || '');
+const plataPor = (o) => Object.entries(o).length ? Object.entries(o).map(([m, x]) => plata(x, m)).join(' + ') : '0';
+const fechaCorta = (t) => new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+const COLORES = ['#3b82f6', 'var(--purple)', 'var(--green)', '#bb8734', '#6b7280', '#222'];
+function lineas(series, dd) {
+  const W = innerWidth < 640 ? 420 : 900, H = innerWidth < 640 ? 240 : 220, L = 46, B = 24;
+  const max = Math.max(1, ...series.flatMap(s => s.valores));
+  const x = (i) => L + i * (W - L - 8) / Math.max(1, dd.length - 1), y = (v) => H - B - v / max * (H - B - 10);
+  const ejes = [0, 0.5, 1].map(f => `<line x1="${L}" x2="${W}" y1="${y(max * f)}" y2="${y(max * f)}" stroke="#e5e5e5"/><text x="${L - 6}" y="${y(max * f) + 4}" text-anchor="end">${n(Math.round(max * f))}</text>`).join('');
+  const marcas = dd.map((d, i) => i % Math.ceil(dd.length / 8) === 0 ? `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${d.slice(8)}/${d.slice(5, 7)}</text>` : '').join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Vistas por día de cada cuenta">${ejes}${marcas}${series.map(s => `<polyline fill="none" stroke="${s.color}" stroke-width="2" points="${s.valores.map((v, i) => x(i) + ',' + y(v)).join(' ')}"/>`).join('')}</svg>`;
+}
+function contenido(c, error) {
+  if (!c) {
+    const msg = `<span class="error">${esc(error)}</span>`;
+    $('k-cuentas').innerHTML = `<tr><td colspan="5" class="empty-row">${msg}</td></tr>`;
+    $('c-filas').innerHTML = `<tr><td colspan="6" class="empty-row">${msg}</td></tr>`;
+    return;
+  }
+  $('k-vistas').textContent = n(c.total.vistas); $('k-comentarios').textContent = n(c.total.comentarios); $('k-pubs').textContent = n(c.total.publicaciones);
+  $('k-pc').textContent = c.total.vistas ? (c.total.comentarios / c.total.vistas * 1000).toLocaleString('es-ES', { maximumFractionDigits: 1 }) : '—';
+  $('k-cuentas').innerHTML = c.cuentas.length ? c.cuentas.map(a => `<tr><td><b>@${esc(a.usuario)}</b></td><td>${n(a.vistas)}</td><td>${n(a.dias.reduce((x, d) => x + (d.alcance || 0), 0))}</td><td>${n(a.comentarios)}</td><td>${n(a.publicaciones.length)}</td></tr>`).join('')
+    + (c.cuentas.length > 1 ? `<tr><td><b>Total</b></td><td><b>${n(c.total.vistas)}</b></td><td></td><td><b>${n(c.total.comentarios)}</b></td><td><b>${n(c.total.publicaciones)}</b></td></tr>` : '')
+    : '<tr><td colspan="5" class="empty-row">El agente no tiene cuentas de Instagram conectadas en Allbase.</td></tr>';
+  const fechas = [...new Set(c.cuentas.flatMap(a => a.dias.map(d => d.dia)))].sort();
+  const series = c.cuentas.map((a, i) => ({ nombre: '@' + a.usuario, color: COLORES[i % COLORES.length], valores: fechas.map(f => a.dias.find(d => d.dia === f)?.vistas || 0) }));
+  $('k-leyenda').innerHTML = series.map(s => `<span><i class="swatch" style="background:${s.color}"></i>Vistas de ${esc(s.nombre)}</span>`).join('');
+  $('k-grafica').innerHTML = fechas.length > 1 ? lineas(series, fechas) : '';
+  // pestaña Contenido: una fila por publicación
+  const pubs = c.cuentas.flatMap(a => a.publicaciones.map(p => ({ ...p, cuenta: a.usuario }))).filter(p => p.vistas != null);
+  pubs.sort((a, b) => (b.comentarios || 0) / (b.vistas || 1) - (a.comentarios || 0) / (a.vistas || 1));
+  $('c-medidas').textContent = n(pubs.length);
+  $('c-mejor').textContent = pubs[0]?.vistas ? pc(pubs[0].comentarios || 0, pubs[0].vistas) : '—';
+  $('c-filas').innerHTML = pubs.length ? pubs.map(p => `<tr><td>${p.permalink ? `<a href="${esc(p.permalink)}" target="_blank" rel="noopener">` : ''}${esc(p.texto.split('\n')[0].slice(0, 60) || p.formato)}${p.permalink ? '</a>' : ''}<br><small>@${esc(p.cuenta)} · ${fechaCorta(p.fecha)}</small></td><td>${n(p.vistas)}</td><td>${n(p.comentarios)}</td><td>${pc(p.comentarios || 0, p.vistas)}</td><td>—</td><td>—</td></tr>`).join('')
+    : '<tr><td colspan="6" class="empty-row">No hay publicaciones medidas en el período.</td></tr>';
+}
+function ventas(v, d) {
+  if (!v) { $('k-planes').innerHTML = `<tr><td colspan="7" class="empty-row"><span class="error">${esc(d.stripeError)}</span></td></tr>`; return; }
+  $('k-mrr').textContent = plataPor(v.mrr);
+  $('k-nuevas').textContent = n(v.planes.reduce((x, p) => x + p.nuevas, 0));
+  $('k-churn').textContent = v.churn.pagaban ? pc(v.churn.seFueron, v.churn.pagaban) : '—';
+  const r = d.recorrido;
+  $('k-recorrido').textContent = `${n(r.visitantes)} → ${n(r.pruebas + r.pagos)}`;
+  $('k-planes').innerHTML = v.planes.map(p => `<tr><td><b>${PLANES[p.plan]}</b></td><td>${n(p.pruebas)}</td><td>${n(p.nuevas)}</td><td>${n(p.renovaciones)}</td><td>${p.cobrado ? plata(p.cobrado, p.moneda) : '0'}</td><td>${n(p.activas)}</td><td>${n(p.fallidas)}</td></tr>`).join('');
+  $('k-nota-ventas').innerHTML = `Ingreso por mes: lo que pagan hoy quienes no pidieron la baja, a precio de lista (el semanal ×52/12, el anual /12). Churn: de las ${n(v.churn.pagaban)} personas que pagaron en el período, ${n(v.churn.seFueron)} cancelaron; quien cancela en la prueba no cuenta. «Cobro fallido»: la renovación no pasó y Stripe la reintenta; no cuentan como ingreso. Visitas a /checkout: se cuentan desde el 18/12.`;
+  const cuenta = {};
+  for (const b of v.bajas) { const k = b.motivo || 'sin'; cuenta[k] = (cuenta[k] || 0) + 1; }
+  $('k-motivos').innerHTML = v.bajas.length ? Object.entries(cuenta).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, x]) => `<div class="mini-kpi"><b>${n(x)}</b><span>${k === 'sin' ? 'Cancelaron sin decir por qué' : MOTIVOS[k] || k}</span></div>`).join('') : '';
+  const verBajas = (todas) => { $('k-bajas').innerHTML = (v.bajas.length ? (todas ? v.bajas : v.bajas.slice(0, 10)).map(b => `<tr><td>${esc(b.quien)}</td><td>${PLANES[b.plan]}${b.enPrueba ? '<br><small>en la prueba</small>' : ''}</td><td>${fechaCorta(b.t)}${b.alFinal ? '<br><small>se va al final del período</small>' : ''}</td><td>${b.motivo ? MOTIVOS[b.motivo] || esc(b.motivo) : '—'}</td><td>${b.comentario ? '«' + esc(b.comentario) + '»' : '—'}</td></tr>`).join('')
+    : '<tr><td colspan="5" class="empty-row">Nadie canceló en el período.</td></tr>')
+    + (!todas && v.bajas.length > 10 ? `<tr><td colspan="5"><button type="button" class="ver-todas">Ver las ${n(v.bajas.length)} cancelaciones</button></td></tr>` : '');
+    $('k-bajas').querySelector('.ver-todas')?.addEventListener('click', () => { verBajas(true); etiquetar(); }); };
+  verBajas(false);
+  const rr = v.reembolsos, dd = v.disputas;
+  $('k-reclamos').innerHTML = `<div class="paybox"><b>${n(rr.length)}${rr.length ? ' · ' + rr.map(x => plata(x.monto, x.moneda)).join(', ') : ''}</b><span>Reembolsos del período (toda la cuenta de Stripe)</span></div><div class="paybox"><b>${n(dd.length)}</b><span>${dd.length ? dd.map(x => `${DISPUTAS[x.motivo] || esc(x.motivo)}: ${plata(x.monto, x.moneda)}${x.estado === 'needs_response' ? ', sin responder' : ''}`).join(' · ') : 'Disputas del período (toda la cuenta de Stripe)'}</span></div>`;
+}
+function etiquetar() {
+  document.querySelectorAll('.content-table').forEach(t => {
+    const nombres = [...t.querySelectorAll('thead th')].map(th => th.textContent);
+    t.querySelectorAll('tbody tr').forEach(tr => { const td = tr.querySelectorAll('td'); if (td.length === nombres.length) td.forEach((c, i) => c.dataset.et = nombres[i]); });
+  });
+}
+async function cargarCheckout() {
+  const r = await fetch('/api/checkout-kpis?dias=' + dias, { cache: 'no-store' });
+  if (!r.ok) { $('k-planes').innerHTML = `<tr><td colspan="7" class="empty-row"><span class="error">No se pudo cargar (${r.status}).</span></td></tr>`; return; }
+  const d = await r.json();
+  contenido(d.contenido, d.allbaseError);
+  ventas(d.ventas, d);
+  etiquetar();
+}
+document.querySelectorAll('.dias button').forEach(b => b.addEventListener('click', cargarCheckout));
 cargar();
+cargarCheckout();
 </script>
 </main></body></html>

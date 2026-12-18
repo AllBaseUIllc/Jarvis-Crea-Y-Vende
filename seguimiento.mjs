@@ -6,6 +6,8 @@
 //   CLARITY_ID      proyecto de Microsoft Clarity (mapas de calor y grabaciones); vacío = sin Clarity
 //   STRIPE_LECTURA  clave restringida de Stripe, solo lectura de Checkout Sessions: cruza cada pago con su visitante
 //   DATOS_DIR       carpeta de los datos (eventos.jsonl)
+//   ALLBASE_API_KEY clave de API de la organización Jarvis Crea en Allbase: vistas y comentarios de las cuentas
+//   ALLBASE_AGENTE  el agente de Allbase cuyas cuentas se miden (el que contesta @optimiza_tu_ia)
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -13,7 +15,7 @@ import crypto from 'node:crypto';
 const RAIZ = path.dirname(new URL(import.meta.url).pathname);
 const DATOS = process.env.DATOS_DIR || path.join(RAIZ, 'datos');
 const ARCHIVO = path.join(DATOS, 'eventos.jsonl');
-const { PANEL_CLAVE, CLARITY_ID = '', STRIPE_LECTURA } = process.env;
+const { PANEL_CLAVE, CLARITY_ID = '', STRIPE_LECTURA, ALLBASE_API_KEY, ALLBASE_AGENTE = 'e19567ad-6e43-41e5-809a-08e5c684a85c', ALLBASE_URL = 'https://dashboard.allbase.com.ar' } = process.env;
 fs.mkdirSync(DATOS, { recursive: true });
 
 const TIPOS = new Set(['visita', 'seccion', 'bajada', 'video', 'clic', 'pago', 'formulario', 'salida']);
@@ -225,6 +227,154 @@ async function embudo(dias) {
   };
 }
 
+
+// ---- KPIs de /checkout (pestaña Checkout de /embudo) ----
+// Ventas, ingreso por mes, churn y quejas salen de las suscripciones de Stripe con los precios del checkout; las vistas
+// y los comentarios, de Allbase (las cuentas de Instagram del agente). Todo con claves de solo lectura.
+const PRECIOS_KPI = {
+  price_1UmevXIs44gKID43pmcGcBiA: 'mensual',   // 19,97 €/mes, /checkout
+  price_1UmeyHIs44gKID43ngx6yz03: 'anual',     // 159,76 €/año, /checkout
+  price_1Uo1aFIs44gKID43I9kroz03: 'semanal',   // 7 USD/semana, link de pago (18/12)
+};
+const MESES_POR = { semanal: 12 / 52, mensual: 1, anual: 12 };   // un cobro, en meses
+
+async function stripeLista(ruta, params) {
+  const filas = [];
+  let despues = null;
+  for (let i = 0; i < 20; i++) {
+    const q = new URLSearchParams({ limit: '100', ...params });
+    if (despues) q.set('starting_after', despues);
+    const r = await fetch('https://api.stripe.com/v1/' + ruta + '?' + q, { headers: { Authorization: 'Bearer ' + STRIPE_LECTURA }, signal: AbortSignal.timeout(15000) });
+    const j = await r.json();
+    if (!r.ok) throw new Error('Stripe (' + ruta + '): ' + (j.error?.message || r.status));
+    filas.push(...j.data);
+    if (!j.has_more) break;
+    despues = j.data.at(-1).id;
+  }
+  return filas;
+}
+
+let cacheKpis = { hasta: 0, clave: '', datos: null };
+async function stripeCheckout(desde) {
+  const clave = String(Math.floor(desde / 3_600_000));
+  if (cacheKpis.clave === clave && Date.now() < cacheKpis.hasta) return cacheKpis.datos;
+  const desdeS = String(Math.floor(desde / 1000));
+  const [subsPorPrecio, facturas, reembolsos, disputas, sesiones] = await Promise.all([
+    Promise.all(Object.keys(PRECIOS_KPI).map(price => stripeLista('subscriptions', { price, status: 'all', 'expand[]': 'data.customer' }))),
+    stripeLista('invoices', { status: 'paid', 'created[gte]': desdeS }),
+    stripeLista('refunds', { 'created[gte]': desdeS, 'expand[]': 'data.charge' }),
+    stripeLista('disputes', { 'created[gte]': desdeS }),
+    stripeLista('checkout/sessions', { status: 'complete', 'created[gte]': desdeS }),
+  ]);
+  const subs = subsPorPrecio.flat().filter(s => !['incomplete', 'incomplete_expired'].includes(s.status)).map(s => {
+    const it = s.items.data.find(i => PRECIOS_KPI[i.price.id]);
+    const c = typeof s.customer === 'object' ? s.customer : null;
+    return {
+      id: s.id, plan: PRECIOS_KPI[it.price.id], monto: (it.price.unit_amount || 0) * (it.quantity || 1) / 100, moneda: it.price.currency.toUpperCase(),
+      estado: s.status, inicio: s.start_date * 1000, finPrueba: s.trial_end ? s.trial_end * 1000 : null,
+      baja: s.canceled_at ? s.canceled_at * 1000 : null, termino: s.ended_at ? s.ended_at * 1000 : null, cancelaAlFinal: !!s.cancel_at_period_end,
+      motivo: s.cancellation_details?.feedback || null, comentario: s.cancellation_details?.comment || null,
+      quien: c?.name || c?.email || 'Sin nombre', correo: c?.email || '',
+    };
+  });
+  const subDe = f => { const x = f.subscription ?? f.parent?.subscription_details?.subscription; return typeof x === 'string' ? x : x?.id; };
+  const porId = new Map(subs.map(s => [s.id, s]));
+  const cobros = facturas.map(f => ({ s: porId.get(subDe(f)), f })).filter(x => x.s && x.f.amount_paid > 0).map(({ s, f }) => ({
+    sub: s.id, plan: s.plan, t: (f.status_transitions?.paid_at || f.created) * 1000, monto: f.amount_paid / 100, moneda: f.currency.toUpperCase(),
+    // la venta es el primer cobro con plata: al terminar la prueba, o al suscribirse si no tenía prueba; los demás, renovaciones
+    nuevo: s.finPrueba ? Math.abs(f.created * 1000 - s.finPrueba) < 3 * 86400_000 : f.billing_reason === 'subscription_create',
+  }));
+  // quién ya pagaba antes del período: una consulta por suscripción que pudo haber pagado antes (pocas), no todas las facturas
+  const antes = subs.filter(s => (s.finPrueba ?? s.inicio) < desde && (s.termino == null || s.termino > desde));
+  const pagoAntes = (await Promise.all(antes.map(async s => {
+    const q = new URLSearchParams({ subscription: s.id, status: 'paid', 'created[lt]': desdeS, limit: '3' });
+    const r = await fetch('https://api.stripe.com/v1/invoices?' + q, { headers: { Authorization: 'Bearer ' + STRIPE_LECTURA }, signal: AbortSignal.timeout(15000) });
+    return (await r.json()).data?.some(f => f.amount_paid > 0) ? s.id : null;
+  }))).filter(Boolean);
+  const datos = {
+    subs, cobros, pagoAntes, sesiones: sesiones.map(x => ({ client_reference_id: x.client_reference_id, monto: (x.amount_total || 0) / 100 })),
+    reembolsos: reembolsos.map(r => ({ t: r.created * 1000, monto: r.amount / 100, moneda: r.currency.toUpperCase(), motivo: r.reason || null, quien: r.charge?.billing_details?.email || r.charge?.billing_details?.name || '' })),
+    disputas: disputas.map(d => ({ t: d.created * 1000, monto: d.amount / 100, moneda: d.currency.toUpperCase(), motivo: d.reason, estado: d.status })),
+  };
+  cacheKpis = { clave, hasta: Date.now() + 2 * 60_000, datos };
+  return datos;
+}
+
+let cacheAllbase = { hasta: 0, clave: '', datos: null };
+async function vistasAllbase(desde) {
+  if (!ALLBASE_API_KEY) return { error: 'Las vistas y los comentarios no llegan porque falta la clave de Allbase. Crea una clave de API en Allbase, en la organización Jarvis Crea, y cárgala en Render como ALLBASE_API_KEY.' };
+  const f = t => new Date(t - 3 * 3600_000).toISOString().slice(0, 10);
+  const clave = f(desde);
+  if (cacheAllbase.clave === clave && Date.now() < cacheAllbase.hasta) return cacheAllbase.datos;
+  try {
+    const r = await fetch(`${ALLBASE_URL}/api/v1/estadisticas?agente=${encodeURIComponent(ALLBASE_AGENTE)}&desde=${clave}&hasta=${f(Date.now())}`,
+      { headers: { Authorization: 'Bearer ' + ALLBASE_API_KEY }, signal: AbortSignal.timeout(15000) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return { error: 'Allbase: ' + (j.error || r.status) };
+    cacheAllbase = { clave, hasta: Date.now() + 10 * 60_000, datos: j };
+    return j;
+  } catch (e) { return { error: 'Allbase no respondió: ' + e.message }; }
+}
+
+async function kpisCheckout(dias) {
+  const ahora = Date.now(), desde = ahora - dias * 86400_000;
+  const en = t => t != null && t >= desde && t <= ahora;
+  const [stripe, allbase] = await Promise.all([
+    STRIPE_LECTURA ? stripeCheckout(desde).catch(e => ({ error: e.message })) : { error: 'Falta STRIPE_LECTURA: las ventas no se ven.' },
+    vistasAllbase(desde),
+  ]);
+  // recorrido de la página: visitantes de /checkout y cobros armados ahí que se completaron
+  const evs = eventos().filter(e => e.t >= desde && e.p === '/checkout');
+  const visitantes = new Set(evs.map(e => e.v));
+  const completas = (stripe.sesiones || []).filter(s => /^checkout-/.test(s.client_reference_id || ''));
+
+  let ventas = null;
+  if (!stripe.error) {
+    const { subs, cobros } = stripe;
+    const planes = ['semanal', 'mensual', 'anual'].map(plan => {
+      const S = subs.filter(s => s.plan === plan), C = cobros.filter(c => c.plan === plan && en(c.t));
+      return {
+        plan, moneda: S[0]?.moneda || C[0]?.moneda || '',
+        pruebas: S.filter(s => s.finPrueba && en(s.inicio)).length,
+        nuevas: C.filter(c => c.nuevo).length, renovaciones: C.filter(c => !c.nuevo).length,
+        cobrado: C.reduce((a, c) => a + c.monto, 0),
+        activas: S.filter(s => s.estado === 'active').length,
+        // el cobro de la renovación falló: Stripe reintenta, pero hoy no pagan
+        fallidas: S.filter(s => s.estado === 'past_due' || s.estado === 'unpaid').length,
+        enPrueba: S.filter(s => s.estado === 'trialing').length,
+      };
+    });
+    // ingreso por mes con los que pagan hoy y no pidieron la baja (el semanal ×52/12, el anual /12), por moneda; a precio de lista
+    const mrr = {};
+    for (const s of subs) if (s.estado === 'active' && !s.cancelaAlFinal) mrr[s.moneda] = (mrr[s.moneda] || 0) + s.monto / MESES_POR[s.plan];
+    // churn: de los que pagaron en el período (o ya pagaban al empezarlo), cuántos cancelaron en él; las bajas en la prueba no cuentan
+    const pagoEn = new Set(cobros.filter(c => en(c.t)).map(c => c.sub)), pagoAntes = new Set(stripe.pagoAntes);
+    const pagaban = subs.filter(s => pagoEn.has(s.id) || (pagoAntes.has(s.id) && (s.baja == null || s.baja > desde)));
+    const seFueron = pagaban.filter(s => en(s.baja));
+    const bajas = subs.filter(s => en(s.baja)).sort((a, b) => b.baja - a.baja).map(s => ({
+      quien: s.quien, plan: s.plan, t: s.baja, enPrueba: !!(s.finPrueba && s.baja < s.finPrueba), alFinal: s.cancelaAlFinal && !s.termino,
+      motivo: s.motivo, comentario: s.comentario,
+    }));
+    ventas = {
+      planes, mrr, churn: { pagaban: pagaban.length, seFueron: seFueron.length },
+      bajas, reembolsos: stripe.reembolsos.sort((a, b) => b.t - a.t), disputas: stripe.disputas,
+      porDia: (() => {
+        const dia = t => new Date(t - 3 * 3600_000).toISOString().slice(0, 10), m = {};
+        for (let t = desde; t <= ahora; t += 86400_000) m[dia(t)] = { dia: dia(t), nuevas: 0, pruebas: 0 };
+        for (const c of cobros) if (c.nuevo && m[dia(c.t)]) m[dia(c.t)].nuevas++;
+        for (const s of subs) if (s.finPrueba && m[dia(s.inicio)]) m[dia(s.inicio)].pruebas++;
+        return Object.values(m);
+      })(),
+    };
+  }
+  return {
+    dias, desde, ahora,
+    recorrido: { visitantes: visitantes.size, pruebas: completas.filter(s => s.monto === 0).length, pagos: completas.filter(s => s.monto > 0).length },
+    ventas, stripeError: stripe.error || null,
+    contenido: allbase.error ? null : allbase, allbaseError: allbase.error || null,
+  };
+}
+
 // ---- acceso al panel: ?clave= una vez y queda una cookie ----
 const firma = () => crypto.createHmac('sha256', PANEL_CLAVE || '-').update('panel').digest('hex').slice(0, 32);
 function autorizado(req, url) {
@@ -254,7 +404,7 @@ export async function seguimiento(req, res) {
     res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
     res.end(js); return true;
   }
-  if (['/panel', '/api/panel', '/embudo', '/api/embudo'].includes(url.pathname)) {
+  if (['/panel', '/api/panel', '/embudo', '/api/embudo', '/api/checkout-kpis'].includes(url.pathname)) {
     const ok = autorizado(req, url);
     if (!ok) { res.writeHead(401, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end(PANEL_CLAVE ? 'Entra con /panel?clave=…' : 'Falta PANEL_CLAVE en el servidor.'); return true; }
     const seguro = req.headers['x-forwarded-proto'] === 'https' ? ' Secure;' : '';
@@ -265,6 +415,7 @@ export async function seguimiento(req, res) {
     }
     const dias = Math.min(365, Math.max(1, +url.searchParams.get('dias') || 30));
     if (url.pathname === '/api/embudo') { json(res, 200, await embudo(dias)); return true; }
+    if (url.pathname === '/api/checkout-kpis') { json(res, 200, await kpisCheckout(dias)); return true; }
     json(res, 200, await resumen(dias)); return true;
   }
   return false;
