@@ -15,7 +15,9 @@ import crypto from 'node:crypto';
 const RAIZ = path.dirname(new URL(import.meta.url).pathname);
 const DATOS = process.env.DATOS_DIR || path.join(RAIZ, 'datos');
 const ARCHIVO = path.join(DATOS, 'eventos.jsonl');
-const { PANEL_CLAVE, CLARITY_ID = '', STRIPE_LECTURA, ALLBASE_API_KEY, ALLBASE_AGENTE = 'e19567ad-6e43-41e5-809a-08e5c684a85c', ALLBASE_URL = 'https://dashboard.allbase.com.ar' } = process.env;
+// La clave del panel va fija en el código: Render no la tiene cargada y el panel quedaba cerrado.
+const PANEL_CLAVE = process.env.PANEL_CLAVE || '00bc9a330761e685827f0215';
+const { CLARITY_ID = '', STRIPE_LECTURA, ALLBASE_API_KEY, ALLBASE_AGENTE = 'e19567ad-6e43-41e5-809a-08e5c684a85c', ALLBASE_URL = 'https://dashboard.allbase.com.ar' } = process.env;
 fs.mkdirSync(DATOS, { recursive: true });
 
 const TIPOS = new Set(['visita', 'seccion', 'bajada', 'video', 'clic', 'pago', 'formulario', 'salida']);
