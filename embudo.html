@@ -67,7 +67,7 @@
 <div id="k-grafica"></div>
 <div class="source-note" id="k-nota-ig">Vistas: lo que Instagram cuenta del perfil entero cada día; el día de hoy sigue sumando. Comentarios: los que recibieron las publicaciones del período.</div>
 </section>
-<section class="panel"><div class="panel-head"><div><h2>Ventas del checkout</h2><p class="sub">Suscripciones con los precios de /checkout y del link semanal de 7 USD.</p></div><span class="tag gold">Stripe</span></div>
+<section class="panel"><div class="panel-head"><div><h2>Ventas del checkout</h2><p class="sub">La entrada de 7 € de /checkout, las suscripciones que siguen y el link semanal de 7 USD.</p></div><span class="tag gold">Stripe</span></div>
 <div class="content-kpis"><div class="mini-kpi"><b id="k-mrr">—</b><span>Ingreso por mes hoy</span></div><div class="mini-kpi"><b id="k-nuevas">—</b><span>Ventas nuevas del período</span></div><div class="mini-kpi"><b id="k-churn">—</b><span>Churn del período</span></div><div class="mini-kpi"><b id="k-recorrido">—</b><span>Visitas a /checkout → compras</span></div></div>
 <div class="table-wrap"><table class="content-table"><thead><tr><th>Plan</th><th>Pruebas empezadas</th><th>Ventas nuevas</th><th>Renovaciones</th><th>Cobrado</th><th>Pagan hoy</th><th>Cobro fallido</th></tr></thead><tbody id="k-planes"><tr><td colspan="7" class="empty-row">Cargando las ventas…</td></tr></tbody></table></div>
 <div class="source-note" id="k-nota-ventas"></div>
@@ -175,7 +175,8 @@ function ventas(v, d) {
   $('k-churn').textContent = v.churn.pagaban ? pc(v.churn.seFueron, v.churn.pagaban) : '—';
   const r = d.recorrido;
   $('k-recorrido').textContent = `${n(r.visitantes)} → ${n(r.pruebas + r.pagos)}`;
-  $('k-planes').innerHTML = v.planes.map(p => `<tr><td><b>${PLANES[p.plan]}</b></td><td>${n(p.pruebas)}</td><td>${n(p.nuevas)}</td><td>${n(p.renovaciones)}</td><td>${p.cobrado ? plata(p.cobrado, p.moneda) : '0'}</td><td>${n(p.activas)}</td><td>${n(p.fallidas)}</td></tr>`).join('');
+  const ent = v.entrada;
+  $('k-planes').innerHTML = `<tr><td><b>Entrada de 7 € (7 días, pago único)</b><br><small>${n(ent.siguieron)} eligieron un plan después</small></td><td>—</td><td>${n(ent.pagos)}</td><td>—</td><td>${ent.cobrado ? plata(ent.cobrado, 'EUR') : '0'}</td><td>—</td><td>—</td></tr>` + v.planes.map(p => `<tr><td><b>${PLANES[p.plan]}</b></td><td>${n(p.pruebas)}</td><td>${n(p.nuevas)}</td><td>${n(p.renovaciones)}</td><td>${p.cobrado ? plata(p.cobrado, p.moneda) : '0'}</td><td>${n(p.activas)}</td><td>${n(p.fallidas)}</td></tr>`).join('');
   $('k-nota-ventas').innerHTML = `Ingreso por mes: lo que pagan hoy quienes no pidieron la baja, a precio de lista (el semanal ×52/12, el anual /12). Churn: de las ${n(v.churn.pagaban)} personas que pagaron en el período, ${n(v.churn.seFueron)} cancelaron; quien cancela en la prueba no cuenta. «Cobro fallido»: la renovación no pasó y Stripe la reintenta; no cuentan como ingreso. Visitas a /checkout: se cuentan desde el 18/12.`;
   const cuenta = {};
   for (const b of v.bajas) { const k = b.motivo || 'sin'; cuenta[k] = (cuenta[k] || 0) + 1; }

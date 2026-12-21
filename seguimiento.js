@@ -46,6 +46,8 @@
     if (!(navigator.sendBeacon && navigator.sendBeacon('/api/ev', new Blob([cuerpo], { type: 'text/plain' }))))
       fetch('/api/ev', { method: 'POST', body: cuerpo, keepalive: true }).catch(function () {});
   }
+  // El pago embebido (/checkout, /continuar) avisa por acá cuando la persona empieza a cargar sus datos.
+  window.segPago = function (d) { ev('pago', d); enviar(); };
   setInterval(enviar, 5000);
   addEventListener('pagehide', function () { ev('salida', { seg: Math.round((Date.now() - t0) / 1000), bajo: maxBajada }); enviar(); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') enviar(); });

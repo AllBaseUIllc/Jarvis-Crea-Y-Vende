@@ -58,11 +58,13 @@ async function suscripcionesVivas(email) {
   return vivas;
 }
 
-// El cobro de /checkout dentro de la página (Stripe Elements). Cada plan cobra su precio (19,97 €/mes y 159,76 €/año,
-// los de la maqueta), y el link de pago del plan viaja en metadata.link_dopado: con eso el aviso de Allbase da el
-// acceso igual que un pago por el link.
-const LINKS_CHECKOUT = { mensual: 'plink_1UgtQLIs44gKID43Edq0QHaU', anual: 'plink_1UgtSbIs44gKID434DomRTmC' };
+// El cobro dentro de la página (Stripe Elements). /checkout cobra 7 € una sola vez, sin suscripción ni renovación: da 7
+// días desde que activa. /continuar (el día 7) cobra el plan que la persona elige, con los 7 € descontados del primer
+// pago. metadata.link_dopado le dice al aviso de Allbase qué acceso dar; metadata.prueba_de, qué cuenta sigue.
+const LINK_SEMANA = 'checkout-7-dias';
+const LINKS_CHECKOUT = { semana: LINK_SEMANA, mensual: 'plink_1UgtQLIs44gKID43Edq0QHaU', anual: 'plink_1UgtSbIs44gKID434DomRTmC' };
 const PRECIOS_CHECKOUT = { mensual: 'price_1UmevXIs44gKID43pmcGcBiA', anual: 'price_1UmeyHIs44gKID43ngx6yz03' };
+const CUPON_PRUEBA = 'descuento-prueba-7-euros';
 async function stripe(ruta, cuerpo) {
   const r = await fetch('https://api.stripe.com/v1/' + ruta, {
     method: cuerpo ? 'POST' : 'GET',
@@ -74,17 +76,43 @@ async function stripe(ruta, cuerpo) {
   if (!r.ok) throw new Error('Stripe: ' + JSON.stringify(datos.error));
   return datos;
 }
-async function sesionDeCobro(plan, email, origen) {
+/** El pago de los 7 € que trae el correo del día 7 (?c=), o null si no es un pago hecho de la prueba. */
+async function pruebaPagada(c) {
+  if (!/^cs_[\w]{10,120}$/.test(c || '')) return null;
+  const s = await stripe('checkout/sessions/' + c).catch(e => { if (/resource_missing/.test(e.message)) return null; throw e; });
+  return s && s.payment_status === 'paid' && s.metadata?.link_dopado === LINK_SEMANA ? s : null;
+}
+/** El descuento de 7 € del primer cobro: se crea en Stripe la primera vez que hace falta. */
+let cuponListo = false;
+async function cuponDePrueba() {
+  if (cuponListo) return CUPON_PRUEBA;
+  await stripe('coupons/' + CUPON_PRUEBA).catch(e => {
+    if (!/resource_missing/.test(e.message)) throw e;
+    return stripe('coupons', { id: CUPON_PRUEBA, name: 'Los 7 € de tu prueba', amount_off: '700', currency: 'eur', duration: 'once' });
+  });
+  cuponListo = true;
+  return CUPON_PRUEBA;
+}
+async function sesionDeCobro(plan, email, origen, visitante, prueba) {
   const link = LINKS_CHECKOUT[plan];
-  const precio = PRECIOS_CHECKOUT[plan];
-  const prueba = (await stripe('payment_links/' + link)).subscription_data?.trial_period_days;
-  return stripe('checkout/sessions', {
-    ui_mode: 'custom', mode: 'subscription', ...(email && { customer_email: email }),
-    'line_items[0][price]': precio, 'line_items[0][quantity]': '1',
-    'metadata[link_dopado]': link, 'subscription_data[metadata][link_dopado]': link,
-    client_reference_id: 'checkout-' + plan,
-    ...(prueba && { 'subscription_data[trial_period_days]': String(prueba) }),
+  const comun = {
+    ui_mode: 'custom', 'payment_method_types[0]': 'card', 'line_items[0][quantity]': '1', 'metadata[link_dopado]': link,
+    client_reference_id: 'checkout-' + plan + (visitante ? '__' + visitante : ''),
+  };
+  if (plan === 'semana') return stripe('checkout/sessions', {
+    ...comun, mode: 'payment', customer_creation: 'always', ...(email && { customer_email: email }),
+    'line_items[0][price_data][currency]': 'eur', 'line_items[0][price_data][unit_amount]': '700',
+    'line_items[0][price_data][product_data][name]': 'Optimización de Claude Code: 7 días',
     return_url: origen + '/checkout?listo={CHECKOUT_SESSION_ID}',
+  });
+  // Sin prueba gratis: el plan se cobra al elegirlo.
+  return stripe('checkout/sessions', {
+    ...comun, mode: 'subscription', 'line_items[0][price]': PRECIOS_CHECKOUT[plan], 'subscription_data[metadata][link_dopado]': link,
+    ...(prueba ? {
+      ...(prueba.customer ? { customer: prueba.customer } : { customer_email: prueba.customer_details.email }),
+      'discounts[0][coupon]': await cuponDePrueba(), 'metadata[prueba_de]': prueba.id, 'subscription_data[metadata][prueba_de]': prueba.id,
+    } : email && { customer_email: email }),
+    return_url: origen + '/continuar?' + (prueba ? 'prueba=1&' : '') + 'listo={CHECKOUT_SESSION_ID}',
   });
 }
 
@@ -106,6 +134,8 @@ function estatico(req, res) {
   if (ruta === '/test') ruta = '/test.html';
   // /checkout es la página de pago de Allbase Dopado (va en la bio de Instagram)
   if (ruta === '/checkout') ruta = '/checkout.html';
+  // /continuar es donde se elige el plan al terminar los 7 días (llega por correo)
+  if (ruta === '/continuar') ruta = '/continuar.html';
   // visitas de cada variante del A/B, para dividir por los pagos de Stripe (client_reference_id)
   if (ruta === '/a.html' || ruta === '/b.html') fs.appendFile(path.join(DATOS, 'visitas.csv'), `${new Date().toISOString()},${ruta[1]}\n`, () => {});
   const archivo = path.join(RAIZ, path.normalize(ruta));
@@ -153,13 +183,29 @@ http.createServer(async (req, res) => {
     if (req.method === 'POST' && req.url === '/api/checkout') {
       let cuerpo = '';
       for await (const parte of req) { cuerpo += parte; if (cuerpo.length > 500) return json(res, 413, { error: 'Pedido demasiado grande.' }); }
-      const { plan, email: correo } = JSON.parse(cuerpo || '{}');
+      const { plan, email: correo, visitante, c } = JSON.parse(cuerpo || '{}');
       const email = String(correo || '').trim().toLowerCase();
-      if (!LINKS_CHECKOUT[plan]) return json(res, 400, { error: 'Elige un plan.' });
+      if (!Object.hasOwn(LINKS_CHECKOUT, plan)) return json(res, 400, { error: 'Elige un plan.' });
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(res, 400, { error: 'Escribe un correo válido, por ejemplo nombre@gmail.com.' });
       const origen = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host);
-      try { return json(res, 200, { secreto: (await sesionDeCobro(plan, email, origen)).client_secret }); }
-      catch (e) { console.error(e); return json(res, 502, { error: 'No pudimos preparar el pago. Prueba de nuevo en un momento.' }); }
+      try {
+        const prueba = c && plan !== 'semana' ? await pruebaPagada(c) : null;
+        // La página mostró el precio con descuento: si no se puede comprobar, no se cobra otro.
+        if (c && plan !== 'semana' && !prueba) return json(res, 400, { error: 'No encontramos el pago de tu prueba. Abre de nuevo el enlace de tu correo.' });
+        // Dos pestañas del correo abiertas: no se le cobra un segundo plan a quien ya eligió uno.
+        if (prueba && await suscripcionesVivas(prueba.customer_details.email.toLowerCase()).catch(() => 0)) return json(res, 400, { error: 'Ya tienes un plan activo: no hace falta que pagues de nuevo.' });
+        const sesion = await sesionDeCobro(plan, email, origen, /^[\w-]{6,40}$/.test(visitante || '') ? visitante : '', prueba);
+        return json(res, 200, { secreto: sesion.client_secret });
+      } catch (e) { console.error(e); return json(res, 502, { error: 'No pudimos preparar el pago. Prueba de nuevo en un momento.' }); }
+    }
+    // /continuar: ¿el enlace del correo es de una prueba pagada? ¿ya eligió un plan?
+    if (req.method === 'GET' && req.url.startsWith('/api/continuar?')) {
+      try {
+        const prueba = await pruebaPagada(new URL(req.url, 'http://x').searchParams.get('c'));
+        const email = prueba?.customer_details?.email?.toLowerCase();
+        const vivas = email ? await suscripcionesVivas(email).catch(e => { console.error(e); return 0; }) : 0;
+        return json(res, 200, { prueba: !!prueba, yaTiene: vivas > 0 });
+      } catch (e) { console.error(e); return json(res, 502, { error: 'No pudimos cargar los planes. Prueba de nuevo en un momento.' }); }
     }
     // visita de cada precio de dopa.html (dopa-97, dopa-197, dopa-297), para dividir por los pagos
     if (req.method === 'POST' && req.url === '/api/visita') {

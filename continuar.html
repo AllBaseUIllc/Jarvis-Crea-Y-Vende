@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Elige cómo continuar</title>
+<link rel="stylesheet" href="/pago.css">
+</head>
+<body>
+<!-- El día 7. El correo llega con ?c=<el pago de los 7 €>: con ese pago comprobado se descuentan los 7 € del primer cobro.
+     Sin él, los planes van a su precio. Nada se cobra si la persona no elige. -->
+<main class="dia7">
+  <section data-seccion="Planes">
+    <h1>Sigue disfrutando de tu IA optimizada.</h1>
+    <p class="parrafo" id="intro" style="color:var(--tinta)">Ya has podido comprobar la diferencia. Ahora elige cómo quieres continuar.</p>
+    <div id="planes"></div>
+    <p class="parrafo" style="font-size:15px">También puedes decidir no continuar. No se realizará ningún cargo.</p>
+  </section>
+</main>
+<script src="/seguimiento.js"></script>
+<script src="https://js.stripe.com/basil/stripe.js"></script>
+<script src="/pago.js"></script>
+<script>
+  const q = new URLSearchParams(location.search), c = q.get('c') || '';
+  const PLANES = [
+    { id: 'mensual', nombre: 'mensual', lleno: '19,97 €', con7: '12,97 €', cada: '19,97 €/mes', detalle: 'Descontamos los 7 € que ya has pagado.', sin: 'Sin permanencia.' },
+    { id: 'anual', nombre: 'anual', lleno: '159,76 €', con7: '152,76 €', cada: '159,76 €/año', detalle: 'Equivalente a 4 meses gratis, más el descuento de tu prueba.', sin: 'Equivalente a 4 meses gratis.', oro: true },
+  ];
+  function pintar(prueba) {
+    const cont = document.getElementById('planes');
+    cont.innerHTML = PLANES.map(p => {
+      const hoy = prueba ? p.con7 : p.lleno;
+      return `<div class="plan${p.oro ? ' dorado' : ''}">
+        <h2>Plan ${p.nombre}</h2>
+        <p class="precio" style="color:var(--tinta)">${hoy}${prueba ? ` <s>${p.lleno}</s>` : ''}</p>
+        <p>${prueba ? p.detalle : p.sin}</p><p>${prueba ? 'Después, ' : 'Se renueva a '}${p.cada}.</p>
+        <div class="pliegue ver" data-abrir><div><button type="button" class="boton${p.oro ? ' oro' : ''}">Continuar con el ${p.nombre}</button></div></div>
+        <div class="pliegue" data-cobro><div><form class="cobro" novalidate>
+          <div class="pliegue" data-pb><div><div data-billeteras style="padding-top:14px"></div><p class="o-tarjeta">— O paga con tarjeta —</p></div></div>
+          ${prueba ? '' : `<label for="correo-${p.id}">Correo electrónico</label><input id="correo-${p.id}" type="email" inputmode="email" autocomplete="email" placeholder="tu@email.com" required>
+          <div class="ayuda pliegue"><span>Escribe tu correo: ahí te llega el código.</span></div>`}
+          <span class="rotulo">Datos de pago</span><div class="elemento"></div>
+          <p class="fallo" role="alert"></p>
+          <button type="submit" class="boton${p.oro ? ' oro' : ''}">Pagar ${hoy}</button>
+          <p class="seguro">Hoy pagas ${hoy}. Después, ${p.cada} hasta que canceles, cuando quieras.<br>Pago seguro mediante Stripe</p>
+        </form></div></div></div>`;
+    }).join('');
+    const tarjetas = [...cont.children];
+    tarjetas.forEach((t, i) => {
+      const abrir = t.querySelector('[data-abrir]'), cobro = t.querySelector('[data-cobro]');
+      let armado = false;
+      cobro.inert = true;
+      abrir.querySelector('button').addEventListener('click', () => {
+        // un plan abierto a la vez: el otro vuelve a su botón
+        tarjetas.forEach(o => {
+          const este = o === t, a = o.querySelector('[data-abrir]'), b = o.querySelector('[data-cobro]');
+          a.classList.toggle('ver', !este); a.inert = este; b.classList.toggle('ver', este); b.inert = !este;
+        });
+        if (armado) return;
+        armado = true;
+        const f = t.querySelector('form');
+        armarPago({ plan: PLANES[i].id, ...(prueba && { c }) }, { form: f, correo: f.querySelector('input'), ayuda: f.querySelector('.ayuda'), elemento: f.querySelector('.elemento'),
+          billeteras: f.querySelector('[data-billeteras]'), pliegueBilleteras: f.querySelector('[data-pb]'), fallo: f.querySelector('.fallo'), boton: f.querySelector('.boton') });
+      });
+    });
+  }
+  (async () => {
+    if (q.has('listo')) return q.has('prueba')
+      ? mostrarListo('Listo, sigues con nosotros', 'Tu plan ya está activo en la misma cuenta. No tienes que instalar nada de nuevo.')
+      : mostrarListo('Listo, ya es tuyo', 'Te enviamos el código a tu correo. Ábrelo en la computadora donde usas Claude Code y sigue los pasos.');
+    if (!c) { document.getElementById('intro').textContent = 'Elige cómo quieres continuar.'; return pintar(false); }
+    try {
+      const r = await fetch('/api/continuar?c=' + encodeURIComponent(c)), d = await r.json();
+      if (!r.ok) throw new Error(d.error);
+      if (d.yaTiene) return mostrarListo('Ya tienes un plan activo', 'No hace falta que pagues de nuevo: tu acceso sigue funcionando.');
+      pintar(d.prueba);
+    } catch (e) {
+      document.getElementById('planes').innerHTML = '<p class="fallo" role="alert"></p><button type="button" class="boton" onclick="location.reload()">Probar de nuevo</button>';
+      document.querySelector('.fallo').textContent = e.message || 'No pudimos cargar los planes.';
+    }
+  })();
+</script>
+</body>
+</html>

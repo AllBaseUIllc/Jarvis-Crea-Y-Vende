@@ -1,0 +1,111 @@
+/* /checkout y /continuar: fondo blanco, negro y dorado, literal a la maqueta de Pablo (landing_7_euros.html, 21/12/2026). */
+:root { --tinta: #171717; --suave: #6b6b6b; --linea: #e6e6e6; --gris: #f5f5f5; --oro: #b3975c; --oro-letra: #967a41; --verde: #217a53; --rojo: #d64541; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: var(--tinta); font: 16px/1.5 -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Ubuntu, system-ui, sans-serif; }
+main { max-width: 460px; margin: 0 auto; padding: 44px 20px 56px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 36px; line-height: 1.12; letter-spacing: -.045em; font-weight: 700; text-align: center; }
+h1 em { display: block; font-style: normal; color: var(--oro-letra); }
+h2 { font-size: 24px; line-height: 1.45; letter-spacing: -.035em; font-weight: 700; }
+.centro { text-align: center; }
+.gris { color: var(--suave); }
+.logo { display: flex; justify-content: center; align-items: flex-end; gap: 7px; margin-bottom: 24px; }
+.logo i { display: block; width: 16px; height: 16px; border-radius: 4px; background: #d47a52; }
+.logo i + i { width: 32px; height: 32px; background: #c4a35c; }
+.bajada { margin: 14px 0 26px; text-align: center; color: var(--suave); }
+.compara { padding: 26px 30px 20px; border-radius: 18px; background: var(--gris); }
+.medida { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; }
+.barra { height: 8px; margin: 7px 0 34px; border-radius: 4px; background: #e2e2e2; overflow: hidden; }
+.barra i { display: block; height: 100%; border-radius: 4px; transform-origin: left; animation: crecer .9s cubic-bezier(.2,.7,.2,1) both; }
+.compara .nota { font-size: 13px; text-align: center; color: var(--suave); }
+@keyframes crecer { from { transform: scaleX(0); } }
+.puntos { list-style: none; margin: 28px 0 0; padding: 0; }
+.puntos li { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.puntos svg { flex: none; }
+hr { height: 1px; margin: 32px 0; border: 0; background: var(--linea); }
+.monto { margin-top: 24px; text-align: center; font-size: 58px; line-height: 1; font-weight: 700; letter-spacing: -.03em; }
+.unico { margin-top: 10px; text-align: center; font-weight: 600; }
+.dias { margin: 6px 0 24px; text-align: center; color: var(--suave); }
+/* Apple Pay y Google Pay: se abren cuando Stripe confirma que ese teléfono los tiene */
+.pliegue { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .28s cubic-bezier(.4,0,.2,1), opacity .22s; }
+.pliegue.ver { grid-template-rows: 1fr; opacity: 1; }
+.pliegue > * { min-height: 0; overflow: hidden; }
+.o-tarjeta { margin: 20px 0 4px; text-align: center; font-size: 14px; color: var(--suave); }
+label, .rotulo { display: block; margin: 16px 0 8px; font-size: 14px; font-weight: 600; }
+input { width: 100%; height: 50px; padding: 0 15px; border: 1px solid var(--linea); border-radius: 10px; background: #fff; color: var(--tinta); font: inherit; outline: none; transition: border-color .2s; }
+input::placeholder { color: #a8a8a8; }
+input:focus { border-color: var(--tinta); }
+.ayuda { font-size: 14px; color: #b3302c; }
+.ayuda span { display: block; padding-top: 6px; }
+.elemento { min-height: 112px; }
+.fallo { margin-top: 10px; font-size: 14px; color: #b3302c; }
+.fallo:empty { display: none; }
+.boton { display: block; width: 100%; min-height: 56px; margin-top: 18px; padding: 14px; border: 0; border-radius: 12px; background: var(--tinta); color: #fff; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; transition: background .2s, opacity .2s; }
+.boton:hover { background: #333; }
+.boton:disabled { opacity: .55; cursor: default; }
+.boton.oro { background: var(--oro); }
+.boton.oro:hover { background: #a2874e; }
+:is(.boton, summary):focus-visible { outline: 2px solid var(--oro-letra); outline-offset: 3px; }
+.seguro { margin-top: 10px; text-align: center; font-size: 13px; color: var(--suave); }
+.condiciones { margin: 9px 0 28px; text-align: center; font-size: 13.5px; color: var(--suave); }
+.garantia { padding: 20px 20px 26px; border-radius: 14px; background: var(--gris); }
+.garantia h3 { margin-bottom: 8px; font-size: 17px; letter-spacing: -.01em; }
+.garantia p { font-size: 14px; color: var(--suave); }
+.parrafo { margin-top: 12px; text-align: center; color: var(--suave); }
+.lugar { margin-top: 8px; text-align: center; font-size: 14px; color: var(--suave); }
+.activada { margin-top: 22px; text-align: center; font-weight: 600; color: var(--verde); }
+details { border-bottom: 1px solid var(--linea); }
+summary { display: flex; align-items: center; gap: 9px; padding: 15px 0; list-style: none; font-weight: 600; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: ''; border: solid transparent; border-width: 5px 0 5px 9px; border-left-color: currentColor; transition: transform .22s; }
+details.abierto summary::before { transform: rotate(90deg); }
+details .pliegue p { padding: 0 0 16px 18px; font-size: 15px; color: var(--suave); }
+.pie { margin-top: 28px; text-align: center; font-size: 13px; color: var(--suave); }
+
+/* día 7: los dos planes */
+.dia7 h1 { font-size: 28px; line-height: 1.22; letter-spacing: -.03em; }
+.plan { margin-top: 16px; padding: 18px 14px 14px; border: 1px solid var(--linea); border-radius: 14px; }
+.plan.dorado { border-color: var(--oro); }
+.plan h2 { font-size: 19px; letter-spacing: -.01em; }
+.plan .precio { margin: 2px 0 6px; font-size: 32px; font-weight: 600; letter-spacing: -.02em; line-height: 1.25; }
+.plan .precio s { margin-left: 6px; font-size: 18px; font-weight: 400; letter-spacing: 0; color: var(--suave); }
+.plan p { font-size: 15px; color: var(--suave); }
+.plan .boton { margin-top: 10px; }
+.plan .fallo { color: #b3302c; }
+.plan .cobro { padding-top: 4px; }
+
+.listo { padding-top: 40px; text-align: center; animation: aparecer .3s ease both; }
+.listo p { margin-top: 14px; }
+@keyframes aparecer { from { opacity: 0; transform: translateY(6px); } }
+
+/* el teléfono: se ve el chat entero, se acerca al muñeco que camina sobre la barra, y vuelve */
+.telefono { position: relative; width: 290px; height: 530px; margin: 26px auto 0; overflow: hidden; border: 1px solid #dcdcda; border-radius: 26px; background: #f9f9f7; }
+.escena { position: absolute; inset: 0; transform-origin: 92% 103%; animation: acercar 10s cubic-bezier(.6,0,.3,1) infinite; }
+@keyframes acercar { 0%, 26% { transform: scale(1); } 42%, 84% { transform: scale(3.1); } 97%, 100% { transform: scale(1); } }
+.telefono .hora { position: absolute; top: 15px; left: 30px; right: 26px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; }
+.telefono .cinta { position: absolute; top: 45px; left: 11px; right: 11px; display: flex; justify-content: space-between; align-items: center; }
+.capsula { border: 1px solid #e8e8e5; border-radius: 20px; background: #fcfcfb; }
+.capsula.volver { width: 32px; height: 32px; display: grid; place-items: center; }
+.capsula.titulo { margin-right: auto; margin-left: 8px; padding: 4px 14px 5px; text-align: center; font-size: 7.5px; line-height: 1.35; color: #555; }
+.capsula.titulo b { display: block; font-size: 9px; color: var(--tinta); }
+.capsula.gasto { height: 32px; padding: 0 9px 0 6px; display: flex; align-items: center; gap: 13px; font-size: 7px; font-weight: 700; }
+.capsula.gasto span { width: 21px; height: 21px; display: grid; place-items: center; border: 2px solid #dfa04f; border-radius: 50%; }
+.globo { position: absolute; top: 88px; right: 11px; padding: 7px 12px; border-radius: 17px; background: #efeeea; font-size: 12.5px; }
+.cocinando { position: absolute; top: 151px; left: 17px; font-size: 11px; color: #cc7a5c; animation: latir 1.4s ease-in-out infinite; }
+@keyframes latir { 50% { opacity: .45; } }
+.escribir { position: absolute; left: 11px; right: 11px; bottom: 20px; height: 42px; border: 1px solid #e2e2df; border-radius: 21px; background: #fdfdfc; box-shadow: 0 2px 8px #0000000d; display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding: 0 6px; }
+.escribir span { margin-right: auto; padding-left: 10px; font-size: 11px; color: #9a9a96; }
+.escribir i { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #efeeea; }
+.escribir b { width: 10px; height: 10px; border-radius: 2px; background: var(--tinta); }
+.muneco { position: absolute; bottom: 62px; right: 64px; width: 32px; height: 22px; animation: pasear 10s linear infinite; }
+@keyframes pasear { 0%, 42% { transform: translateX(0); } 52% { transform: translateX(20px); } 60% { transform: translateX(20px); } 76% { transform: translateX(-10px); } 84%, 100% { transform: translateX(0); } }
+.muneco svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.muneco .cuerpo { animation: saltito .5s steps(2, jump-none) infinite; }
+@keyframes saltito { to { transform: translateY(-.35px); } }
+.muneco .ojos { transform-origin: 6px 1.5px; animation: parpadear 3.1s infinite; }
+@keyframes parpadear { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+.muneco .pata { animation: paso .5s steps(2, jump-none) infinite alternate; }
+.muneco .pata.b { animation-direction: alternate-reverse; }
+@keyframes paso { to { transform: translateY(-.6px); } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } .escena { transform: scale(1); } }

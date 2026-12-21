@@ -3,225 +3,104 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Activar Allbase Dopado</title>
-<style>
-  :root {
-    --fondo: #171717; --hoja: #212121; --panel: #2a2a2a; --linea: #383838; --campo: #262626;
-    --titulo: #f4f4f4; --texto: #dcdcdc; --suave: #a3a3a3; --rojo: #e5604f; --verde: #4ec98a; --boton: #171717;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--fondo); color: var(--texto); font: 15px/1.5 ui-sans-serif, -apple-system, 'Segoe UI', Ubuntu, Roboto, system-ui, sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 40px; }
-  .hoja { background: var(--hoja); border: 1px solid var(--linea); border-radius: 18px; padding: 24px 16px; }
-  h1 { margin: 0 0 6px; color: var(--titulo); font-size: 22px; line-height: 1.25; text-align: center; font-weight: 700; }
-  .bajada { margin: 0 0 18px; text-align: center; font-size: 14px; }
-  .compara { background: var(--panel); border-radius: 12px; padding: 18px 16px 16px; margin-bottom: 18px; }
-  .compara h3 { margin: 0 0 14px; text-align: center; font-size: 14px; font-weight: 400; color: var(--texto); }
-  .compara p { margin: 0 0 10px; font-size: 14px; color: var(--titulo); }
-  .barra { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
-  .barra span { flex: 1; height: 12px; border-radius: 6px; background: #4a4a4a; overflow: hidden; }
-  .barra i { display: block; height: 100%; border-radius: 6px; transform-origin: left; animation: crecer .9s cubic-bezier(.2,.7,.2,1) both; }
-  .barra b { min-width: 44px; text-align: right; font-size: 15px; color: var(--titulo); font-weight: 600; }
-  .nota { margin: 0; text-align: center; font-size: 13px; }
-  @keyframes crecer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-  ul.puntos { list-style: none; margin: 0 0 18px; padding: 0 0 6px; border-bottom: 1px solid var(--linea); }
-  ul.puntos li { display: flex; align-items: center; gap: 8px; padding: 0 0 16px; font-size: 14px; color: var(--titulo); }
-  h2 { margin: 0 0 12px; color: var(--titulo); font-size: 16px; font-weight: 700; }
-  .plan { width: 100%; display: flex; align-items: flex-start; gap: 12px; text-align: left; padding: 14px; margin-bottom: 10px; background: transparent; border: 1px solid var(--linea); border-radius: 12px; color: var(--texto); font: inherit; cursor: pointer; transition: border-color .2s; }
-  .plan[aria-checked="true"] { border-color: var(--verde); }
-  .punto { flex: none; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; background: #d4d4d4; display: grid; place-items: center; }
-  .punto::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #171717; transform: scale(0); transition: transform .2s; }
-  .plan[aria-checked="true"] .punto::after { transform: scale(1); }
-  .nombre { flex: 1; font-size: 14px; }
-  .nombre strong { display: block; color: var(--titulo); font-size: 15px; }
-  .precio { color: var(--titulo); font-size: 17px; font-weight: 700; white-space: nowrap; }
-  .precio small { color: var(--texto); font-size: 13px; font-weight: 500; }
-  .plan { position: relative; flex-wrap: wrap; }
-  .regalo { position: absolute; top: -11px; right: 14px; padding: 2px 10px; border-radius: 999px; background: var(--verde); color: #10241a; font-size: 12px; font-weight: 700; }
-  .ahorro { flex-basis: 100%; font-size: 14px; }
-  [data-plan="anual"] { margin-top: 16px; }
-  label, .rotulo { display: block; margin: 14px 0 8px; color: var(--titulo); font-size: 14px; font-weight: 600; }
-  input { width: 100%; padding: 13px 12px; background: var(--campo); border: 1px solid var(--linea); border-radius: 10px; color: var(--titulo); font: inherit; outline: none; transition: border-color .2s; }
-  input::placeholder { color: var(--suave); }
-  input:focus { border-color: var(--verde); }
-  .ayuda { margin: 6px 0 0; font-size: 13px; color: #f08a7a; display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .2s, opacity .2s; }
-  .ayuda.ver { grid-template-rows: 1fr; opacity: 1; }
-  .ayuda > span { overflow: hidden; }
-  #elemento { min-height: 46px; padding: 12px; background: var(--campo); border: 1px solid var(--linea); border-radius: 10px; transition: opacity .2s; }
-  #elemento.cambiando { opacity: .35; }
-  .fallo { margin: 10px 0 0; font-size: 14px; color: #f08a7a; }
-  .fallo:empty { display: none; }
-  .activar { width: 100%; margin-top: 14px; padding: 15px; border: 0; border-radius: 12px; background: var(--boton); color: var(--titulo); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: background .2s, opacity .2s; }
-  .activar:hover { background: #0f0f0f; }
-  .activar:disabled { opacity: .6; cursor: default; }
-  .seguro { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 14px 0 0; font-size: 14px; }
-  .garantia { display: flex; gap: 12px; margin: 20px 0 0; padding: 20px 0; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
-  .garantia svg { flex: none; }
-  .garantia h3 { margin: 0 0 4px; color: var(--titulo); font-size: 16px; }
-  .garantia p { margin: 0; font-size: 14px; }
-  .preguntas { margin-top: 20px; }
-  details { border-bottom: 1px solid var(--linea); }
-  summary { list-style: none; cursor: pointer; padding: 12px 0; font-size: 14px; font-weight: 600; color: var(--titulo); display: flex; align-items: center; gap: 10px; }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: ''; width: 7px; height: 7px; margin-top: -4px; border-right: 1.5px solid var(--texto); border-bottom: 1.5px solid var(--texto); transform: rotate(45deg); transition: transform .2s; }
-  details[open] summary::after { transform: translateY(4px) rotate(-135deg); }
-  details .resp { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .22s ease; }
-  details.abierto .resp { grid-template-rows: 1fr; }
-  details .resp > div { overflow: hidden; }
-  details .resp p { margin: 0 0 12px; font-size: 14px; }
-  .pie { text-align: center; font-size: 12px; color: var(--suave); margin: 18px 0 0; }
-  .listo { text-align: center; padding: 12px 0; animation: aparecer .3s ease both; }
-  @keyframes aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  @media (min-width: 600px) { .hoja { padding: 28px 16px; } h1 { font-size: 21px; } }
-</style>
+<title>Activa tu optimización · 7 €</title>
+<meta name="description" content="Haz más con la suscripción de Claude Code que ya tienes. 7 días de acceso completo por 7 €, sin suscripción.">
+<link rel="stylesheet" href="/pago.css">
 </head>
 <body>
 <main>
-  <div class="hoja">
-    <h1>Más tiempo programando. Menos límites.</h1>
-    <p class="bajada">Optimiza el consumo de tokens de Claude Code sin cambiar tu suscripción actual.</p>
-
+  <section data-seccion="Inicio">
+    <div class="logo" aria-hidden="true"><i></i><i></i></div>
+    <h1>Misma IA. Mismos créditos. <em>Mucho más rendimiento.</em></h1>
+    <p class="bajada">Haz más con la suscripción de Claude Code que ya tienes.</p>
     <div class="compara">
-      <h3>Comparativa de consumo</h3>
-      <p>Claude Code normal</p>
-      <div class="barra"><span><i style="width:100%;background:var(--rojo)"></i></span><b>100 %</b></div>
-      <p>Claude Code optimizado</p>
-      <div class="barra"><span><i style="width:3%;background:var(--verde)"></i></span><b>3 %</b></div>
-      <p class="nota">Ejemplo ilustrativo sujeto a validación técnica.</p>
+      <p class="medida"><span>Sin optimizar</span><span>84 %</span></p>
+      <div class="barra"><i style="width:84%;background:var(--rojo)"></i></div>
+      <p class="medida"><span>Con optimización</span><span>3 %</span></p>
+      <div class="barra"><i style="width:3%;background:#23936a"></i></div>
+      <p class="nota">Ejemplo ilustrativo. El ahorro real depende de la tarea.</p>
     </div>
-
     <ul class="puntos">
-      <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ec98a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>Compatible con tu suscripción actual</li>
-      <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ec98a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>Instalación guiada paso a paso</li>
-      <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ec98a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>Comprueba que está correctamente activado</li>
-      <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ec98a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>Soporte durante la instalación</li>
+      <li><svg width="12" height="14" viewBox="0 0 12 14" fill="none" stroke="#967a41" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8l3.4 4.5L11 1.5"/></svg>Aprovecha mejor tus créditos.</li>
+      <li><svg width="12" height="14" viewBox="0 0 12 14" fill="none" stroke="#967a41" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8l3.4 4.5L11 1.5"/></svg>Trabaja durante más tiempo.</li>
+      <li><svg width="12" height="14" viewBox="0 0 12 14" fill="none" stroke="#967a41" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8l3.4 4.5L11 1.5"/></svg>Mantén tu suscripción actual.</li>
     </ul>
-
-    <h2>Elige tu plan</h2>
-    <div role="radiogroup" aria-label="Plan">
-      <button class="plan" role="radio" aria-checked="false" data-plan="mensual">
-        <span class="punto"></span>
-        <span class="nombre"><strong>Mensual</strong>Sin permanencia</span>
-        <span class="precio">19,97 €<small>/mes</small></span>
-      </button>
-      <button class="plan" role="radio" aria-checked="true" data-plan="anual">
-        <span class="regalo">4 meses gratis</span>
-        <span class="punto"></span>
-        <span class="nombre"><strong>Anual</strong>Equivale a 13,31 €/mes</span>
-        <span class="precio">159,76 €</span>
-        <span class="ahorro">Ahorras 79,88 € al año.</span>
-      </button>
-    </div>
-
+  </section>
+  <hr>
+  <section data-seccion="Pago">
+    <h2>Activa tu optimización</h2>
+    <p class="monto">7 €</p>
+    <p class="unico">Pago único. Sin suscripción.</p>
+    <p class="dias">7 días de acceso completo desde la activación.</p>
     <form id="pago" novalidate>
+      <div class="pliegue" id="pliegue-billeteras"><div><div id="billeteras"></div><p class="o-tarjeta">— O paga con tarjeta —</p></div></div>
       <label for="correo">Correo electrónico</label>
-      <input id="correo" type="email" inputmode="email" autocomplete="email" placeholder="tu@email.com" required>
-      <p class="ayuda" id="ayuda"><span>Escribe tu correo: ahí te llega el acceso.</span></p>
-      <span class="rotulo">Método de pago</span>
-      <div id="elemento"></div>
+      <input id="correo" type="email" inputmode="email" autocomplete="email" placeholder="tu@email.com" required aria-describedby="ayuda">
+      <div class="ayuda pliegue" id="ayuda"><span>Escribe tu correo: ahí te llega el código.</span></div>
+      <span class="rotulo">Datos de pago</span>
+      <div class="elemento" id="elemento"></div>
       <p class="fallo" id="fallo" role="alert"></p>
-      <button class="activar" type="submit" id="boton">Activar ahora</button>
-      <p class="seguro"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Pago seguro</p>
+      <button class="boton" type="submit" id="boton">Activar ahora · 7 €</button>
+      <p class="seguro">Pago seguro mediante Stripe</p>
+      <p class="condiciones">Sin renovación automática. Después puedes continuar desde 19,97 €/mes o finalizar el acceso. Requiere un plan compatible de Claude Code, no incluido.</p>
     </form>
-
-    <div class="garantia">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4ec98a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
-      <div><h3>Garantía de instalación</h3><p>Si no conseguimos que funcione correctamente, te devolvemos el dinero según las condiciones de la garantía.</p></div>
+    <div class="garantia"><h3>Pruébalo en tu propio Claude.</h3><p>Si no conseguimos que funcione correctamente, te devolvemos el dinero según las condiciones de la garantía.</p></div>
+  </section>
+  <hr>
+  <section data-seccion="Instálalo">
+    <h2 class="centro">Instálalo. Compruébalo.<br>Sigue trabajando.</h2>
+    <p class="parrafo">Recibirás un código para configurar tu propio Claude Code.</p>
+    <div class="telefono" role="img" aria-label="El chat de Claude Code con el pequeño muñeco caminando encima del cuadro de texto">
+      <div class="escena" aria-hidden="true">
+        <div class="hora"><span>10:43</span><span>4G</span></div>
+        <div class="cinta">
+          <div class="capsula volver"><svg width="8" height="12" viewBox="0 0 8 12" fill="none" stroke="#171717" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 1L1.5 6l5 5"/></svg></div>
+          <div class="capsula titulo"><b>Modo ahorro</b>MacBook-Pro-de-Pablo</div>
+          <div class="capsula gasto"><span>78</span>•••</div>
+        </div>
+        <div class="globo">/modo-ahorro</div>
+        <div class="cocinando">Cooking…</div>
+        <div class="muneco"><svg viewBox="0 0 12 8"><g fill="#cc7c5e" shape-rendering="crispEdges"><g class="pata"><path d="M2 6h1v2H2zM7 6h1v2H7z"/></g><g class="pata b"><path d="M4 6h1v2H4zM9 6h1v2H9z"/></g><g class="cuerpo"><path d="M2 0h8v2h2v2h-2v2.4H2V4H0V2h2z"/><path class="ojos" fill="#171717" d="M3 1h1v1H3zM8 1h1v1H8z"/></g></g></svg></div>
+        <div class="escribir"><span>Escribe a Claude</span><i><svg width="12" height="15" viewBox="0 0 12 15" fill="none" stroke="#444" stroke-width="1.2" stroke-linecap="round"><rect x="3.7" y="1" width="4.6" height="7.4" rx="2.3"/><path d="M1 6.6a5 5 0 0 0 10 0M6 11.6V14"/></svg></i><i><b></b></i></div>
+      </div>
     </div>
-
-    <div class="preguntas">
-      <h2>Preguntas frecuentes</h2>
-      <details><summary>¿Tengo que cambiar mi suscripción de Claude?</summary><div class="resp"><div><p>No. Sigues con tu plan de Claude de siempre (Pro o Max). Allbase Dopado hace que Claude Code gaste menos de ese plan.</p></div></div></details>
-      <details><summary>¿Cómo se instala?</summary><div class="resp"><div><p>Al pagar te llega un correo con tu acceso y un video de un minuto. Lo activas, le pides a tu Claude Code que se conecte y queda listo. Las mejoras le llegan solas.</p></div></div></details>
-      <details><summary>¿Cómo sé que está funcionando?</summary><div class="resp"><div><p>Arriba del cuadro donde le escribes a Claude vas a ver cuánto llevas ahorrado en cada sesión.</p></div></div></details>
-      <details><summary>¿Puedo cancelar?</summary><div class="resp"><div><p>Sí, cuando quieras y sin escribirnos: desde el link «Mi suscripción» que viene en cada correo.</p></div></div></details>
-      <details><summary>¿Qué datos y permisos necesita?</summary><div class="resp"><div><p>Solo tu correo, para darte el acceso. No te pide la contraseña de Claude ni tu cuenta de Anthropic. Instala en tu Claude Code el conector de Allbase, el método que se carga al empezar cada sesión y la mascota que muestra tu consumo, y antes guarda una copia de tu configuración.</p></div></div></details>
-      <details><summary>¿Es un producto oficial de Anthropic?</summary><div class="resp"><div><p>No. Allbase Dopado es un producto independiente que usa las opciones de configuración de Claude Code.</p></div></div></details>
-    </div>
-  </div>
-  <p class="pie">Producto independiente, no afiliado a Anthropic.</p>
+    <p class="activada">✓ Optimización activada</p>
+    <p class="parrafo" style="margin-top:6px">Cuando veas este pequeño muñeco encima del chat, sabrás que la configuración está activada.</p>
+  </section>
+  <hr>
+  <section data-seccion="Quiénes somos">
+    <h2 class="centro">Creado por desarrolladores.<br>Para todos los públicos.</h2>
+    <p class="parrafo">Desarrollamos esta tecnología para nuestros propios proyectos. Ahora puedes utilizarla en los tuyos.</p>
+    <p class="lugar">Wyoming, Estados Unidos</p>
+  </section>
+  <hr>
+  <section data-seccion="Preguntas frecuentes">
+    <h2 style="margin-bottom:12px">Preguntas frecuentes</h2>
+    <details><summary>¿Es el mismo Claude?</summary><div class="pliegue"><div><p>Sí. Sigues usando tu Claude Code, con tu cuenta y tu plan de siempre. Solo cambia cómo está configurado. Somos un producto independiente, no afiliado a Anthropic.</p></div></div></details>
+    <details><summary>¿Me da más tokens?</summary><div class="pliegue"><div><p>No. Tu plan de Claude tiene los mismos límites. Lo que cambia es que cada tarea gasta menos, y por eso te rinde más.</p></div></div></details>
+    <details><summary>¿Cómo se instala?</summary><div class="pliegue"><div><p>Al pagar te llega un correo con tu código y los pasos. Activas tu cuenta, pegas una frase en Claude Code y tu propio Claude hace la instalación.</p></div></div></details>
+    <details><summary>¿Cómo sé que está activado?</summary><div class="pliegue"><div><p>Aparece el pequeño muñeco junto al cuadro donde le escribes a Claude Code.</p></div></div></details>
+    <details><summary>¿Qué ocurre después de los 7 días?</summary><div class="pliegue"><div><p>No se te cobra nada más. Antes de que terminen te escribimos para que elijas: seguir con el plan mensual o el anual, con los 7 € descontados del primer pago, o no continuar. Si no eliges, el acceso termina.</p></div></div></details>
+  </section>
 </main>
+<script src="/seguimiento.js"></script>
 <script src="https://js.stripe.com/basil/stripe.js"></script>
+<script src="/pago.js"></script>
 <script>
-  // El pago se hace acá mismo con Stripe: el servidor arma el cobro del plan (/api/checkout) y la tarjeta va en «Método de pago».
-  const stripe = Stripe('pk_live_51Ub5Q1Is44gKID43CesvQB5quCIGHbAnpU789zNSlLVs0Ldeb2ot9UB5X8IDtWqC4Xo5jS2LVnNgc4YDF3QExJxB00pPmQFXyv', { locale: 'es' });
-  const apariencia = {
-    theme: 'night',
-    variables: { colorBackground: '#262626', colorPrimary: '#4ec98a', colorText: '#f4f4f4', colorTextSecondary: '#a3a3a3', colorDanger: '#f08a7a', borderRadius: '10px', fontFamily: 'ui-sans-serif, -apple-system, Segoe UI, Ubuntu, Roboto, system-ui, sans-serif' },
-    rules: { '.Input': { border: '1px solid #383838', boxShadow: 'none' }, '.Input:focus': { border: '1px solid #4ec98a', boxShadow: 'none' }, '.Tab': { border: '1px solid #383838', boxShadow: 'none' } },
-  };
-  let plan = 'anual', cobro = null, armando = null, pidiendo = false;
-  const planes = document.querySelectorAll('.plan');
-  const correo = document.getElementById('correo');
-  const ayuda = document.getElementById('ayuda');
-  const elemento = document.getElementById('elemento');
-  const fallo = document.getElementById('fallo');
-  const boton = document.getElementById('boton');
-
-  // Arma el cobro del plan elegido y pone la tarjeta. Al cambiar de plan se arma de nuevo (cada plan es otro cobro).
-  function armar() {
-    const elegido = plan;
-    elemento.classList.add('cambiando');
-    armando = (async () => {
-      const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan: elegido }) });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error);
-      const nuevo = await stripe.initCheckout({ fetchClientSecret: async () => d.secreto, elementsOptions: { appearance: apariencia } });
-      if (elegido !== plan) return cobro;
-      elemento.replaceChildren();
-      nuevo.createPaymentElement({ layout: 'tabs' }).mount(elemento);
-      cobro = nuevo; fallo.textContent = '';
-      elemento.classList.remove('cambiando');
-      return nuevo;
-    })();
-    armando.catch(err => { fallo.textContent = err.message || 'No pudimos preparar el pago. Recarga la página.'; });
-  }
-  armar();
-
-  planes.forEach(b => b.addEventListener('click', () => {
-    if (b.dataset.plan === plan) return;
-    plan = b.dataset.plan;
-    planes.forEach(o => o.setAttribute('aria-checked', o === b));
-    armar();
-  }));
-  correo.addEventListener('input', () => ayuda.classList.remove('ver'));
-
-  document.getElementById('pago').addEventListener('submit', async e => {
-    e.preventDefault();
-    if (pidiendo) return;
-    const valor = correo.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor)) { ayuda.classList.add('ver'); correo.focus(); return; }
-    pidiendo = true; boton.disabled = true; fallo.textContent = ''; boton.textContent = 'Procesando…';
-    try {
-      const c = await armando;
-      const conCorreo = await c.updateEmail(valor);
-      if (conCorreo.type === 'error') throw new Error(conCorreo.error.message);
-      const r = await c.confirm();
-      if (r.type === 'error') throw new Error(r.error.message);
-    } catch (err) {
-      fallo.textContent = err.message || 'No se pudo hacer el pago. Prueba de nuevo.';
-    } finally { pidiendo = false; boton.disabled = false; boton.textContent = 'Activar ahora'; }
-  });
-
-  // Vuelta de Stripe después de pagar.
+  const $ = id => document.getElementById(id);
   if (new URLSearchParams(location.search).has('listo')) {
-    document.querySelector('.hoja').innerHTML = `<div class="listo">
-      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#4ec98a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>
-      <h1 style="margin-top:12px">Listo, ya es tuyo</h1>
-      <p>Te mandamos el acceso a tu correo. Ábrelo desde la computadora donde usas Claude Code y sigue el paso que te indica.</p>
-      <p style="color:var(--suave);font-size:14px">¿No lo ves? Busca en spam o promociones.</p>
-    </div>`;
-  }
-
-  // Preguntas: abren y cierran con transición.
-  document.querySelectorAll('details').forEach(d => {
-    d.querySelector('summary').addEventListener('click', e => {
+    mostrarListo('Listo, ya es tuyo', 'Te enviamos el código a tu correo. Ábrelo en la computadora donde usas Claude Code y sigue los pasos.', 'Tus 7 días empiezan cuando lo activas. ¿No lo ves? Busca en spam o promociones.');
+  } else {
+    armarPago({ plan: 'semana' }, { form: $('pago'), correo: $('correo'), ayuda: $('ayuda'), elemento: $('elemento'), billeteras: $('billeteras'), pliegueBilleteras: $('pliegue-billeteras'), fallo: $('fallo'), boton: $('boton') });
+    // Preguntas: abren y cierran con transición.
+    document.querySelectorAll('details').forEach(d => d.querySelector('summary').addEventListener('click', e => {
       e.preventDefault();
-      if (d.open) { d.classList.remove('abierto'); setTimeout(() => d.open = false, 220); }
-      else { d.open = true; requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('abierto'))); }
-    });
-  });
+      const p = d.querySelector('.pliegue'), abrir = !d.classList.contains('abierto');
+      d.classList.toggle('abierto', abrir);
+      if (abrir) { d.open = true; p.offsetHeight; p.classList.add('ver'); }
+      else { p.classList.remove('ver'); setTimeout(() => { if (!d.classList.contains('abierto')) d.open = false; }, 280); }
+    }));
+  }
 </script>
-<script src="/seguimiento.js" defer></script>
 </body>
 </html>

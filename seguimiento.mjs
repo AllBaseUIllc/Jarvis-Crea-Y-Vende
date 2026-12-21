@@ -113,7 +113,9 @@ async function resumen(dias) {
     const pagado = stripe.filter(s => s.pagado);
     return { ...p, paginas: [...p.paginas], sesiones: p.sesiones.size,
       secciones: Object.fromEntries(Object.entries(p.secciones).map(([k, s]) => [k, s.size])),
-      stripe, pago: pagado.length > 0, monto: pagado.reduce((a, s) => a + s.monto, 0), abrio: p.pagos.length > 0 || stripe.length > 0 };
+      stripe, pago: pagado.length > 0, monto: pagado.reduce((a, s) => a + s.monto, 0), 
+      // /checkout arma su cobro al cargar la página: esa sesión sola no es un pago abierto
+      abrio: p.pagos.length > 0 || stripe.some(s => s.pagado || !/^checkout-/.test(s.ref)) };
   });
 
   const agrupar = clave => {
@@ -294,7 +296,7 @@ async function stripeCheckout(desde) {
     return (await r.json()).data?.some(f => f.amount_paid > 0) ? s.id : null;
   }))).filter(Boolean);
   const datos = {
-    subs, cobros, pagoAntes, sesiones: sesiones.map(x => ({ client_reference_id: x.client_reference_id, monto: (x.amount_total || 0) / 100 })),
+    subs, cobros, pagoAntes, sesiones: sesiones.map(x => ({ client_reference_id: x.client_reference_id, monto: (x.amount_total || 0) / 100, prueba_de: x.metadata?.prueba_de || null })),
     reembolsos: reembolsos.map(r => ({ t: r.created * 1000, monto: r.amount / 100, moneda: r.currency.toUpperCase(), motivo: r.reason || null, quien: r.charge?.billing_details?.email || r.charge?.billing_details?.name || '' })),
     disputas: disputas.map(d => ({ t: d.created * 1000, monto: d.amount / 100, moneda: d.currency.toUpperCase(), motivo: d.reason, estado: d.status })),
   };
@@ -357,7 +359,11 @@ async function kpisCheckout(dias) {
       quien: s.quien, plan: s.plan, t: s.baja, enPrueba: !!(s.finPrueba && s.baja < s.finPrueba), alFinal: s.cancelaAlFinal && !s.termino,
       motivo: s.motivo, comentario: s.comentario,
     }));
+    // la entrada de 7 € es un pago único: no es una suscripción, sale de los cobros completos de /checkout
+    const entrada = completas.filter(x => /^checkout-semana/.test(x.client_reference_id) && x.monto > 0);
+    const siguieron = completas.filter(x => x.prueba_de).length;
     ventas = {
+      entrada: { pagos: entrada.length, cobrado: entrada.reduce((a, x) => a + x.monto, 0), siguieron },
       planes, mrr, churn: { pagaban: pagaban.length, seFueron: seFueron.length },
       bajas, reembolsos: stripe.reembolsos.sort((a, b) => b.t - a.t), disputas: stripe.disputas,
       porDia: (() => {
